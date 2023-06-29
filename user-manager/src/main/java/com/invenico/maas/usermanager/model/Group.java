@@ -2,6 +2,7 @@ package com.invenico.maas.usermanager.model;
 
 
 import com.invenico.maas.commons.model.BaseEntity;
+import com.invenico.maas.usermanager.dto.CreateGroupCommand;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.Hibernate;
@@ -41,10 +42,27 @@ public class Group extends BaseEntity {
 
     public List<UserPermission> getPermissions() {
 
-        if(isNull(permissions)){
+        if (isNull(permissions)) {
             permissions = new ArrayList<>();
         }
         return permissions;
+    }
+
+    public static Group fromCommand(CreateGroupCommand createDto) {
+
+        if (createDto == null) {
+            return null;
+        }
+        Group group = new Group();
+        group.update(createDto);
+
+        return group;
+    }
+
+
+    public void update(CreateGroupCommand updateDto) {
+        this.name = updateDto.getName();
+        this.description = updateDto.getDescription();
     }
 
     @Override

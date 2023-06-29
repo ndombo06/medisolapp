@@ -11,7 +11,16 @@ public enum SystemPermissions {
     DELETE_USER("User", "User", "Update"),
     ENABLE_USER("User", "User", "Enable"),
     ASSIGN_GROUP_PERMISSION("Permission", "Permission", "Update"),
-    UNASSIGN_GROUP_PERMISSION("Permission", "Permission", "Update");
+    UNASSIGN_GROUP_PERMISSION("Permission", "Permission", "Update"),
+
+    //Group permissions
+    CREATE_GROUP("Group", "Group", "Create"),
+    UPDATE_GROUP("Group", "Group", "Update"),
+    DELETE_GROUP("Group", "Group", "Delete"),
+
+
+
+    ;
 
     @Getter
     private final String resource;
