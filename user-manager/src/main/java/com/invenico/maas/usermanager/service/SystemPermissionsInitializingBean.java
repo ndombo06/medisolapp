@@ -1,9 +1,6 @@
 package com.invenico.maas.usermanager.service;
 
-import com.invenico.maas.usermanager.model.Group;
-import com.invenico.maas.usermanager.model.SystemGroups;
-import com.invenico.maas.usermanager.model.SystemPermissions;
-import com.invenico.maas.usermanager.model.UserPermission;
+import com.invenico.maas.usermanager.model.*;
 import com.invenico.maas.usermanager.repository.GroupRepository;
 import com.invenico.maas.usermanager.repository.UserPermissionRepository;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +29,7 @@ public class SystemPermissionsInitializingBean implements InitializingBean {
                 .filter(systemPermissions -> !userPermissionRepository.existsByAuthority(systemPermissions.name()))
                 .map(systemPermission -> UserPermission.builder()
                         .authority(systemPermission.name())
+                        .category(new PermissionCategory(systemPermission.getPermissionCategory()))
                         .description(systemPermission.getDescription() + " " + systemPermission.getResource())
                         .build())
                 .collect(Collectors.toList());

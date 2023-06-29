@@ -29,6 +29,9 @@ public class UserPermission {
     @Column
     private String description;
 
+    @Embedded
+    private PermissionCategory category;
+
     public static UserPermission create(String permission) {
         return UserPermission
                 .builder()
