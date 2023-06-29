@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/app/app.iml" filepath="$PROJECT_DIR$/app/app.iml" />
+      <module fileurl="file://$PROJECT_DIR$/audit-library/audit-library.iml" filepath="$PROJECT_DIR$/audit-library/audit-library.iml" />
+      <module fileurl="file://$PROJECT_DIR$/audit-trail/audit-trail.iml" filepath="$PROJECT_DIR$/audit-trail/audit-trail.iml" />
+      <module fileurl="file://$PROJECT_DIR$/commons/commons.iml" filepath="$PROJECT_DIR$/commons/commons.iml" />
+      <module fileurl="file://$PROJECT_DIR$/file-storage/file-storage.iml" filepath="$PROJECT_DIR$/file-storage/file-storage.iml" />
+      <module fileurl="file://$PROJECT_DIR$/maas-backend.iml" filepath="$PROJECT_DIR$/maas-backend.iml" />
+      <module fileurl="file://$PROJECT_DIR$/notifications/notifications.iml" filepath="$PROJECT_DIR$/notifications/notifications.iml" />
+      <module fileurl="file://$PROJECT_DIR$/security/security.iml" filepath="$PROJECT_DIR$/security/security.iml" />
+      <module fileurl="file://$PROJECT_DIR$/user-manager/user-manager.iml" filepath="$PROJECT_DIR$/user-manager/user-manager.iml" />
+    </modules>
+  </component>
+</project>

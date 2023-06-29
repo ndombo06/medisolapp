@@ -1,0 +1,101 @@
+package com.invenico.maas.security.jwt;
+
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.JWTVerifier;
+import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTVerificationException;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Service;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.*;
+import java.util.stream.Collectors;
+
+
+@Slf4j
+@Service
+public class JwtTokenService {
+
+    private static final Duration JWT_TOKEN_VALIDITY = Duration.ofMinutes(20);
+
+    private final Algorithm hmac512;
+    private final JWTVerifier verifier;
+
+    public JwtTokenService(@Value("${jwt.secret}") final String secret) {
+        this.hmac512 = Algorithm.HMAC512(secret);
+        this.verifier = JWT.require(this.hmac512).build();
+    }
+
+    public String generateToken(final UserDetails userDetails) {
+        final Instant now = Instant.now();
+        final RequestInfo requestInfo = getMoreInfo();
+        return JWT.create()
+                .withSubject(userDetails.getUsername())
+                .withClaim("channel", requestInfo.userAgent)
+                .withClaim("ipAddress", requestInfo.ipAddress)
+                .withClaim("origin", requestInfo.origin)
+                .withClaim("permissions",getPrincipalInfo(userDetails))
+                .withIssuer("app")
+                .withIssuedAt(now)
+                .withExpiresAt(now.plusMillis(JWT_TOKEN_VALIDITY.toMillis()))
+                .sign(this.hmac512);
+    }
+
+    public String validateTokenAndGetUsername(final String token) {
+        try {
+            return verifier.verify(token).getSubject();
+        } catch (final JWTVerificationException verificationEx) {
+            log.warn("token invalid: {}", verificationEx.getMessage());
+            return null;
+        }
+    }
+
+    public Map<String, Object> getPrincipalInfo(UserDetails userDetails) {
+
+        Collection<String> authorities = userDetails.getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toList());
+
+        Map<String, Object> info = new HashMap<>();
+        info.put("authorities", authorities);
+
+
+        return info;
+    }
+
+    public RequestInfo getMoreInfo(){
+        HttpServletRequest request =
+                ((ServletRequestAttributes) Objects.requireNonNull(RequestContextHolder.getRequestAttributes()))
+                        .getRequest();
+
+        String clientIPAddress = request.getHeader("X-FORWARDED-FOR");
+
+        if (clientIPAddress == null) {
+
+            clientIPAddress = Optional.ofNullable(request.getRemoteAddr())
+                    .orElse(request.getLocalAddr());
+        } else {
+
+            clientIPAddress = clientIPAddress.contains(",") ? clientIPAddress.split(",")[0] : clientIPAddress;
+        }
+
+        String serverIPAddress = request.getLocalAddr();
+
+
+
+        String userAgent = request.getHeader("User-Agent");
+
+        String origin = request.getHeader("Origin");
+
+        return new RequestInfo(serverIPAddress, userAgent, origin);
+    }
+
+}

@@ -1,0 +1,122 @@
+package com.invenico.maas.usermanager.model;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.invenico.maas.commons.model.BaseEntity;
+import com.invenico.maas.usermanager.dto.CreateUserCommand;
+import jakarta.persistence.*;
+import lombok.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+import static java.util.Objects.nonNull;
+
+@Entity
+@Table(name = "user")
+@Getter
+@Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class User extends BaseEntity implements UserDetails {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+
+    @Column(name = "first_name")
+    private String firstName;
+
+    @Column(name = "last_name")
+    private String lastName;
+
+    @Column(name = "username", unique = true, nullable = false)
+    private String username;
+
+    @JsonIgnore
+    @Column(name = "password", nullable = false)
+    private String password;
+
+    @Column(name = "email")
+    private String email;
+
+    @Column(name = "enabled")
+    private boolean enabled;
+
+    private boolean verified;
+
+    @Column(name = "account_non_locked")
+    private boolean accountNonLocked;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(foreignKey = @ForeignKey(name = "FK_user_group"))
+    private Group group;
+
+    private boolean passwordGenerated;
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        List<GrantedAuthority> grantedAuthorities = new ArrayList<>();
+        grantedAuthorities.add(new SimpleGrantedAuthority(group.getName()));
+
+        group.getPermissions()
+                .forEach(permission -> grantedAuthorities.add(new SimpleGrantedAuthority(permission.getAuthority())));
+
+        return grantedAuthorities;
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    public String getName() {
+        String name = null;
+        if (nonNull(getLastName())) {
+            name = getLastName();
+        }
+        if (nonNull(getFirstName())) {
+            name = name + " " + getFirstName();
+        }
+        return name;
+    }
+
+    public static User fromCommand(CreateUserCommand createDto) {
+        return User.builder()
+                .email(createDto.getEmail())
+                .firstName(createDto.getFirstName())
+                .lastName(createDto.getLastName())
+                .username(createDto.getUsername().trim())
+                .enabled(true)
+                .build();
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                ", firstName='" + firstName + '\'' +
+                ", lastName='" + lastName + '\'' +
+                ", username='" + username + '\'' +
+                ", password='" + password + '\'' +
+                ", email='" + email + '\'' +
+                ", enabled=" + enabled +
+                ", verified=" + verified +
+                ", accountNonLocked=" + accountNonLocked +
+                '}';
+    }
+}
