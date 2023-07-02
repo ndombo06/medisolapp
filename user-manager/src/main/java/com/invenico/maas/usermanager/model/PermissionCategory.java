@@ -6,6 +6,7 @@ import lombok.Data;
 @Embeddable
 @Data
 public class PermissionCategory {
+
     private String category;
 
     public PermissionCategory(String category) {

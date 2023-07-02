@@ -32,11 +32,12 @@ public class UserPermission {
     @Embedded
     private PermissionCategory category;
 
-    public static UserPermission create(String permission) {
+    public static UserPermission create(SystemPermissions permission) {
         return UserPermission
                 .builder()
-                .authority(permission)
-                .description(permission.replace("_", " ").toLowerCase())
+                .authority(permission.name())
+                .description(permission.name().replace("_", " ").toLowerCase())
+                .category(new PermissionCategory(permission.getPermissionCategory()))
                 .build();
     }
 

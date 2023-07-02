@@ -2,6 +2,7 @@ package com.invenico.maas.usermanager.service;
 
 import com.invenico.maas.usermanager.dto.AssignUserPermissionRequest;
 import com.invenico.maas.usermanager.dto.CreatePermissionsRequest;
+import com.invenico.maas.usermanager.dto.UserPermissionResponse;
 import com.invenico.maas.usermanager.model.UserPermission;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,18 +14,18 @@ public interface UserPermissionService {
 
     Page<UserPermission> findAll(Pageable pageable);
 
-    Collection<UserPermission> findAll();
+    Collection<UserPermissionResponse> findAll();
 
     UserPermission findById(Long id);
     UserPermission findByAuthority(String authority);
 
-    Collection<UserPermission> findAllUnAssignedPermissions(Long id);
+    Collection<UserPermissionResponse> findAllUnAssignedPermissions(Long id);
 
-    Collection<UserPermission> findAllAssignedPermissions(Long groupId);
+    Collection<UserPermissionResponse> findAllAssignedPermissions(Long groupId);
 
     List<UserPermission> createUserPermission(CreatePermissionsRequest request);
 
-    Collection<UserPermission> assignPermissions(AssignUserPermissionRequest request);
+    Collection<UserPermissionResponse> assignPermissions(AssignUserPermissionRequest request);
 
-    Collection<UserPermission> unAssignPermissions(AssignUserPermissionRequest request);
+    Collection<UserPermissionResponse> unAssignPermissions(AssignUserPermissionRequest request);
 }

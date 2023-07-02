@@ -1,6 +1,7 @@
 package com.invenico.maas.usermanager.api;
 
 
+import com.invenico.maas.usermanager.dto.UserPermissionResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,7 +28,7 @@ public class UserPermissionRestController {
     }
 
     @GetMapping("/all")
-    public Collection<UserPermission> getAllPermissions() {
+    public Collection<UserPermissionResponse> getAllPermissions() {
         return userPermissionService.findAll();
     }
 
@@ -37,24 +38,24 @@ public class UserPermissionRestController {
     }
 
     @GetMapping("/un-assigned/{groupId}")
-    public Collection<UserPermission> getAllUnAssignedPermissions(@PathVariable Long groupId) {
+    public Collection<UserPermissionResponse> getAllUnAssignedPermissions(@PathVariable Long groupId) {
         return userPermissionService.findAllUnAssignedPermissions(groupId);
     }
 
     @GetMapping("/assigned/{groupId}")
-    public Collection<UserPermission> getAllAssignedPermissions(@PathVariable Long groupId) {
+    public Collection<UserPermissionResponse> getAllAssignedPermissions(@PathVariable Long groupId) {
         return userPermissionService.findAllAssignedPermissions(groupId);
     }
 
     @PostMapping("/assign-permissions")
     @PreAuthorize("hasAuthority(T(com.invenico.maas.usermanager.model.SystemPermissions).ASSIGN_GROUP_PERMISSION)")
-    public Collection<UserPermission> assignPermissions(@RequestBody AssignUserPermissionRequest request) {
+    public Collection<UserPermissionResponse> assignPermissions(@RequestBody AssignUserPermissionRequest request) {
         return userPermissionService.assignPermissions(request);
     }
 
     @PostMapping("/un-assign-permissions")
     @PreAuthorize("hasAuthority(T(com.invenico.maas.usermanager.model.SystemPermissions).UNASSIGN_GROUP_PERMISSION)")
-    public Collection<UserPermission> unAssignPermissions(@RequestBody AssignUserPermissionRequest request) {
+    public Collection<UserPermissionResponse> unAssignPermissions(@RequestBody AssignUserPermissionRequest request) {
         return userPermissionService.unAssignPermissions(request);
     }
 

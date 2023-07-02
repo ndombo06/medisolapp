@@ -3,6 +3,8 @@ package com.invenico.maas.usermanager.service.impl;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.usermanager.dto.AssignUserPermissionRequest;
 import com.invenico.maas.usermanager.dto.CreatePermissionsRequest;
+import com.invenico.maas.usermanager.dto.UserPermissionResponse;
+import com.invenico.maas.usermanager.model.SystemPermissions;
 import com.invenico.maas.usermanager.model.UserPermission;
 import com.invenico.maas.usermanager.repository.GroupRepository;
 import com.invenico.maas.usermanager.repository.UserPermissionRepository;
@@ -14,7 +16,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import static com.invenico.maas.usermanager.dto.UserPermissionResponse.mapToDto;
 import static java.util.stream.Collectors.toSet;
 
 @Service
@@ -36,8 +40,8 @@ public class UserPermissionServiceImpl implements UserPermissionService {
     }
 
     @Override
-    public Collection<UserPermission> findAll() {
-        return userPermissionRepository.findAll();
+    public Collection<UserPermissionResponse> findAll() {
+        return mapToDto(userPermissionRepository.findAll());
     }
 
     @Override
@@ -53,28 +57,28 @@ public class UserPermissionServiceImpl implements UserPermissionService {
     }
 
     @Override
-    public Collection<UserPermission> findAllUnAssignedPermissions(Long id) {
+    public Collection<UserPermissionResponse> findAllUnAssignedPermissions(Long id) {
 
         val allAssignedPermissions = findAllAssignedPermissions(id);
 
-        return userPermissionRepository.findAll()
+        return mapToDto(userPermissionRepository.findAll()
                 .parallelStream()
                 .filter(userPermission -> !allAssignedPermissions.contains(userPermission))
-                .collect(toSet());
+                .collect(Collectors.toList()));
     }
 
     @Override
-    public Collection<UserPermission> findAllAssignedPermissions(Long groupId) {
+    public Collection<UserPermissionResponse> findAllAssignedPermissions(Long groupId) {
         val group = groupRepository.findById(groupId)
                 .orElseThrow(() -> new RecordNotFoundException("User group with id " + groupId + " not found"));
-        return group.getPermissions();
+        return mapToDto(group.getPermissions());
     }
 
     @Override
     public List<UserPermission> createUserPermission(CreatePermissionsRequest request) {
         val allPermissions = userPermissionRepository.findAll()
                 .parallelStream()
-                .map(UserPermission::getAuthority)
+                .map(userPermission -> SystemPermissions.valueOf(userPermission.getAuthority()))
                 .collect(toSet());
 
         val newPermissions = request.getPermissions()
@@ -87,23 +91,23 @@ public class UserPermissionServiceImpl implements UserPermissionService {
     }
 
     @Override
-    public Collection<UserPermission> assignPermissions(AssignUserPermissionRequest request) {
+    public Collection<UserPermissionResponse> assignPermissions(AssignUserPermissionRequest request) {
         val group = groupRepository.findById(request.getRoleId())
                 .orElseThrow(() -> new RecordNotFoundException("Role not found"));
         val userPermissions = userPermissionRepository.findAllById(request.getAuthoritiesId());
         group.getPermissions().addAll(userPermissions);
         groupRepository.save(group);
-        return group.getPermissions();
+        return mapToDto(group.getPermissions());
     }
 
     @Override
-    public Collection<UserPermission> unAssignPermissions(AssignUserPermissionRequest request) {
+    public Collection<UserPermissionResponse> unAssignPermissions(AssignUserPermissionRequest request) {
         val group = groupRepository.findById(request.getRoleId())
                 .orElseThrow(() -> new RecordNotFoundException("Role not found"));
         val userPermissions = userPermissionRepository.findAllById(request.getAuthoritiesId());
         group.getPermissions().removeAll(userPermissions);
         groupRepository.save(group);
-        return group.getPermissions();
+        return mapToDto(group.getPermissions());
     }
 
 }
