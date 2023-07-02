@@ -66,8 +66,7 @@ management:
   security:
     enabled: false  #disable the spring security on the management endpoints like /env, /refresh etc.
 
-enviro:
-  admin-portal:
+admin-portal:
     url: https://maas.yala.co.zw
 
 

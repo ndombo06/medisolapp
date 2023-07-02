@@ -49,14 +49,14 @@ public class UserRestController {
     }
 
     @PutMapping("/{userId}")
-    @PreAuthorize("hasAuthority(T(zw.co.jugaad.envirogas.usermanager.permissions.context.SystemPermissions).UPDATE_USER)")
+    @PreAuthorize("hasAuthority(T(com.invenico.maas.usermanager.model.SystemPermissions).UPDATE_USER)")
     public User updateUser(@PathVariable Long userId, @RequestBody NewUserCommand request) {
         request.setUserId(userId);
         return userService.update(request);
     }
 
     @DeleteMapping("/{userId}")
-    @PreAuthorize("hasAuthority(T(zw.co.jugaad.envirogas.usermanager.permissions.context.SystemPermissions).DELETE_USER)")
+    @PreAuthorize("hasAuthority(T(com.invenico.maas.usermanager.model.SystemPermissions).DELETE_USER)")
     public void deleteUser(@PathVariable Long userId) {
         userService.delete(userId);
     }
@@ -68,7 +68,7 @@ public class UserRestController {
     }
 
     @PatchMapping("/{userId}")
-    @PreAuthorize("hasAuthority(T(zw.co.jugaad.envirogas.usermanager.permissions.context.SystemPermissions).ENABLE_USER)")
+    @PreAuthorize("hasAuthority(T(com.invenico.maas.usermanager.model.SystemPermissions).ENABLE_USER)")
     public User enableUser(@RequestParam boolean enable, @PathVariable Long userId) {
         return userService.enableUser(userId, enable);
     }

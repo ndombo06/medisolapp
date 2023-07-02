@@ -47,13 +47,13 @@ public class UserPermissionRestController {
     }
 
     @PostMapping("/assign-permissions")
-    @PreAuthorize("hasAuthority(T(zw.co.jugaad.envirogas.usermanager.permissions.context.SystemPermissions).ASSIGN_GROUP_PERMISSION)")
+    @PreAuthorize("hasAuthority(T(com.invenico.maas.usermanager.model.SystemPermissions).ASSIGN_GROUP_PERMISSION)")
     public Collection<UserPermission> assignPermissions(@RequestBody AssignUserPermissionRequest request) {
         return userPermissionService.assignPermissions(request);
     }
 
     @PostMapping("/un-assign-permissions")
-    @PreAuthorize("hasAuthority(T(zw.co.jugaad.envirogas.usermanager.permissions.context.SystemPermissions).UNASSIGN_GROUP_PERMISSION)")
+    @PreAuthorize("hasAuthority(T(com.invenico.maas.usermanager.model.SystemPermissions).UNASSIGN_GROUP_PERMISSION)")
     public Collection<UserPermission> unAssignPermissions(@RequestBody AssignUserPermissionRequest request) {
         return userPermissionService.unAssignPermissions(request);
     }

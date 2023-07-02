@@ -1,0 +1,16 @@
+version: '3'
+services:
+
+  maas-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    platform: linux/amd64
+    image: cap10/myrepository:maas-backend
+    container_name: maas-backend
+    ports:
+      - '8400:8400'
+    restart: unless-stopped
+    network_mode: host
+
+
