@@ -2,8 +2,8 @@ spring:
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
     url: jdbc:mariadb://127.0.0.1:3306/maas?createDatabaseIfNotExist=true&useSSL=false&autoReconnect=true&useUnicode=true&characterEncoding=UTF-8&failOverReadOnly=false&allowMultiQueries=true&serverTimezone=Africa/Harare&allowPublicKeyRetrieval=true
-    username: 'developer'
-    password: 'ch@ng3itDev'
+    username: 'devuser'
+    password: 'Loritusintl?1986'
     hikari:
       data-source-properties:
         cachePrepStmts: true
