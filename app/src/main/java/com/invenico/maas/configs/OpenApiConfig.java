@@ -15,7 +15,7 @@ import java.util.List;
 public class OpenApiConfig {
 
     @Bean
-    @Profile({"prod","live"})
+    @Profile({"prod", "live"})
     public OpenAPI createLiveServer() {
         final List<Server> serverList = new ArrayList<>();
 
@@ -33,8 +33,9 @@ public class OpenApiConfig {
                         .description("Jugaad Core Services API . \uD83D\uDE0E")
                         .termsOfService("https://jugaad.co.zw/terms/"));
     }
+
     @Bean
-    @Profile({"local", "test","dev"})
+    @Profile({"local", "test"})
     public OpenAPI createLocalServer() {
         final List<Server> serverList = new ArrayList<>();
 
@@ -42,6 +43,26 @@ public class OpenApiConfig {
         final Server server2 = new Server();
         server2.setUrl("http://localhost:8405/api");
         server2.setDescription("When run from local machine");
+        serverList.add(server2);
+
+        return new OpenAPI()
+                .servers(serverList)
+                .info(new Info()
+                        .title("Bill API")
+                        .version("Version 2022.1")
+                        .description("Jugaad Core Integration API . \uD83D\uDE0E")
+                        .termsOfService("https://jugaad.co.zw/terms/"));
+    }
+
+    @Bean
+    @Profile({"dev"})
+    public OpenAPI createDevServer() {
+        final List<Server> serverList = new ArrayList<>();
+
+        //89.117.59.31
+        final Server server2 = new Server();
+        server2.setUrl("http://89.117.59.31:8405/api");
+        server2.setDescription("When run from dev server");
         serverList.add(server2);
 
         return new OpenAPI()

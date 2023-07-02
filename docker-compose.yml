@@ -9,7 +9,7 @@ services:
     image: cap10/myrepository:maas-backend
     container_name: maas-backend
     ports:
-      - '8400:8400'
+      - '8405:8405'
     restart: unless-stopped
     network_mode: host
 

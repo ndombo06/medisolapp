@@ -53,6 +53,9 @@ server:
   servlet:
     context-path: /api
 
+springdoc:
+  packages-to-scan: com.invenico
+
 jwt:
   secret: 7Cf6RyBwU02YJQJwzyfVavYt61nkOlnq
 
