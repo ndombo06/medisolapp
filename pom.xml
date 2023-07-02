@@ -12,6 +12,7 @@
         <module>app</module>
         <module>notifications</module>
         <module>security</module>
+        <module>members</module>
     </modules>
     <parent>
         <groupId>org.springframework.boot</groupId>
