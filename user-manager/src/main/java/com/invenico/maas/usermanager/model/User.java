@@ -1,6 +1,7 @@
 package com.invenico.maas.usermanager.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.invenico.maas.commons.model.BaseEntity;
 import com.invenico.maas.usermanager.dto.CreateUserCommand;
 import jakarta.persistence.*;
@@ -52,6 +53,7 @@ public class User extends BaseEntity implements UserDetails {
     @Column(name = "account_non_locked")
     private boolean accountNonLocked;
 
+    @JsonIgnoreProperties({"permissions"})
     @ManyToOne(optional = false)
     @JoinColumn(foreignKey = @ForeignKey(name = "FK_user_group"))
     private Group group;
