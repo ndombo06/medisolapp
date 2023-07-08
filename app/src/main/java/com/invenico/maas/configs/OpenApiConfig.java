@@ -61,7 +61,7 @@ public class OpenApiConfig {
 
         //89.117.59.31
         final Server server2 = new Server();
-        server2.setUrl("http://89.117.59.31:8405/api");
+        server2.setUrl("https://api.maas.jugaad.co.zw/api");
         server2.setDescription("When run from dev server");
         serverList.add(server2);
 
