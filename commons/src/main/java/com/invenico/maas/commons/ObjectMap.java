@@ -16,6 +16,7 @@ public class ObjectMap {
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         return objectMapper.convertValue(input, mappedClass);
     }
+
     public static <T, U> void updateEntity(U mappedClass, T input){
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.setDefaultSetterInfo(JsonSetter.Value.forValueNulls(Nulls.SKIP));

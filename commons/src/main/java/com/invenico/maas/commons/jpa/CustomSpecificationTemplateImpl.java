@@ -1,76 +1,80 @@
 package com.invenico.maas.commons.jpa;
 
+import com.invenico.maas.commons.model.AbstractAuditingEntity;
+import com.invenico.maas.commons.model.BaseEntity;
+import jakarta.persistence.criteria.*;
+import lombok.extern.slf4j.Slf4j;
 import lombok.val;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.jpa.domain.Specification;
 
-import jakarta.persistence.criteria.*;
 import java.util.Arrays;
 import java.util.regex.Pattern;
 
+@Slf4j
 public class CustomSpecificationTemplateImpl<T> implements Specification<T> {
-    private static final Logger log = LoggerFactory.getLogger(CustomSpecificationTemplateImpl.class);
+
     private final SearchCriteria searchCriteria;
 
     CustomSpecificationTemplateImpl(SearchCriteria searchCriteria) {
         this.searchCriteria = searchCriteria;
     }
 
+    @Override
+    @SuppressWarnings("unchecked")
     public Predicate toPredicate(Root<T> root, CriteriaQuery<?> query, CriteriaBuilder builder) {
+
         val keys = searchCriteria.getKey().split(Pattern.quote("."));
 
-        log.info("### operation {}", searchCriteria.getOperation());
 
         if (searchCriteria.getOperation().equalsIgnoreCase(Operations.GREATER_THAN.sign)) {
 
-            return builder.greaterThanOrEqualTo(getRoot(searchCriteria.getKey(), root, keys),
+            return builder.greaterThanOrEqualTo(getRoot(searchCriteria.getKey(), root, builder, keys),
                     searchCriteria.getValue().toString());
 
         } else if (searchCriteria.getOperation().equalsIgnoreCase(Operations.LESS_THAN.sign)) {
 
-            return builder.lessThanOrEqualTo(getRoot(searchCriteria.getKey(), root,
-                    keys), searchCriteria.getValue().toString());
+            return builder.lessThanOrEqualTo(getRoot(searchCriteria.getKey(), root, builder, keys), searchCriteria.getValue().toString());
 
         } else if (searchCriteria.getOperation().equalsIgnoreCase(Operations.EQUALS.sign)) {
 
-            val type = getRoot(searchCriteria.getKey(), root, keys).getJavaType();
+            val type = getRoot(searchCriteria.getKey(), root, builder, keys).getJavaType();
 
             if (type.equals(String.class)) {
-
-                return builder.like(getRoot(searchCriteria.getKey(), root, keys), "%" + searchCriteria.getValue() + "%");
-
+                log.debug("### Specification binding parameter type is String");
+                return builder.like(getRoot(searchCriteria.getKey(), root, builder, keys), "%" + searchCriteria.getValue() + "%");
+            } else if (type.equals(Boolean.class) || type.isAssignableFrom(Boolean.class) || type.getName().equalsIgnoreCase("boolean")) {
+                log.debug("### Specification binding parameter type is boolean");
+                return builder.equal(getRoot(searchCriteria.getKey(), root, builder, keys), Boolean.parseBoolean(String.valueOf(searchCriteria.getValue())));
+            } else if (type.getSuperclass().equals(BaseEntity.class)) {
+                return builder.equal(root.get(searchCriteria.getKey()).get("id"), searchCriteria.getValue());
+            } else if (type.getSuperclass().equals(AbstractAuditingEntity.class)) {
+                return builder.equal(root.get(searchCriteria.getKey()).get("id"), searchCriteria.getValue());
             } else if (type.getSuperclass().equals(Enum.class)) {
-
-                return builder.like(getRoot(searchCriteria.getKey(), root, keys).as(String.class), "%" + searchCriteria.getValue() + "%");
-
-            } else {
-
-                return builder.equal(getRoot(searchCriteria.getKey(), root, keys), searchCriteria.getValue());
-
-            }
-        } else if (searchCriteria.getOperation().equalsIgnoreCase(Operations.NOT_EQUALS.sign)) {
-
-            return builder.notEqual(getRoot(searchCriteria.getKey(), root, keys), searchCriteria.getValue());
+                return builder.like(getRoot(searchCriteria.getKey(), root, builder, keys).as(String.class), "%" + searchCriteria.getValue() + "%");
+            } else
+                log.debug("### Specification binding parameter type is {}", type.getName());
+            return builder.equal(getRoot(searchCriteria.getKey(), root, builder, keys), searchCriteria.getValue());
         }
 
         return null;
     }
 
-    private Expression getRoot(String key, Root<T> root, String... keys) {
-        Arrays.asList(keys).forEach((key1) -> {
-            log.info("---> {}", key1);
-        });
-        if (keys.length <= 1) {
-            return root.get(key);
-        } else {
-            Path<Object> newRoot = root.get(keys[0]);
+    private Expression getRoot(String key, Root<T> root, CriteriaBuilder builder, String... keys) {
 
-            for (int i = 1; i < keys.length - 1; ++i) {
+        Arrays.asList(keys).forEach(key1 -> log.trace("### {}", key1));
+
+        if (keys.length > 1) {
+
+            var newRoot = root.get(keys[0]);
+
+            for (int i = 1; i < (keys.length - 1); i++) {
                 newRoot = newRoot.get(keys[i]);
             }
 
             return newRoot.get(keys[keys.length - 1]);
         }
+
+        return root.get(key);
     }
+
 }

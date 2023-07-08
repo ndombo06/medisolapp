@@ -1,0 +1,63 @@
+package com.invenico.maas.members.model;
+
+import com.invenico.maas.commons.model.AbstractAuditingEntity;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.DecimalMin;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+import org.hibernate.Hibernate;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Objects;
+
+
+@Getter
+@Setter
+@ToString
+@Entity
+@Table(name = "employer")
+public class Employer extends AbstractAuditingEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique = true)
+    private String name;
+
+    @Column(nullable = false)
+    private String contactPerson;
+
+    @Column(nullable = false)
+    private String telephone;
+
+    @Column(nullable = false)
+    private String mobilePhone;
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(nullable = false)
+    private LocalDate dateOfReceivingForms;
+
+    @DecimalMin("0.00")
+    private BigDecimal balance;
+
+    @Embedded
+    private Address address;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || Hibernate.getClass(this) != Hibernate.getClass(o)) return false;
+        Employer employer = (Employer) o;
+        return getId() != null && Objects.equals(getId(), employer.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+}

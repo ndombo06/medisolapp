@@ -13,18 +13,17 @@ import java.util.Collection;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 
-public abstract class BaseServiceImpl<T, C, U> implements BaseService<T, C, U> {
+public abstract class ReadBaseServiceImpl<T> implements ReadBaseService<T> {
 
     protected final BaseRepository<T> repository;
 
-    public BaseServiceImpl(BaseRepository<T> repository) {
+    public ReadBaseServiceImpl(BaseRepository<T> repository) {
         this.repository = repository;
     }
 
     public T findById(Long id) {
-        return this.repository.findById(id).orElseThrow(() -> {
-            return new NoSuchElementException("Record not found for the given id : " + id);
-        });
+        return this.repository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Record not found for the given id : " + id));
     }
 
     @Transactional

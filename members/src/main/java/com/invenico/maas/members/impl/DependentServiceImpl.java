@@ -1,0 +1,111 @@
+package com.invenico.maas.members.impl;
+
+import com.invenico.maas.commons.exceptions.InvalidRequestException;
+import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
+import com.invenico.maas.commons.service.ReadBaseServiceImpl;
+import com.invenico.maas.members.dto.request.CreateDependentRequest;
+import com.invenico.maas.members.model.Dependent;
+import com.invenico.maas.members.model.Member;
+import com.invenico.maas.members.repository.DependentRepository;
+import com.invenico.maas.members.service.DependentService;
+import com.invenico.maas.members.service.MemberService;
+import com.invenico.maas.members.service.PlanService;
+import lombok.val;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.time.Period;
+import java.util.Objects;
+
+import static com.invenico.maas.commons.BeanValidator.validate;
+import static com.invenico.maas.commons.ObjectMap.mapToEntity;
+import static com.invenico.maas.commons.ObjectMap.updateEntity;
+import static com.invenico.maas.members.enums.Relationship.CHILD;
+import static com.invenico.maas.members.enums.Relationship.SPOUSE;
+import static java.util.Objects.isNull;
+
+@Service
+public class DependentServiceImpl extends ReadBaseServiceImpl<Dependent> implements DependentService {
+
+    private final DependentRepository dependentRepository;
+
+    private final MemberService memberService;
+
+    private final PlanService planService;
+
+    public DependentServiceImpl(DependentRepository dependentRepository,
+                                MemberService memberService, PlanService planService) {
+        super(dependentRepository);
+        this.dependentRepository = dependentRepository;
+        this.memberService = memberService;
+        this.planService = planService;
+    }
+
+    @Override
+    public Dependent createDependent(CreateDependentRequest request) {
+        validate(request);
+
+        val member = memberService.findById(request.getMemberId());
+
+        validateDependent(request, member);
+
+        val plan = planService.findById(request.getPlanId());
+
+        val dependent = mapToEntity(request, Dependent.class);
+
+        dependent.setMember(member);
+        dependent.setPlan(plan);
+
+        return dependentRepository.save(dependent);
+    }
+
+    @Override
+    public Dependent updateDependent(CreateDependentRequest request) {
+        validate(request);
+
+        val dependent = findById(request.getId());
+        val member = memberService.findById(request.getMemberId());
+        validateDependent(request, member);
+        val plan = planService.findById(request.getPlanId());
+
+        updateEntity(dependent, request);
+        dependent.setMember(member);
+        dependent.setPlan(plan);
+        return dependentRepository.save(dependent);
+    }
+
+    @Override
+    public Page<Dependent> findAllDependentsByMemberId(PageRequest pageRequest,
+                                                       long memberId, String searchQuery) {
+
+        Specification<Dependent> memberSpec =
+                (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("member").get("id"), memberId);
+
+        if (isNull(searchQuery)) {
+            return this.dependentRepository.findAll(memberSpec, pageRequest);
+        } else {
+            Specification<Dependent> spec = (new CustomSpecificationTemplateImplBuilder<Dependent>())
+                    .buildSpecification(searchQuery)
+                    .and(memberSpec);
+            return this.repository.findAll(spec, pageRequest);
+        }
+    }
+
+    private void validateDependent(CreateDependentRequest request, Member member) {
+        if (SPOUSE == request.getRelationship() || CHILD == request.getRelationship()) {
+            if (!Objects.equals(member.getPlan().getId(), request.getPlanId())) {
+                throw new InvalidRequestException("The principal member's spouse or children must also be registered on the same plan.");
+            }
+        }
+
+        if (SPOUSE == request.getRelationship()) {
+            val age = Period.between(request.getDateOfBirth(), LocalDate.now()).getYears();
+            if (age < 18) {
+                throw new InvalidRequestException("Relationship “Spouse” cannot be selected for someone under the age of 18");
+            }
+        }
+    }
+}
