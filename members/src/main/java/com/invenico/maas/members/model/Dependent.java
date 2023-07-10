@@ -31,6 +31,9 @@ public class Dependent extends AbstractAuditingEntity {
     @Column(name = "first_name", length = 32, nullable = false)
     private String firstName;
 
+    @Column(name = "member_number")
+    private String memberNumber;
+
     @Column(name = "last_name", length = 32, nullable = false)
     private String lastName;
 
@@ -48,13 +51,13 @@ public class Dependent extends AbstractAuditingEntity {
     @Column(nullable = false)
     private Relationship relationship;
 
-   @ManyToOne(optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "member_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     @ToString.Exclude
     private Member member;
 
-    @OneToOne(fetch = FetchType.EAGER)
+    @OneToOne
     @JoinColumn(name = "plan_id")
     private Plan plan;
 

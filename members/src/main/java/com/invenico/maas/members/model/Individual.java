@@ -24,13 +24,6 @@ public class Individual extends AbstractAuditingEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne(fetch = FetchType.EAGER,
-            cascade = CascadeType.ALL)
-    @JoinColumn(name = "member_id")
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
-    private Member member;
-
     @DecimalMin("0.00")
     private BigDecimal balance;
 

@@ -53,10 +53,8 @@ public class CreateMemberRequest {
     @NotNull(message = "Plan should be provided")
     private Long planId;
 
+    @JsonIgnore
     private Long employerId;
-
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
-    private LocalDate joinDate;
 
     private Address physicalAddress;
 

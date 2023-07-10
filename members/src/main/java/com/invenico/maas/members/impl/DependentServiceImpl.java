@@ -25,6 +25,7 @@ import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
 import static com.invenico.maas.members.enums.Relationship.CHILD;
 import static com.invenico.maas.members.enums.Relationship.SPOUSE;
+import static com.invenico.maas.members.utils.MemberNumberGenerator.generateMemberNumber;
 import static java.util.Objects.isNull;
 
 @Service
@@ -59,7 +60,9 @@ public class DependentServiceImpl extends ReadBaseServiceImpl<Dependent> impleme
         dependent.setMember(member);
         dependent.setPlan(plan);
 
-        return dependentRepository.save(dependent);
+        val persistedDependent = dependentRepository.save(dependent);
+        persistedDependent.setMemberNumber(generateMemberNumber(persistedDependent.getId(), "Member"));
+        return dependentRepository.save(persistedDependent);
     }
 
     @Override

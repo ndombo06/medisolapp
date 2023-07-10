@@ -1,5 +1,6 @@
 package com.invenico.maas.members.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
@@ -40,6 +41,7 @@ public class Employer extends AbstractAuditingEntity {
     private String email;
 
     @Column(nullable = false)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDate dateOfReceivingForms;
 
     @DecimalMin("0.00")

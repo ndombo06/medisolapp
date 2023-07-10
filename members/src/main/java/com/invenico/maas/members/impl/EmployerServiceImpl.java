@@ -12,6 +12,7 @@ import com.invenico.maas.members.service.EmployerService;
 import com.invenico.maas.members.service.PlanService;
 import lombok.val;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.stream.Collectors;
 
@@ -20,6 +21,7 @@ import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
 
 @Service
+@Transactional
 public class EmployerServiceImpl extends ReadBaseServiceImpl<Employer>
         implements EmployerService {
 
@@ -41,9 +43,9 @@ public class EmployerServiceImpl extends ReadBaseServiceImpl<Employer>
     public Employer registerEmployer(CreateEmployerRequest request) {
         validate(request);
 
-        if (request.getMembers().size() < 10) {
-            throw new InvalidArgumentException("Corporate Groups or Pay-points must have a minimum of 10 Principal members");
-        }
+//        if (request.getMembers().size() < 10) {
+//            throw new InvalidArgumentException("Corporate Groups or Pay-points must have a minimum of 10 Principal members");
+//        }
 
         Employer employer = mapToEntity(request, Employer.class);
 

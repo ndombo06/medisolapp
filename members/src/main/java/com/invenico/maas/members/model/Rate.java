@@ -32,11 +32,8 @@ public class Rate extends AbstractAuditingEntity {
     @Column(nullable = false)
     private BigDecimal price = BigDecimal.ZERO;
 
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "plan_id", nullable = false)
-    private Plan plan;
+    @Column(name = "plan_id")
+    private Long planId;
 
     @Override
     public boolean equals(Object o) {

@@ -19,16 +19,19 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
+import static com.invenico.maas.members.utils.MemberNumberGenerator.generateMemberNumber;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 
 @Service
+@Transactional
 public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements MemberService {
 
     private final MemberRepository memberRepository;
@@ -69,7 +72,9 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
         member.setEmployer(employer);
         member.setStatus(MemberStatus.ACTIVE);
         member.setJoinDate(LocalDate.now());
-        return memberRepository.save(member);
+        val persistedMember = memberRepository.save(member);
+        persistedMember.setMemberNumber(generateMemberNumber(persistedMember.getId(), "Member"));
+        return memberRepository.save(persistedMember);
     }
 
     @Override
@@ -85,13 +90,13 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
         member.setJoinDate(LocalDate.now());
         val persistedMember = memberRepository.save(member);
 
+        persistedMember.setMemberNumber(generateMemberNumber(persistedMember.getId(), "Member"));
         Individual individual = new Individual();
-        individual.setMember(persistedMember);
 
         individual = individualRepository.save(individual);
-        member.setIndividual(individual);
+        persistedMember.setIndividual(individual);
 
-        return memberRepository.save(member);
+        return memberRepository.save(persistedMember);
     }
 
     @Override

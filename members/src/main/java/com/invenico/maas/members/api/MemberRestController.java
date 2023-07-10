@@ -20,8 +20,10 @@ public class MemberRestController {
         this.memberService = memberService;
     }
 
-    @PostMapping("/corporate")
-    public Member createCorporateMember(@RequestBody CreateMemberRequest request) {
+    @PostMapping("/corporate/{employerId}")
+    public Member createCorporateMember(@PathVariable long employerId,
+                                        @RequestBody CreateMemberRequest request) {
+        request.setEmployerId(employerId);
         return memberService.createCorporateMember(request);
     }
 

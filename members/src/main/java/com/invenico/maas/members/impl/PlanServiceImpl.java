@@ -2,23 +2,21 @@ package com.invenico.maas.members.impl;
 
 import com.invenico.maas.commons.exceptions.InvalidArgumentException;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
-import com.invenico.maas.members.dto.request.CreateBenefitRequest;
 import com.invenico.maas.members.dto.request.CreatePlanRequest;
-import com.invenico.maas.members.dto.request.CreateRateRequest;
 import com.invenico.maas.members.dto.request.UpdatePlanRequest;
 import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.model.Benefit;
 import com.invenico.maas.members.model.Plan;
 import com.invenico.maas.members.model.Rate;
-import com.invenico.maas.members.repository.BenefitRepository;
 import com.invenico.maas.members.repository.PlanRepository;
-import com.invenico.maas.members.repository.RateRepository;
 import com.invenico.maas.members.service.PlanSchemeService;
 import com.invenico.maas.members.service.PlanService;
+import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.stream.Collectors;
 
@@ -26,24 +24,19 @@ import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
 
+@Slf4j
 @Service
+@Transactional
 public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanService {
 
     private final PlanRepository planRepository;
 
     private final PlanSchemeService planSchemeService;
 
-    private final RateRepository rateRepository;
-    private final BenefitRepository benefitRepository;
-
-    public PlanServiceImpl(PlanRepository planRepository, PlanSchemeService planSchemeService,
-                           RateRepository rateRepository,
-                           BenefitRepository benefitRepository) {
+    public PlanServiceImpl(PlanRepository planRepository, PlanSchemeService planSchemeService) {
         super(planRepository);
         this.planRepository = planRepository;
         this.planSchemeService = planSchemeService;
-        this.rateRepository = rateRepository;
-        this.benefitRepository = benefitRepository;
     }
 
     @Override
@@ -64,7 +57,7 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
         plan.setCurrency(request.getCurrency());
         plan.setPlanScheme(planScheme);
 
-        plan = planRepository.save(plan);
+        val persistedPlan = planRepository.save(plan);
 
         val benefits = request.getBenefits()
                 .stream()
@@ -76,10 +69,10 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
                 .map(createRateRequest -> mapToEntity(createRateRequest, Rate.class))
                 .collect(Collectors.toSet());
 
-        plan.setRates(rates);
-        plan.setBenefits(benefits);
+        persistedPlan.setRates(rates);
+        persistedPlan.setBenefits(benefits);
 
-        return planRepository.save(plan);
+        return planRepository.save(persistedPlan);
     }
 
     @Override

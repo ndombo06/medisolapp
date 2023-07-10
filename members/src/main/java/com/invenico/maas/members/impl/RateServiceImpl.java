@@ -35,14 +35,14 @@ public class RateServiceImpl extends ReadBaseServiceImpl<Rate> implements RateSe
         val plan = planService.findById(request.getPlanId());
 
         val rate = mapToEntity(request, Rate.class);
-        rate.setPlan(plan);
+        rate.setPlanId(plan.getId());
         return rateRepository.save(rate);
     }
 
     @Override
     public void deleteRate(long planId, long rateId) {
         val rate = findById(rateId);
-        if (rate.getPlan().getId() != planId) {
+        if (rate.getPlanId() != planId) {
             throw new InvalidArgumentException("Invalid rate provided");
         }
         rateRepository.deleteById(rateId);
@@ -55,7 +55,7 @@ public class RateServiceImpl extends ReadBaseServiceImpl<Rate> implements RateSe
         val plan = planService.findById(request.getPlanId());
         val rate = findById(request.getId());
         updateEntity(request, Rate.class);
-        rate.setPlan(plan);
+        rate.setPlanId(plan.getId());
         return rateRepository.save(rate);
     }
 

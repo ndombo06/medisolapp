@@ -1,5 +1,6 @@
 package com.invenico.maas.members.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.members.model.Address;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
@@ -32,6 +33,7 @@ public class CreateEmployerRequest {
     private String email;
 
     @NotNull(message = "Date of receiving forms should be provided")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDate dateOfReceivingForms;
 
     @DecimalMin("0.00")

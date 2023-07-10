@@ -1,5 +1,6 @@
 package com.invenico.maas.commons.service;
 
+import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,7 +24,7 @@ public abstract class ReadBaseServiceImpl<T> implements ReadBaseService<T> {
 
     public T findById(Long id) {
         return this.repository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Record not found for the given id : " + id));
+                .orElseThrow(() -> new RecordNotFoundException("Record not found for the given id : " + id));
     }
 
     @Transactional

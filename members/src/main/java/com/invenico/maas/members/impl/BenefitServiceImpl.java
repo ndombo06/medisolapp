@@ -35,7 +35,7 @@ public class BenefitServiceImpl extends ReadBaseServiceImpl<Benefit> implements 
         val plan = planService.findById(request.getPlanId());
 
         val benefit = mapToEntity(request, Benefit.class);
-        benefit.setPlan(plan);
+        benefit.setPlanId(plan.getId());
         return benefitRepository.save(benefit);
     }
 
@@ -47,7 +47,7 @@ public class BenefitServiceImpl extends ReadBaseServiceImpl<Benefit> implements 
 
         val benefit = findById(request.getId());
 
-        benefit.setPlan(plan);
+        benefit.setPlanId(plan.getId());
         updateEntity(benefit, request);
 
         return benefitRepository.save(benefit);
@@ -56,7 +56,7 @@ public class BenefitServiceImpl extends ReadBaseServiceImpl<Benefit> implements 
     @Override
     public void deleteBenefit(long planId, long benefitId) {
         val benefit = findById(benefitId);
-        if (benefit.getPlan().getId() != planId) {
+        if (benefit.getPlanId() != planId) {
             throw new InvalidArgumentException("Invalid benefit provided");
         }
         benefitRepository.deleteById(benefitId);

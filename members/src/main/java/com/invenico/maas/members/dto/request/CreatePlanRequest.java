@@ -27,7 +27,7 @@ public class CreatePlanRequest {
     @NotNull(message = "Benefits should be provided")
     private Set<CreateBenefitRequest> benefits;
 
-    @NotBlank(message = "Currency should be provided")
+    @NotNull(message = "Currency should be provided")
     private Currency currency;
 
     @NotNull(message = "Plan scheme should be provided")

@@ -23,11 +23,11 @@ public class Plan extends AbstractAuditingEntity {
     @Column(name = "name", length = 32, unique = true, nullable = false)
     private String name;
 
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "plan_id", referencedColumnName = "id")
     private Set<Rate> rates = new HashSet<>();
 
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "plan_id", referencedColumnName = "id")
     private Set<Benefit> benefits = new HashSet<>();
 

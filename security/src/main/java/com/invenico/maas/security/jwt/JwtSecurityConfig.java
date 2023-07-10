@@ -1,6 +1,7 @@
 package com.invenico.maas.security.jwt;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -27,6 +28,11 @@ import java.util.stream.Stream;
 public class JwtSecurityConfig {
 
     private final JwtRequestFilter jwtRequestFilter;
+
+    @Bean
+    public AuthJwtAuthenticationEntryPoint authJwtAuthenticationEntryPoint(){
+        return new AuthJwtAuthenticationEntryPoint();
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -61,6 +67,8 @@ public class JwtSecurityConfig {
                                 .anyRequest().authenticated())
                 .sessionManagement((sessionManagement) ->
                         sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(httpSecurityExceptionHandlingConfigurer ->
+                        httpSecurityExceptionHandlingConfigurer.authenticationEntryPoint(authJwtAuthenticationEntryPoint()))
                 .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

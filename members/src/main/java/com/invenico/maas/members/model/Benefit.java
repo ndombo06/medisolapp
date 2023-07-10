@@ -2,7 +2,6 @@ package com.invenico.maas.members.model;
 
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -32,11 +31,8 @@ public class Benefit extends AbstractAuditingEntity {
     @Column(name = "pre_auth_required")
     private boolean preAuthRequired = false;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "plan_id", nullable = false)
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
-    private Plan plan;
+    @Column(name = "plan_id")
+    private Long planId;
 
     @Override
     public boolean equals(Object o) {

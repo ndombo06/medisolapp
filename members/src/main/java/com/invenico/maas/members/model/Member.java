@@ -27,7 +27,7 @@ public class Member extends AbstractAuditingEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "member_number", nullable = false)
+    @Column(name = "member_number")
     private String memberNumber;
 
     @Column(name = "first_name", nullable = false)
@@ -63,6 +63,8 @@ public class Member extends AbstractAuditingEntity {
     @Embedded
     private BankingDetail bankingDetail;
 
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     @Column(nullable = false)
     private LocalDate dob;
 
