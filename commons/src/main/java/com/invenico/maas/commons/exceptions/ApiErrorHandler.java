@@ -174,11 +174,11 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(apiResponse, HttpStatus.NOT_ACCEPTABLE);
     }
 
-
-    @ExceptionHandler(Throwable.class)
-    public ResponseEntity<ApiResponse> handleAllExceptions(Throwable t) {
-        ApiResponse apiResponse = ApiResponse.with(HttpStatus.INTERNAL_SERVER_ERROR.value(), t.getMessage(),
-                t.getLocalizedMessage());
-        return new ResponseEntity<>(apiResponse, HttpStatus.INTERNAL_SERVER_ERROR);
-    }
+//
+//    @ExceptionHandler(Throwable.class)
+//    public ResponseEntity<ApiResponse> handleAllExceptions(Throwable t) {
+//        ApiResponse apiResponse = ApiResponse.with(HttpStatus.INTERNAL_SERVER_ERROR.value(), t.getMessage(),
+//                t.getLocalizedMessage());
+//        return new ResponseEntity<>(apiResponse, HttpStatus.INTERNAL_SERVER_ERROR);
+//    }
 }

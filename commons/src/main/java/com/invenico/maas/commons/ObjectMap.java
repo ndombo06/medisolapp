@@ -7,21 +7,26 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import lombok.extern.slf4j.Slf4j;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class ObjectMap {
 
-    public static <T, U> U mapToEntity(T input, Class<U> mappedClass){
+    public static <T, U> U mapToEntity(T input, Class<U> mappedClass) {
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
         objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        return objectMapper.convertValue(input, mappedClass);
+        try {
+            return objectMapper.convertValue(input, mappedClass);
+        } catch (Exception e) {
+            log.error("---> Failed to read request due to :", e.getMessage());
+            throw new InvalidRequestException("Failed to read request");
+        }
     }
 
-    public static <T, U> void updateEntity(U mappedClass, T input){
+    public static <T, U> void updateEntity(U mappedClass, T input) {
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.setDefaultSetterInfo(JsonSetter.Value.forValueNulls(Nulls.SKIP));
         objectMapper.registerModule(new JavaTimeModule());

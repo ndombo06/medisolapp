@@ -42,6 +42,7 @@ public class Dependent extends AbstractAuditingEntity {
     private Gender gender;
 
     @Column(nullable = false)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDate dateOfBirth;
 
     @Column(name = "id_number", nullable = false)
@@ -57,7 +58,7 @@ public class Dependent extends AbstractAuditingEntity {
     @ToString.Exclude
     private Member member;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "plan_id")
     private Plan plan;
 
