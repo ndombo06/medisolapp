@@ -6,15 +6,15 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
+        <module name="audit-trail" />
+        <module name="app" />
+        <module name="security" />
+        <module name="audit-library" />
+        <module name="user-manager" />
         <module name="members" />
         <module name="commons" />
-        <module name="audit-trail" />
-        <module name="security" />
-        <module name="user-manager" />
         <module name="notifications" />
         <module name="file-storage" />
-        <module name="app" />
-        <module name="audit-library" />
       </profile>
     </annotationProcessing>
   </component>
