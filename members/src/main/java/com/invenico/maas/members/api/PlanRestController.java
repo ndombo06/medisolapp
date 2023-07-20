@@ -47,6 +47,11 @@ public class PlanRestController {
         return planService.updatePlan(request);
     }
 
+    @GetMapping("/{planId}")
+    public Plan getPlanById(@PathVariable long planId){
+        return planService.findById(planId);
+    }
+
     @GetMapping("/{page}/{size}")
     public Page<Plan> getPaginatedPlans(@PathVariable int page,
                                         @PathVariable int size,

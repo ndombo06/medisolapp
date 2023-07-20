@@ -15,7 +15,7 @@ public class UpdatePlanRequest {
     @NotBlank(message = "Plan name should be provided")
     private String name;
 
-    @NotBlank(message = "Currency should be provided")
+    @NotNull(message = "Currency should be provided")
     private Currency currency;
 
     @NotNull(message = "Plan scheme should be provided")

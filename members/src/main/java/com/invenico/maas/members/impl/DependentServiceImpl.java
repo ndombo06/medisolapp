@@ -120,6 +120,11 @@ public class DependentServiceImpl extends ReadBaseServiceImpl<Dependent> impleme
         dependentRepository.saveAll(dependentList);
     }
 
+    @Override
+    public List<Dependent> findAllDependentsByPlanId(Long planId) {
+        return dependentRepository.findAllByPlanId(planId);
+    }
+
     private void validateDependent(CreateDependentRequest request, Member member) {
         if (SPOUSE == request.getRelationship() || CHILD == request.getRelationship()) {
             if (!Objects.equals(member.getPlan().getId(), request.getPlanId())) {

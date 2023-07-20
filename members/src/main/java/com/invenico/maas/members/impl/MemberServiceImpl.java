@@ -167,4 +167,14 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
     public List<Member> findAllMembersByEmployerId(Long id) {
         return memberRepository.findAllByEmployerId(id);
     }
+
+    @Override
+    public List<Member> findAllMembersByPlanId(Long planId) {
+        return memberRepository.findAllByPlanId(planId);
+    }
+
+    @Override
+    public void saveAll(List<Member> memberList) {
+        memberRepository.saveAll(memberList);
+    }
 }

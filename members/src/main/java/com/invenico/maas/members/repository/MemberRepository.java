@@ -9,4 +9,6 @@ public interface MemberRepository extends BaseRepository<Member> {
   List<Member> findAllByEmployerId(Long id);
 
   Member findAllByMemberNumber(String memberNumber);
+
+  List<Member> findAllByPlanId(Long planId);
 }

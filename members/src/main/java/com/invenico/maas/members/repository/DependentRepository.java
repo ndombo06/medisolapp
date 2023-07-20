@@ -10,4 +10,6 @@ public interface DependentRepository extends BaseRepository<Dependent> {
   Optional<Dependent> findByMemberNumber(String memberNumber);
 
   List<Dependent> findAllByMemberId(Long memberId);
+
+  List<Dependent> findAllByPlanId(Long planId);
 }
