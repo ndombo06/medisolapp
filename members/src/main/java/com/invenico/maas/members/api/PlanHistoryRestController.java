@@ -4,7 +4,6 @@ import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.ChangeCorporateGroupPlanRequest;
 import com.invenico.maas.members.dto.request.ChangeDependentPlanRequest;
 import com.invenico.maas.members.dto.request.ChangePrincipalMemberPlanRequest;
-import com.invenico.maas.members.model.Employer;
 import com.invenico.maas.members.model.PlanHistory;
 import com.invenico.maas.members.service.PlanHistoryService;
 import org.springframework.data.domain.Page;

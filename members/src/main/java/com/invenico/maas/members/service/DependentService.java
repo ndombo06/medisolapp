@@ -19,4 +19,8 @@ public interface DependentService extends ReadBaseService<Dependent> {
     void save(Dependent dependent);
 
     List<Dependent> findAllDependentsByMemberId(Long memberId);
+
+    void saveAll(List<Dependent> dependentList);
+
+    List<Dependent> findAllDependentsByPlanId(Long planId);
 }

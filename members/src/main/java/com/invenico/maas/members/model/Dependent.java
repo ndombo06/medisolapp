@@ -75,6 +75,9 @@ public class Dependent extends AbstractAuditingEntity {
     @Enumerated(EnumType.STRING)
     private MemberStatus memberStatus;
 
+    @Embedded
+    private MemberTerminationDetails terminationDetails;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

@@ -108,6 +108,9 @@ public class Member extends AbstractAuditingEntity {
     @Column(name = "waiting_period_enabled")
     private boolean waitingPeriodEnabled;
 
+    @Embedded
+    private MemberTerminationDetails terminationDetails;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
