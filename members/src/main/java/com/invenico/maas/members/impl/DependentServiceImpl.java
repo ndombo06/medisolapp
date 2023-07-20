@@ -1,6 +1,7 @@
 package com.invenico.maas.members.impl;
 
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
+import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateDependentRequest;
@@ -10,6 +11,7 @@ import com.invenico.maas.members.repository.DependentRepository;
 import com.invenico.maas.members.service.DependentService;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
+import java.util.List;
 import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -95,6 +97,22 @@ public class DependentServiceImpl extends ReadBaseServiceImpl<Dependent> impleme
                     .and(memberSpec);
             return this.repository.findAll(spec, pageRequest);
         }
+    }
+
+    @Override
+    public Dependent findDependentByMemberNumber(String memberNumber) {
+        return dependentRepository.findByMemberNumber(memberNumber)
+            .orElseThrow(()-> new RecordNotFoundException("Dependent with member number : " + memberNumber + " not found"));
+    }
+
+    @Override
+    public void save(Dependent dependent) {
+        dependentRepository.save(dependent);
+    }
+
+    @Override
+    public List<Dependent> findAllDependentsByMemberId(Long memberId) {
+        return dependentRepository.findAllByMemberId(memberId);
     }
 
     private void validateDependent(CreateDependentRequest request, Member member) {

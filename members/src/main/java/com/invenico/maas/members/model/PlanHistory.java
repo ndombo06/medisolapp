@@ -1,6 +1,7 @@
 package com.invenico.maas.members.model;
 
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -28,7 +29,7 @@ public class PlanHistory extends AbstractAuditingEntity {
 
   @ManyToOne(optional = false)
   @JoinColumn(name = "old_plan_id")
-  private Plan plan;
+  private Plan oldPlan;
 
   @ManyToOne
   @JoinColumn(name = "member_id")
@@ -39,5 +40,32 @@ public class PlanHistory extends AbstractAuditingEntity {
   public Dependent dependent;
 
   @Column(name = "termination_date", nullable = false)
+  @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
   private LocalDate terminationDate;
+
+  @ManyToOne(optional = false)
+  @JoinColumn(name = "new_plan_id")
+  private Plan newPlan;
+
+  @Column(name = "start_date", nullable = false)
+  @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
+  private LocalDate startDate;
+
+  public PlanHistory(Plan oldPlan, Member member, Dependent dependent, LocalDate terminationDate,
+      Plan newPlan, LocalDate startDate) {
+    this.oldPlan = oldPlan;
+    this.member = member;
+    this.dependent = dependent;
+    this.terminationDate = terminationDate;
+    this.newPlan = newPlan;
+    this.startDate = startDate;
+  }
+
+  public PlanHistory() {
+  }
+
+  public static PlanHistory of(Plan oldPlan, Member member, Dependent dependent, LocalDate terminationDate,
+      Plan newPlan, LocalDate startDate) {
+    return new PlanHistory(oldPlan, member, dependent, terminationDate, newPlan, startDate);
+  }
 }

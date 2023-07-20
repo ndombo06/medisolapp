@@ -5,6 +5,7 @@ import com.invenico.maas.members.dto.request.CreateIndividualMemberRequest;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
 import com.invenico.maas.members.model.Member;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
@@ -22,4 +23,8 @@ public interface MemberService extends ReadBaseService<Member> {
     Page<Member> findAllMembersByEmployerId(PageRequest pageRequest, long employerId, String searchQuery);
 
     Page<Member> findAllMembersByPlanId(PageRequest pageRequest, long planId, String searchQuery);
+
+    Member findMemberByMemberNumber(String memberNumber);
+
+    List<Member> findAllMembersByEmployerId(Long id);
 }

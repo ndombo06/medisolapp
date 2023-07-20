@@ -14,6 +14,7 @@ import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.service.EmployerService;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
+import java.util.List;
 import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -155,5 +156,15 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
                     .and(memberSpec);
             return this.repository.findAll(spec, pageRequest);
         }
+    }
+
+    @Override
+    public Member findMemberByMemberNumber(String memberNumber) {
+        return memberRepository.findAllByMemberNumber(memberNumber);
+    }
+
+    @Override
+    public List<Member> findAllMembersByEmployerId(Long id) {
+        return memberRepository.findAllByEmployerId(id);
     }
 }
