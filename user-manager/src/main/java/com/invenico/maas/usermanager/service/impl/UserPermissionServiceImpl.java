@@ -59,7 +59,10 @@ public class UserPermissionServiceImpl implements UserPermissionService {
     @Override
     public Collection<UserPermissionResponse> findAllUnAssignedPermissions(Long id) {
 
-        val allAssignedPermissions = findAllAssignedPermissions(id);
+        val group = groupRepository.findById(id)
+                .orElseThrow(() -> new RecordNotFoundException("User group with id " + id + " not found"));
+
+        val allAssignedPermissions = group.getPermissions();
 
         return mapToDto(userPermissionRepository.findAll()
                 .parallelStream()
