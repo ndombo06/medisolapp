@@ -5,6 +5,11 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import static java.util.Objects.isNull;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -18,4 +23,13 @@ public class Email {
     private String recipients;
 
     private String name;
+
+    private Set<Attachment> attachments;
+
+    public Set<Attachment> getAttachments() {
+        if(isNull(attachments)){
+            this.attachments = new HashSet<>();
+        }
+        return attachments;
+    }
 }

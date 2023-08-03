@@ -123,4 +123,8 @@ public class Member extends AbstractAuditingEntity {
     public int hashCode() {
         return getClass().hashCode();
     }
+
+    public String getName() {
+        return getSurname() + " " + getFirstName();
+    }
 }

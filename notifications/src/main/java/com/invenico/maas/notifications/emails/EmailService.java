@@ -48,6 +48,13 @@ public class EmailService {
         helper.setFrom("info@jugaad.co.zw");
         String emailContent = getEmailContent(email);
         helper.setText(emailContent, true);
+        email.getAttachments().forEach(attachment -> {
+            try {
+                helper.addAttachment(attachment.getName(), attachment.getFile());
+            } catch (MessagingException e) {
+                log.debug("### Failed to add attachment due to {}", e.getMessage());
+            }
+        });
 
         log.info("#### Sending email");
         emailSender.send(mimeMessage);
@@ -62,7 +69,7 @@ public class EmailService {
         try {
             Template t = configuration.getTemplate("email.ftl");
 
-           return FreeMarkerTemplateUtils.processTemplateIntoString(t, model);
+            return FreeMarkerTemplateUtils.processTemplateIntoString(t, model);
 
         } catch (IOException | TemplateException e) {
             log.error("Failed to create an html representation of the email message due to : {}", e.getMessage());

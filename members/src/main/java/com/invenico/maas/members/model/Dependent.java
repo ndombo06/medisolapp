@@ -90,4 +90,8 @@ public class Dependent extends AbstractAuditingEntity {
     public int hashCode() {
         return getClass().hashCode();
     }
+
+    public String getName() {
+        return getLastName() + " " + getFirstName();
+    }
 }

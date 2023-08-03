@@ -22,7 +22,7 @@ public abstract class AbstractAuditingEntity implements Serializable {
 
     @CreatedBy
     @Column(name = "created_by", nullable = false, length = 50, updatable = false)
-    private String createdBy;
+    private String createdBy = "admin";
 
     @LastModifiedBy
     @Column(name = "last_modified_by", length = 50)

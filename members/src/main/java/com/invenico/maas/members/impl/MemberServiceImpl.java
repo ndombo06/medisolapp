@@ -1,6 +1,7 @@
 package com.invenico.maas.members.impl;
 
 import com.invenico.maas.commons.exceptions.InvalidArgumentException;
+import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateIndividualMemberRequest;
@@ -14,7 +15,6 @@ import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.service.EmployerService;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
-import java.util.List;
 import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.commons.ObjectMap.mapToEntity;
@@ -176,5 +177,11 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
     @Override
     public void saveAll(List<Member> memberList) {
         memberRepository.saveAll(memberList);
+    }
+
+    @Override
+    public Member findByIndividualId(Long individualId) {
+        return memberRepository.findByIndividualId(individualId)
+                .orElseThrow(() -> new RecordNotFoundException("Member record not found"));
     }
 }

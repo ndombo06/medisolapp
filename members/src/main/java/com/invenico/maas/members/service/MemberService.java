@@ -31,4 +31,6 @@ public interface MemberService extends ReadBaseService<Member> {
     List<Member> findAllMembersByPlanId(Long planId);
 
     void saveAll(List<Member> memberList);
+
+    Member findByIndividualId(Long individualId);
 }

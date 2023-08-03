@@ -40,10 +40,14 @@ spring:
       hibernate.order_updates: true
       hibernate.query.fail_on_pagination_over_collection_fetch: true
       hibernate.query.in_clause_parameter_padding: true
+      hibernate.allow_update_outside_transaction: true
   data:
     jpa:
       repositories:
         bootstrap-mode: lazy
+  batch:
+    job:
+      enabled: false
   jackson:
     serialization:
       fail-on-empty-beans: false
@@ -79,3 +83,7 @@ email3:
   username: info@jugaad.co.zw
   password: "Info?1986"
   signature: "https://my.jugaad.co.zw"
+
+cron:
+  individual-billing-job: "0 0 1 10 * *"
+  corporate-billing-job: "0 0 0 10 * *"

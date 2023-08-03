@@ -26,6 +26,8 @@ public abstract class EmailNotifierTemplate {
 
     protected String name;
 
+    protected Set<Attachment> attachments = new HashSet<>();
+
     protected EmailNotifierTemplate(EmailService emailService) {
         this.emailService = emailService;
     }
@@ -39,6 +41,7 @@ public abstract class EmailNotifierTemplate {
                 .subject(this.subject)
                 .name(name)
                 .body(emailFormatter.getMessage().toString())
+                .attachments(attachments)
                 .build();
     }
 
