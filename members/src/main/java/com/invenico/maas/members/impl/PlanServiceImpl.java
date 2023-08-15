@@ -140,4 +140,9 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
                 .orElseThrow(() -> new RecordNotFoundException("Plane benefit record not found"));
     }
 
+    @Override
+    public Page<PlanBenefit> findAllPlanBenefitsByPlanId(long planId, PageRequest pageRequest) {
+        return planBenefitRepository.findAllByIdPlanId(planId, pageRequest);
+    }
+
 }

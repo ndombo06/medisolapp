@@ -135,4 +135,11 @@ public class PlanRestController {
         return planService.findBenefit(planId, benefitId);
     }
 
+    @GetMapping("/{planId}/benefits/{page}/{size}")
+    public Page<PlanBenefit> getPlanBenefitsByPlanId(@PathVariable long planId,
+                                                     @PathVariable int page,
+                                                     @PathVariable int size){
+        return planService.findAllPlanBenefitsByPlanId(planId, PageRequest.of(page, size));
+    }
+
 }

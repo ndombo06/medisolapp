@@ -26,4 +26,6 @@ public interface PlanService extends ReadBaseService<Plan> {
     void deleteBenefit(long planId, long benefitId);
 
     PlanBenefit findBenefit(long planId, long benefitId);
+
+    Page<PlanBenefit> findAllPlanBenefitsByPlanId(long planId, PageRequest pageRequest);
 }
