@@ -5,6 +5,7 @@ import com.invenico.maas.members.dto.request.CreatePlanBenefitRequest;
 import com.invenico.maas.members.dto.request.CreatePlanRequest;
 import com.invenico.maas.members.dto.request.CreateRateRequest;
 import com.invenico.maas.members.dto.request.UpdatePlanRequest;
+import com.invenico.maas.members.dto.response.PlanBenefitResponse;
 import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.model.Plan;
 import com.invenico.maas.members.model.PlanBenefit;
@@ -107,14 +108,14 @@ public class PlanRestController {
     }
 
     @PostMapping("/{planId}/benefits")
-    public PlanBenefit createBenefit(@PathVariable long planId,
+    public PlanBenefitResponse createBenefit(@PathVariable long planId,
                                      @RequestBody CreatePlanBenefitRequest request) {
         request.setPlanId(planId);
         return planService.createBenefit(request);
     }
 
     @PutMapping("/{planId}/benefits/{benefitId}")
-    public PlanBenefit updateBenefit(@PathVariable long planId,
+    public PlanBenefitResponse updateBenefit(@PathVariable long planId,
                                      @PathVariable long benefitId,
                                      @RequestBody CreatePlanBenefitRequest request) {
         request.setPlanId(planId);
@@ -130,15 +131,15 @@ public class PlanRestController {
     }
 
     @GetMapping("/{planId}/benefits/{benefitId}")
-    public PlanBenefit getBenefitById(@PathVariable long planId,
+    public PlanBenefitResponse getBenefitById(@PathVariable long planId,
                                       @PathVariable long benefitId) {
         return planService.findBenefit(planId, benefitId);
     }
 
     @GetMapping("/{planId}/benefits/{page}/{size}")
-    public Page<PlanBenefit> getPlanBenefitsByPlanId(@PathVariable long planId,
-                                                     @PathVariable int page,
-                                                     @PathVariable int size){
+    public Page<PlanBenefitResponse> getPlanBenefitsByPlanId(@PathVariable long planId,
+                                                             @PathVariable int page,
+                                                             @PathVariable int size){
         return planService.findAllPlanBenefitsByPlanId(planId, PageRequest.of(page, size));
     }
 

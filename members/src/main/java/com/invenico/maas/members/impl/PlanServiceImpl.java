@@ -6,6 +6,7 @@ import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreatePlanBenefitRequest;
 import com.invenico.maas.members.dto.request.CreatePlanRequest;
 import com.invenico.maas.members.dto.request.UpdatePlanRequest;
+import com.invenico.maas.members.dto.response.PlanBenefitResponse;
 import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.model.Plan;
 import com.invenico.maas.members.model.PlanBenefit;
@@ -102,7 +103,7 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     }
 
     @Override
-    public PlanBenefit createBenefit(CreatePlanBenefitRequest request) {
+    public PlanBenefitResponse createBenefit(CreatePlanBenefitRequest request) {
         validate(request);
 
         val plan = findById(request.getPlanId());
@@ -115,18 +116,20 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
         planBenefit.setBenefitLimit(request.getBenefitLimit());
         planBenefit.setId(id);
 
-        return planBenefitRepository.save(planBenefit);
+        return PlanBenefitResponse.fromEntity(planBenefitRepository.save(planBenefit));
     }
 
     @Override
-    public PlanBenefit updateBenefit(CreatePlanBenefitRequest request) {
+    public PlanBenefitResponse updateBenefit(CreatePlanBenefitRequest request) {
         validate(request);
 
-        PlanBenefit planBenefit = findBenefit(request.getPlanId(), request.getBenefitId());
+        PlanBenefit planBenefit = planBenefitRepository.findByIdPlanIdAndIdBenefitId(request.getPlanId(),
+                        request.getBenefitId())
+                .orElseThrow(() -> new RecordNotFoundException("Plane benefit record not found"));
 
         planBenefit.setBenefitLimit(request.getBenefitLimit());
 
-        return planBenefitRepository.save(planBenefit);
+        return PlanBenefitResponse.fromEntity(planBenefitRepository.save(planBenefit));
     }
 
     @Override
@@ -135,14 +138,16 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     }
 
     @Override
-    public PlanBenefit findBenefit(long planId, long benefitId) {
+    public PlanBenefitResponse findBenefit(long planId, long benefitId) {
         return planBenefitRepository.findByIdPlanIdAndIdBenefitId(planId, benefitId)
+                .map(PlanBenefitResponse::fromEntity)
                 .orElseThrow(() -> new RecordNotFoundException("Plane benefit record not found"));
     }
 
     @Override
-    public Page<PlanBenefit> findAllPlanBenefitsByPlanId(long planId, PageRequest pageRequest) {
-        return planBenefitRepository.findAllByIdPlanId(planId, pageRequest);
+    public Page<PlanBenefitResponse> findAllPlanBenefitsByPlanId(long planId, PageRequest pageRequest) {
+        return planBenefitRepository.findAllByIdPlanId(planId, pageRequest)
+                .map(PlanBenefitResponse::fromEntity);
     }
 
 }
