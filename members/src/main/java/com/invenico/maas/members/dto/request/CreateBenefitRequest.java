@@ -16,8 +16,5 @@ public class CreateBenefitRequest {
     @NotBlank(message = "Benefit name should be provided")
     private String name;
 
-    @DecimalMin("0.0")
-    private BigDecimal benefitLimit = BigDecimal.ZERO;
-
     private boolean preAuthRequired = false;
 }

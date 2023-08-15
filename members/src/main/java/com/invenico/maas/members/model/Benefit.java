@@ -25,9 +25,6 @@ public class Benefit extends AbstractAuditingEntity {
     @Column(name = "name", nullable = false)
     private String name;
 
-    @Column(nullable = false)
-    private BigDecimal benefitLimit = BigDecimal.ZERO;
-
     @Column(name = "pre_auth_required")
     private boolean preAuthRequired = false;
 
