@@ -59,6 +59,7 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setAmount(makePaymentRequest.getAmount());
         payment.setEmployer(employer);
         payment.setInvoice(invoice);
+        payment.setCurrency(makePaymentRequest.getCurrency());
 
         return paymentRepository.save(payment);
     }
@@ -78,6 +79,7 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setPaymentMethod(makePaymentRequest.getPaymentMethod());
         payment.setAmount(makePaymentRequest.getAmount());
         payment.setIndividual(member.getIndividual());
+        payment.setCurrency(makePaymentRequest.getCurrency());
         payment.setInvoice(invoice);
 
         return paymentRepository.save(payment);
@@ -92,6 +94,7 @@ public class PaymentServiceImpl implements PaymentService {
             throw new InvalidRequestException("The invoice has been payment");
         }
 
+        //TODO handle differences in currencies
         BigDecimal totalPaidAmount = BigDecimal.ZERO;
         val payments = findAllPaymentsByInvoiceId(invoice.getId());
         if (!isEmpty(payments)) {

@@ -2,6 +2,7 @@ package com.invenico.maas.billing.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.billing.enums.PaymentMethod;
+import com.invenico.maas.members.enums.Currency;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -27,4 +28,8 @@ public class MakeIndividualPaymentRequest {
 
     @NotNull(message = "Payment method should be provided")
     private PaymentMethod paymentMethod;
+
+    @NotNull(message = "Currency should be provided")
+    private Currency currency;
+
 }

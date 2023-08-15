@@ -3,6 +3,7 @@ package com.invenico.maas.billing.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.billing.enums.PaymentMethod;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
+import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.model.Employer;
 import com.invenico.maas.members.model.Individual;
 import jakarta.persistence.*;
@@ -47,5 +48,8 @@ public class Payment extends AbstractAuditingEntity {
 
     @Enumerated(EnumType.STRING)
     private PaymentMethod paymentMethod;
+
+    @Enumerated(EnumType.STRING)
+    private Currency currency;
 
 }
