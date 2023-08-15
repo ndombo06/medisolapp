@@ -1,14 +1,19 @@
 package com.invenico.maas.members.impl;
 
 import com.invenico.maas.commons.exceptions.InvalidArgumentException;
+import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
+import com.invenico.maas.members.dto.request.CreatePlanBenefitRequest;
 import com.invenico.maas.members.dto.request.CreatePlanRequest;
 import com.invenico.maas.members.dto.request.UpdatePlanRequest;
 import com.invenico.maas.members.enums.Currency;
-import com.invenico.maas.members.model.Benefit;
 import com.invenico.maas.members.model.Plan;
+import com.invenico.maas.members.model.PlanBenefit;
+import com.invenico.maas.members.model.PlanBenefitId;
 import com.invenico.maas.members.model.Rate;
+import com.invenico.maas.members.repository.PlanBenefitRepository;
 import com.invenico.maas.members.repository.PlanRepository;
+import com.invenico.maas.members.service.BenefitService;
 import com.invenico.maas.members.service.PlanSchemeService;
 import com.invenico.maas.members.service.PlanService;
 import lombok.extern.slf4j.Slf4j;
@@ -33,10 +38,17 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
 
     private final PlanSchemeService planSchemeService;
 
-    public PlanServiceImpl(PlanRepository planRepository, PlanSchemeService planSchemeService) {
+    private final BenefitService benefitService;
+
+    private final PlanBenefitRepository planBenefitRepository;
+
+    public PlanServiceImpl(PlanRepository planRepository, PlanSchemeService planSchemeService,
+                           BenefitService benefitService, PlanBenefitRepository planBenefitRepository) {
         super(planRepository);
         this.planRepository = planRepository;
         this.planSchemeService = planSchemeService;
+        this.benefitService = benefitService;
+        this.planBenefitRepository = planBenefitRepository;
     }
 
     @Override
@@ -59,18 +71,12 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
 
         val persistedPlan = planRepository.save(plan);
 
-        val benefits = request.getBenefits()
-                .stream()
-                .map(createBenefitRequest -> mapToEntity(createBenefitRequest, Benefit.class))
-                .collect(Collectors.toSet());
-
         val rates = request.getRates()
                 .stream()
                 .map(createRateRequest -> mapToEntity(createRateRequest, Rate.class))
                 .collect(Collectors.toSet());
 
         persistedPlan.setRates(rates);
-        persistedPlan.setBenefits(benefits);
 
         return planRepository.save(persistedPlan);
     }
@@ -93,6 +99,45 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     @Override
     public Page<Plan> findAllByScheme(PageRequest pageRequest, long planSchemeId) {
         return planRepository.findAllByPlanSchemeId(planSchemeId, pageRequest);
+    }
+
+    @Override
+    public PlanBenefit createBenefit(CreatePlanBenefitRequest request) {
+        validate(request);
+
+        val plan = findById(request.getPlanId());
+        val benefit = benefitService.findById(request.getBenefitId());
+        PlanBenefitId id = new PlanBenefitId();
+        id.setBenefit(benefit);
+        id.setPlan(plan);
+
+        PlanBenefit planBenefit = new PlanBenefit();
+        planBenefit.setBenefitLimit(request.getBenefitLimit());
+        planBenefit.setId(id);
+
+        return planBenefitRepository.save(planBenefit);
+    }
+
+    @Override
+    public PlanBenefit updateBenefit(CreatePlanBenefitRequest request) {
+        validate(request);
+
+        PlanBenefit planBenefit = findBenefit(request.getPlanId(), request.getBenefitId());
+
+        planBenefit.setBenefitLimit(request.getBenefitLimit());
+
+        return planBenefitRepository.save(planBenefit);
+    }
+
+    @Override
+    public void deleteBenefit(long planId, long benefitId) {
+        planBenefitRepository.deleteByIdPlanIdAndIdBenefitId(planId, benefitId);
+    }
+
+    @Override
+    public PlanBenefit findBenefit(long planId, long benefitId) {
+        return planBenefitRepository.findByIdPlanIdAndIdBenefitId(planId, benefitId)
+                .orElseThrow(() -> new RecordNotFoundException("Plane benefit record not found"));
     }
 
 }

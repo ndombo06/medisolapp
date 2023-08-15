@@ -31,9 +31,6 @@ public class Benefit extends AbstractAuditingEntity {
     @Column(name = "pre_auth_required")
     private boolean preAuthRequired = false;
 
-    @Column(name = "plan_id")
-    private Long planId;
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

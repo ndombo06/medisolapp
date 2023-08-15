@@ -1,10 +1,12 @@
 package com.invenico.maas.members.service;
 
 import com.invenico.maas.commons.service.ReadBaseService;
+import com.invenico.maas.members.dto.request.CreatePlanBenefitRequest;
 import com.invenico.maas.members.dto.request.CreatePlanRequest;
 import com.invenico.maas.members.dto.request.UpdatePlanRequest;
 import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.model.Plan;
+import com.invenico.maas.members.model.PlanBenefit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
@@ -17,4 +19,11 @@ public interface PlanService extends ReadBaseService<Plan> {
 
     Page<Plan> findAllByScheme(PageRequest pageRequest, long planSchemeId);
 
+    PlanBenefit createBenefit(CreatePlanBenefitRequest request);
+
+    PlanBenefit updateBenefit(CreatePlanBenefitRequest request);
+
+    void deleteBenefit(long planId, long benefitId);
+
+    PlanBenefit findBenefit(long planId, long benefitId);
 }

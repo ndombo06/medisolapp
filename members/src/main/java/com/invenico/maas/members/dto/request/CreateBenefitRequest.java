@@ -20,7 +20,4 @@ public class CreateBenefitRequest {
     private BigDecimal benefitLimit = BigDecimal.ZERO;
 
     private boolean preAuthRequired = false;
-
-    @JsonIgnore
-    private long planId;
 }

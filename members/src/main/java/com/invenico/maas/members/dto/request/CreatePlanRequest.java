@@ -23,10 +23,6 @@ public class CreatePlanRequest {
     @NotNull(message = "Rate should be provided")
     private Set<CreateRateRequest> rates;
 
-    @Valid
-    @NotNull(message = "Benefits should be provided")
-    private Set<CreateBenefitRequest> benefits;
-
     @NotNull(message = "Currency should be provided")
     private Currency currency;
 

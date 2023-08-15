@@ -1,15 +1,14 @@
 package com.invenico.maas.members.api;
 
 import com.invenico.maas.commons.GenericResponse;
-import com.invenico.maas.members.dto.request.CreateBenefitRequest;
+import com.invenico.maas.members.dto.request.CreatePlanBenefitRequest;
 import com.invenico.maas.members.dto.request.CreatePlanRequest;
 import com.invenico.maas.members.dto.request.CreateRateRequest;
 import com.invenico.maas.members.dto.request.UpdatePlanRequest;
 import com.invenico.maas.members.enums.Currency;
-import com.invenico.maas.members.model.Benefit;
 import com.invenico.maas.members.model.Plan;
+import com.invenico.maas.members.model.PlanBenefit;
 import com.invenico.maas.members.model.Rate;
-import com.invenico.maas.members.service.BenefitService;
 import com.invenico.maas.members.service.PlanService;
 import com.invenico.maas.members.service.RateService;
 import org.springframework.data.domain.Page;
@@ -25,13 +24,10 @@ public class PlanRestController {
 
     private final PlanService planService;
 
-    private final BenefitService benefitService;
-
     private final RateService rateService;
 
-    public PlanRestController(PlanService planService, BenefitService benefitService, RateService rateService) {
+    public PlanRestController(PlanService planService, RateService rateService) {
         this.planService = planService;
-        this.benefitService = benefitService;
         this.rateService = rateService;
     }
 
@@ -48,7 +44,7 @@ public class PlanRestController {
     }
 
     @GetMapping("/{planId}")
-    public Plan getPlanById(@PathVariable long planId){
+    public Plan getPlanById(@PathVariable long planId) {
         return planService.findById(planId);
     }
 
@@ -111,32 +107,32 @@ public class PlanRestController {
     }
 
     @PostMapping("/{planId}/benefits")
-    public Benefit createBenefit(@PathVariable long planId,
-                                 @RequestBody CreateBenefitRequest request) {
+    public PlanBenefit createBenefit(@PathVariable long planId,
+                                     @RequestBody CreatePlanBenefitRequest request) {
         request.setPlanId(planId);
-        return benefitService.createBenefit(request);
+        return planService.createBenefit(request);
     }
 
     @PutMapping("/{planId}/benefits/{benefitId}")
-    public Benefit updateBenefit(@PathVariable long planId,
-                                 @PathVariable long benefitId,
-                                 @RequestBody CreateBenefitRequest request) {
+    public PlanBenefit updateBenefit(@PathVariable long planId,
+                                     @PathVariable long benefitId,
+                                     @RequestBody CreatePlanBenefitRequest request) {
         request.setPlanId(planId);
-        request.setId(benefitId);
-        return benefitService.updateBenefit(request);
+        request.setBenefitId(benefitId);
+        return planService.updateBenefit(request);
     }
 
     @DeleteMapping("/{planId}/benefits/{benefitId}")
     public GenericResponse deleteBenefit(@PathVariable long planId,
                                          @PathVariable long benefitId) {
-        benefitService.deleteBenefit(planId, benefitId);
+        planService.deleteBenefit(planId, benefitId);
         return new GenericResponse("Benefit successfully deleted");
     }
 
     @GetMapping("/{planId}/benefits/{benefitId}")
-    public Benefit getBenefitById(@PathVariable long planId,
-                                  @PathVariable long benefitId) {
-        return benefitService.findBenefit(planId, benefitId);
+    public PlanBenefit getBenefitById(@PathVariable long planId,
+                                      @PathVariable long benefitId) {
+        return planService.findBenefit(planId, benefitId);
     }
 
 }

@@ -27,10 +27,6 @@ public class Plan extends AbstractAuditingEntity {
     @JoinColumn(name = "plan_id", referencedColumnName = "id")
     private Set<Rate> rates = new HashSet<>();
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    @JoinColumn(name = "plan_id", referencedColumnName = "id")
-    private Set<Benefit> benefits = new HashSet<>();
-
     @Enumerated(EnumType.STRING)
     @Column(name = "currency", length = 16)
     private Currency currency;
