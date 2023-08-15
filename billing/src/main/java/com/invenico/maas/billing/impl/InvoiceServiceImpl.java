@@ -59,6 +59,12 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     @Override
+    public Invoice findInvoice(Long invoiceId){
+        return invoiceRepository.findById(invoiceId)
+                .orElseThrow(() -> new RecordNotFoundException("Invoice record not found"));
+    }
+
+    @Override
     public Page<InvoiceResponse> findAllInvoicesByEmployerId(Long employerId, InvoiceStatus status,
                                                              PageRequest pageRequest) {
         if (nonNull(status)) {

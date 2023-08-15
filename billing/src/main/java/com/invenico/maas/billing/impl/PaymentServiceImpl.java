@@ -1,0 +1,139 @@
+package com.invenico.maas.billing.impl;
+
+import com.invenico.maas.billing.dto.request.MakeIndividualPaymentRequest;
+import com.invenico.maas.billing.dto.request.MakePaymentRequest;
+import com.invenico.maas.billing.model.Invoice;
+import com.invenico.maas.billing.model.Payment;
+import com.invenico.maas.billing.repository.PaymentRepository;
+import com.invenico.maas.billing.service.InvoiceService;
+import com.invenico.maas.billing.service.PaymentService;
+import com.invenico.maas.commons.exceptions.InvalidRequestException;
+import com.invenico.maas.members.service.EmployerService;
+import com.invenico.maas.members.service.MemberService;
+import lombok.val;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import static com.invenico.maas.billing.enums.InvoiceStatus.*;
+import static com.invenico.maas.commons.BeanValidator.validate;
+import static org.apache.commons.collections.CollectionUtils.isEmpty;
+
+@Service
+public class PaymentServiceImpl implements PaymentService {
+
+    private final PaymentRepository paymentRepository;
+
+    private final InvoiceService invoiceService;
+
+    private final MemberService memberService;
+
+    private final EmployerService employerService;
+
+    public PaymentServiceImpl(PaymentRepository paymentRepository,
+                              InvoiceService invoiceService, MemberService memberService,
+                              EmployerService employerService) {
+        this.paymentRepository = paymentRepository;
+        this.invoiceService = invoiceService;
+        this.memberService = memberService;
+        this.employerService = employerService;
+    }
+
+    @Override
+    public Payment makePayment(MakePaymentRequest makePaymentRequest) {
+        validate(makePaymentRequest);
+
+        Invoice invoice = invoiceService.findInvoice(makePaymentRequest.getInvoiceId());
+
+        validateInvoice(invoice, makePaymentRequest.getAmount());
+
+        val employer = employerService.findById(makePaymentRequest.getEmployerId());
+        invoice = invoiceService.save(invoice);
+        Payment payment = new Payment();
+        payment.setPaymentDate(makePaymentRequest.getPaymentDate());
+        payment.setPaymentMethod(makePaymentRequest.getPaymentMethod());
+        payment.setAmount(makePaymentRequest.getAmount());
+        payment.setEmployer(employer);
+        payment.setInvoice(invoice);
+
+        return paymentRepository.save(payment);
+    }
+
+    @Override
+    public Payment makePayment(MakeIndividualPaymentRequest makePaymentRequest) {
+        validate(makePaymentRequest);
+
+        Invoice invoice = invoiceService.findInvoice(makePaymentRequest.getInvoiceId());
+
+        validateInvoice(invoice, makePaymentRequest.getAmount());
+
+        val member = memberService.findByIndividualId(makePaymentRequest.getIndividualId());
+        invoice = invoiceService.save(invoice);
+        Payment payment = new Payment();
+        payment.setPaymentDate(makePaymentRequest.getPaymentDate());
+        payment.setPaymentMethod(makePaymentRequest.getPaymentMethod());
+        payment.setAmount(makePaymentRequest.getAmount());
+        payment.setIndividual(member.getIndividual());
+        payment.setInvoice(invoice);
+
+        return paymentRepository.save(payment);
+    }
+
+    private void validateInvoice(Invoice invoice, BigDecimal amount) {
+        if (CANCELLED == invoice.getStatus()) {
+            throw new InvalidRequestException("The invoice has been cancelled");
+        }
+
+        if (PAID == invoice.getStatus()) {
+            throw new InvalidRequestException("The invoice has been payment");
+        }
+
+        BigDecimal totalPaidAmount = BigDecimal.ZERO;
+        val payments = findAllPaymentsByInvoiceId(invoice.getId());
+        if (!isEmpty(payments)) {
+            totalPaidAmount = payments.stream()
+                    .map(Payment::getAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+        }
+
+        val newTotalAmount = totalPaidAmount.add(amount);
+        if (newTotalAmount.compareTo(invoice.getTotal()) > 0) {
+            throw new InvalidRequestException("Total paid amount exceed expected amount of : " + invoice.getTotal());
+        }
+
+        if (newTotalAmount.compareTo(invoice.getTotal()) == 0) {
+            invoice.setStatus(PAID);
+        }
+
+        if (newTotalAmount.compareTo(invoice.getTotal()) < 0) {
+            invoice.setStatus(PARTIALLY_PAID);
+        }
+    }
+
+    private List<Payment> findAllPaymentsByInvoiceId(Long invoiceId) {
+        return paymentRepository.findAllByInvoiceId(invoiceId);
+    }
+
+    @Override
+    public Page<Payment> findAllPaymentsByInvoiceId(Long invoiceId, PageRequest pageRequest) {
+        return paymentRepository.findAllByInvoiceId(invoiceId, pageRequest);
+    }
+
+    @Override
+    public Page<Payment> findAllPaymentsByEmployerId(Long employerId, PageRequest pageRequest) {
+        return paymentRepository.findAllPaymentsByEmployerId(employerId, pageRequest);
+    }
+
+    @Override
+    public Page<Payment> findAllPaymentsByIndividualId(Long individualId, PageRequest pageRequest) {
+        return paymentRepository.findAllByIndividualId(individualId, pageRequest);
+    }
+
+    @Override
+    public Page<Payment> findAllPayments(PageRequest pageRequest) {
+        return paymentRepository.findAll(pageRequest);
+    }
+}

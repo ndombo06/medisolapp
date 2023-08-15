@@ -2,6 +2,7 @@ package com.invenico.maas.billing.service;
 
 import com.invenico.maas.billing.dto.response.InvoiceResponse;
 import com.invenico.maas.billing.enums.InvoiceStatus;
+import com.invenico.maas.billing.model.Invoice;
 import com.invenico.maas.billing.model.InvoiceItem;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.Plan;
@@ -16,6 +17,8 @@ import java.util.List;
 public interface InvoiceService {
     InvoiceResponse findInvoiceById(Long invoiceId);
 
+    Invoice findInvoice(Long invoiceId);
+
     Page<InvoiceResponse> findAllInvoicesByEmployerId(Long employerId, InvoiceStatus status, PageRequest of);
 
     Page<InvoiceResponse> findAllInvoicesByIndividualId(Long individualId, InvoiceStatus status, PageRequest pageRequest);
@@ -27,4 +30,6 @@ public interface InvoiceService {
     BigDecimal getAmount(Plan plan, LocalDate dob);
 
     InvoiceResponse resendInvoice(Long invoiceId, HttpServletRequest servletRequest);
+
+    Invoice save(Invoice invoice);
 }
