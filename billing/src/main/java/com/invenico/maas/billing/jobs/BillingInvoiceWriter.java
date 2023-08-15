@@ -1,6 +1,5 @@
-package com.invenico.maas.billing.job;
+package com.invenico.maas.billing.jobs;
 
-import com.invenico.maas.billing.events.SendInvoiceEvent;
 import com.invenico.maas.billing.model.Invoice;
 import com.invenico.maas.billing.repository.InvoiceItemRepository;
 import com.invenico.maas.billing.repository.InvoiceRepository;

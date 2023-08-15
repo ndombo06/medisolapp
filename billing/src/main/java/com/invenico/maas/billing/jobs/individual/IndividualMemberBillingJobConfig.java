@@ -1,6 +1,6 @@
-package com.invenico.maas.billing.job.individual;
+package com.invenico.maas.billing.jobs.individual;
 
-import com.invenico.maas.billing.job.BillingInvoiceWriter;
+import com.invenico.maas.billing.jobs.BillingInvoiceWriter;
 import com.invenico.maas.billing.model.Invoice;
 import com.invenico.maas.billing.repository.InvoiceItemRepository;
 import com.invenico.maas.billing.repository.InvoiceRepository;

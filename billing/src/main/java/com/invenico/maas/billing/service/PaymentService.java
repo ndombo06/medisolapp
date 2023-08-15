@@ -18,4 +18,6 @@ public interface PaymentService {
     Page<Payment> findAllPaymentsByIndividualId(Long individualId, PageRequest pageRequest);
 
     Page<Payment> findAllPayments(PageRequest pageRequest);
+
+    Payment findById(long paymentId);
 }

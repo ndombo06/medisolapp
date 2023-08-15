@@ -152,4 +152,9 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         return getInvoiceResponse(invoice);
     }
+
+    @Override
+    public Invoice save(Invoice invoice) {
+        return invoiceRepository.save(invoice);
+    }
 }

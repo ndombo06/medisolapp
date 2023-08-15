@@ -8,6 +8,7 @@ import com.invenico.maas.billing.repository.PaymentRepository;
 import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.billing.service.PaymentService;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
+import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.members.service.EmployerService;
 import com.invenico.maas.members.service.MemberService;
 import lombok.val;
@@ -135,5 +136,11 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public Page<Payment> findAllPayments(PageRequest pageRequest) {
         return paymentRepository.findAll(pageRequest);
+    }
+
+    @Override
+    public Payment findById(long paymentId) {
+        return paymentRepository.findById(paymentId)
+                .orElseThrow(() -> new RecordNotFoundException("Payment record not found"));
     }
 }

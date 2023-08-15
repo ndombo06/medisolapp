@@ -1,4 +1,4 @@
-package com.invenico.maas.billing.job;
+package com.invenico.maas.billing.jobs;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.Job;

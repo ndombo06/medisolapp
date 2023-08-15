@@ -10,5 +10,6 @@ public enum Relationship {
     NEPHEW,
     NIECE,
     UNCLE,
-    AUNT
+    AUNT,
+    SELF
 }

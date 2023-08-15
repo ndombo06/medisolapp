@@ -55,5 +55,10 @@ public class PaymentRestController {
         return paymentService.findAllPayments(PageRequest.of(page, size));
     }
 
+    @GetMapping("/{paymentId}")
+    public Payment getPaymentById(@PathVariable long paymentId){
+        return paymentService.findById(paymentId);
+    }
+
 
 }
