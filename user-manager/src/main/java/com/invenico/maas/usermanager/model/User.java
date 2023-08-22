@@ -60,6 +60,9 @@ public class User extends BaseEntity implements UserDetails {
 
     private boolean passwordGenerated;
 
+    @Column(name = "service_provider_id")
+    private Long serviceProviderId;
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         List<GrantedAuthority> grantedAuthorities = new ArrayList<>();

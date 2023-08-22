@@ -36,4 +36,7 @@ public class CreateClientUserCommand {
     private Group group;
 
     private boolean passwordGenerated;
+
+    @JsonIgnore
+    private Long serviceProviderId;
 }

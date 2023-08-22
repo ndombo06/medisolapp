@@ -335,6 +335,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
 
         var user = createUser(createUserCommand);
         user.setPasswordGenerated(createClientUserCommand.isPasswordGenerated());
+        user.setServiceProviderId(createClientUserCommand.getServiceProviderId());
         user = userRepository.save(user);
 
         val otp = tokenService.getTokenByUser(user);

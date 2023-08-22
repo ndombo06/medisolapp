@@ -1,44 +1,107 @@
 package com.invenico.maas.members.impl;
 
-import static com.invenico.maas.commons.BeanValidator.validate;
-import static com.invenico.maas.commons.ObjectMap.mapToEntity;
-import static com.invenico.maas.commons.ObjectMap.updateEntity;
-
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateServiceProviderRequest;
 import com.invenico.maas.members.model.ServiceProvider;
 import com.invenico.maas.members.repository.ServiceProviderRepository;
 import com.invenico.maas.members.service.ServiceProviderService;
+import com.invenico.maas.usermanager.dto.CreateClientUserCommand;
+import com.invenico.maas.usermanager.dto.NewUserCommand;
+import com.invenico.maas.usermanager.model.SystemGroups;
+import com.invenico.maas.usermanager.model.User;
+import com.invenico.maas.usermanager.service.GroupService;
+import com.invenico.maas.usermanager.service.UserService;
+import jakarta.transaction.Transactional;
 import lombok.val;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
+import static com.invenico.maas.commons.BeanValidator.validate;
+import static com.invenico.maas.commons.ObjectMap.mapToEntity;
+import static com.invenico.maas.commons.ObjectMap.updateEntity;
+import static java.util.Objects.nonNull;
+
 @Service
 public class ServiceProviderServiceImpl extends ReadBaseServiceImpl<ServiceProvider> implements
-    ServiceProviderService {
+        ServiceProviderService {
 
-  private final ServiceProviderRepository serviceProviderRepository;
+    private final ServiceProviderRepository serviceProviderRepository;
 
-  public ServiceProviderServiceImpl(ServiceProviderRepository serviceProviderRepository) {
-    super(serviceProviderRepository);
-    this.serviceProviderRepository = serviceProviderRepository;
-  }
+    private final UserService userService;
 
-  @Override
-  public ServiceProvider createServiceProvider(CreateServiceProviderRequest request) {
-    validate(request);
+    private final GroupService groupService;
 
-    val serviceProvider = mapToEntity(request, ServiceProvider.class);
+    public ServiceProviderServiceImpl(ServiceProviderRepository serviceProviderRepository,
+                                      UserService userService, GroupService groupService) {
+        super(serviceProviderRepository);
+        this.serviceProviderRepository = serviceProviderRepository;
+        this.userService = userService;
+        this.groupService = groupService;
+    }
 
-    return serviceProviderRepository.save(serviceProvider);
-  }
+    @Override
+    @Transactional
+    public ServiceProvider createServiceProvider(CreateServiceProviderRequest request) {
+        validate(request);
 
-  @Override
-  public ServiceProvider updateServiceProvider(CreateServiceProviderRequest request) {
-    validate(request);
+        ServiceProvider serviceProvider = mapToEntity(request, ServiceProvider.class);
 
-    val serviceProvider = findById(request.getId());
+        serviceProvider = serviceProviderRepository.save(serviceProvider);
+        if (nonNull(request.getAdminUser())) {
+            validate(request.getAdminUser());
 
-    updateEntity(serviceProvider, request);
-    return serviceProviderRepository.save(serviceProvider);
-  }
+            val adminUser = request.getAdminUser();
+
+            adminUser.setServiceProviderId(serviceProvider.getId());
+
+            val group = groupService.findByName(SystemGroups.SERVICE_PROVIDER.name());
+            adminUser.setGroup(group);
+            val user = userService.createClientUser(adminUser);
+            serviceProvider.setAdminUser(user);
+
+        }
+
+        return serviceProviderRepository.save(serviceProvider);
+    }
+
+    @Override
+    public ServiceProvider updateServiceProvider(CreateServiceProviderRequest request) {
+        validate(request);
+
+        val serviceProvider = findById(request.getId());
+
+        updateEntity(serviceProvider, request);
+        return serviceProviderRepository.save(serviceProvider);
+    }
+
+    @Override
+    public ServiceProvider updateAdminUser(CreateClientUserCommand command) {
+        validate(command);
+
+        val serviceProvider = findById(command.getServiceProviderId());
+
+        Optional<User> optionalUser = Optional.ofNullable(serviceProvider.getAdminUser());
+
+        val group = groupService.findByName(SystemGroups.SERVICE_PROVIDER.name());
+
+        if (optionalUser.isPresent()) {
+            NewUserCommand newUserCommand = new NewUserCommand();
+            newUserCommand.setUserId(optionalUser.get().getId());
+            newUserCommand.setEmail(command.getEmail());
+            newUserCommand.setFirstName(command.getName());
+            newUserCommand.setGroupId(group.getId());
+            newUserCommand.setUsername(command.getUsername());
+            userService.update(newUserCommand);
+        } else {
+
+            command.setServiceProviderId(serviceProvider.getId());
+
+            command.setGroup(group);
+            val user = userService.createClientUser(command);
+            serviceProvider.setAdminUser(user);
+        }
+
+        return serviceProviderRepository.save(serviceProvider);
+    }
 }

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.invenico.maas.members.enums.ServiceProviderType;
 import com.invenico.maas.members.model.Address;
 import com.invenico.maas.members.model.BankingDetail;
+import com.invenico.maas.usermanager.dto.CreateClientUserCommand;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -46,4 +47,6 @@ public class CreateServiceProviderRequest {
 
   @NotNull(message = "Type should be provided")
   private ServiceProviderType serviceProviderType;
+
+  private CreateClientUserCommand adminUser;
 }
