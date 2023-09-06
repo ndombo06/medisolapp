@@ -111,6 +111,9 @@ public class Member extends AbstractAuditingEntity {
     @Embedded
     private MemberTerminationDetails terminationDetails;
 
+    @Embedded
+    private NextOfKin nextOfKin;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
