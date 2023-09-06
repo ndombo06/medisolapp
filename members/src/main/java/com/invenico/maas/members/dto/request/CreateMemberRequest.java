@@ -7,9 +7,11 @@ import com.invenico.maas.members.enums.MaritalStatus;
 import com.invenico.maas.members.model.Address;
 import com.invenico.maas.members.model.BankingDetail;
 import com.invenico.maas.members.model.NextOfKin;
+import com.invenico.maas.members.model.PreviousMembershipScheme;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.util.Set;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -64,5 +66,7 @@ public class CreateMemberRequest {
     private boolean waitingPeriodEnabled;
 
     private NextOfKin nextOfKin;
+
+    private Set<PreviousMembershipScheme> previousMembershipSchemes;
 
 }

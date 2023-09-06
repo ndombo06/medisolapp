@@ -1,5 +1,7 @@
 package com.invenico.maas.members.model;
 
+import static java.util.Objects.isNull;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.Gender;
@@ -7,6 +9,8 @@ import com.invenico.maas.members.enums.MaritalStatus;
 import com.invenico.maas.members.enums.MemberStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
+import java.util.HashSet;
+import java.util.Set;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -113,6 +117,17 @@ public class Member extends AbstractAuditingEntity {
 
     @Embedded
     private NextOfKin nextOfKin;
+
+    @ElementCollection
+    @CollectionTable(name = "previous_membership_scheme", joinColumns = @JoinColumn(name = "member_id"))
+    private Set<PreviousMembershipScheme> previousMembershipSchemes;
+
+    public Set<PreviousMembershipScheme> getPreviousMembershipSchemes() {
+        if(isNull(previousMembershipSchemes)){
+            this.previousMembershipSchemes = new HashSet<>();
+        }
+        return previousMembershipSchemes;
+    }
 
     @Override
     public boolean equals(Object o) {
