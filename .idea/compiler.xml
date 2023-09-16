@@ -8,14 +8,14 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="members" />
+        <module name="billing" />
         <module name="commons" />
-        <module name="app" />
         <module name="audit-trail" />
         <module name="security" />
         <module name="user-manager" />
         <module name="notifications" />
         <module name="file-storage" />
-        <module name="billing" />
+        <module name="app" />
         <module name="audit-library" />
         <module name="claims" />
       </profile>
