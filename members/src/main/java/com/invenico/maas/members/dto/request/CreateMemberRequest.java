@@ -22,6 +22,8 @@ public class CreateMemberRequest {
     @JsonIgnore
     private Long id;
 
+    private String title;
+
     @NotBlank(message = "First name should be provided")
     private String firstName;
 

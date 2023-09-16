@@ -31,7 +31,7 @@ public class Dependent extends AbstractAuditingEntity {
     @Column(name = "first_name", length = 32, nullable = false)
     private String firstName;
 
-    @Column(name = "member_number")
+    @Column(name = "member_number", unique = true)
     private String memberNumber;
 
     @Column(name = "last_name", length = 32, nullable = false)
@@ -58,7 +58,7 @@ public class Dependent extends AbstractAuditingEntity {
     @ToString.Exclude
     private Member member;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     @JoinColumn(name = "plan_id")
     private Plan plan;
 

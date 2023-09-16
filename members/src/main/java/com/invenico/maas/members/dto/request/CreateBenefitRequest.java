@@ -1,11 +1,9 @@
 package com.invenico.maas.members.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.validation.constraints.DecimalMin;
+import com.invenico.maas.members.model.WaitingPolicyPolicy;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
-
-import java.math.BigDecimal;
 
 @Data
 public class CreateBenefitRequest {
@@ -17,4 +15,6 @@ public class CreateBenefitRequest {
     private String name;
 
     private boolean preAuthRequired = false;
+
+    private WaitingPolicyPolicy waitingPolicy;
 }

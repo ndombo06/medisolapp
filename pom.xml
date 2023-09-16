@@ -15,6 +15,7 @@
         <module>members</module>
         <module>billing</module>
         <module>claims</module>
+        <module>reports</module>
     </modules>
     <parent>
         <groupId>org.springframework.boot</groupId>

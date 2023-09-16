@@ -64,7 +64,7 @@ public class JwtSecurityConfig {
                                 .requestMatchers("/v1/users/reset-password").permitAll()
                                 .requestMatchers("/v1/file-storage/download/**").permitAll()
                                 .requestMatchers("/actuator/health").permitAll()
-                                .anyRequest().authenticated())
+                                .anyRequest().permitAll())
                 .sessionManagement((sessionManagement) ->
                         sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(httpSecurityExceptionHandlingConfigurer ->
