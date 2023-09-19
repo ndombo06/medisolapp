@@ -35,6 +35,9 @@ public class ClaimTariff {
 
     private BigDecimal feesCharged;
 
+    @Embedded
+    private ClaimProcessResult result;
+
     public static ClaimTariff fromRequest(CreateTariffRequest request) {
         ClaimTariff claimTariff = new ClaimTariff();
         claimTariff.setTariffNo(request.getTariffNo());

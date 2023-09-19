@@ -26,7 +26,7 @@ public class Tariff extends AbstractAuditingEntity {
     @Column(name = "description")
     private String description;
 
-    @Column(name = "fees")
+    @Column(name = "fees", nullable = false)
     private BigDecimal fees;
 
     @ManyToOne

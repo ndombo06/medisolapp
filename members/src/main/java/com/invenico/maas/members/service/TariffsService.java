@@ -12,4 +12,6 @@ public interface TariffsService extends ReadBaseService<Tariff> {
     Tariff updateTariff(CreateTariffRequest request);
 
     void importTariffs(MultipartFile file, Long benefitId);
+
+    Tariff findByTariffCode(String tariffNo);
 }
