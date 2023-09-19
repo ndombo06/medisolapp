@@ -18,18 +18,16 @@ public class WaitingPolicyPolicy extends AbstractAuditingEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "name")
-    private String name;
-
     @Column(name = "waiting_policy_type")
     @Enumerated(EnumType.STRING)
     private WaitingPolicyType waitingPolicyType;
 
-    @Column(name = "less_than_90_days_waiting_period")
-    private int lessThan90DaysWaitingPeriod;
+    @Column(name = "mandatory_waiting_period")
+    private int mandatoryWaitingPeriod;
+/*
+    private PeriodIsPreviousScheme lessThan24MonthsOrNoCover;
 
-    @Column(name = "more_than_90_days_waiting_period")
-    private int moreThan90DaysWaitingPeriod;
-
+    private PeriodIsPreviousScheme moreThan24Months;
+*/
 
 }
