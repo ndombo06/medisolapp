@@ -50,6 +50,9 @@ public class Employer extends AbstractAuditingEntity {
     @Embedded
     private Address address;
 
+    @Embedded
+    private Allocation allocation;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

@@ -1,6 +1,5 @@
 package com.invenico.maas.members.impl;
 
-import com.invenico.maas.commons.exceptions.InvalidArgumentException;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateEmployerRequest;
 import com.invenico.maas.members.dto.request.UpdateEmployerRequest;
@@ -76,5 +75,10 @@ public class EmployerServiceImpl extends ReadBaseServiceImpl<Employer>
         updateEntity(employer, request);
 
         return employerRepository.save(employer);
+    }
+
+    @Override
+    public void save(Employer employer) {
+        employerRepository.save(employer);
     }
 }

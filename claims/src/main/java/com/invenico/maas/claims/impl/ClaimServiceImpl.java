@@ -87,6 +87,7 @@ public class ClaimServiceImpl extends ReadBaseServiceImpl<Claim> implements Clai
                 .collect(Collectors.toSet());
 
         claim.setClaimTariffs(tariffs);
+
         return claimRepository.save(claim);
     }
 

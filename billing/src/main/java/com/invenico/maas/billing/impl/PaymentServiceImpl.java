@@ -9,6 +9,9 @@ import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.billing.service.PaymentService;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
+import com.invenico.maas.members.enums.ContributionStatus;
+import com.invenico.maas.members.model.Allocation;
+import com.invenico.maas.members.repository.IndividualRepository;
 import com.invenico.maas.members.service.EmployerService;
 import com.invenico.maas.members.service.MemberService;
 import lombok.val;
@@ -34,13 +37,16 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final EmployerService employerService;
 
+    private final IndividualRepository individualRepository;
+
     public PaymentServiceImpl(PaymentRepository paymentRepository,
                               InvoiceService invoiceService, MemberService memberService,
-                              EmployerService employerService) {
+                              EmployerService employerService, IndividualRepository individualRepository) {
         this.paymentRepository = paymentRepository;
         this.invoiceService = invoiceService;
         this.memberService = memberService;
         this.employerService = employerService;
+        this.individualRepository = individualRepository;
     }
 
     @Override
@@ -61,7 +67,18 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setInvoice(invoice);
         payment.setCurrency(makePaymentRequest.getCurrency());
 
-        return paymentRepository.save(payment);
+        payment = paymentRepository.save(payment);
+
+        Allocation allocation = new Allocation();
+        allocation.setContributionStatus(PAID == invoice.getStatus() ? ContributionStatus.FULLY_PAID :
+                ContributionStatus.PARTIALLY_PAID);
+        allocation.setContributionId(invoice.getMonthBilled());
+
+        employer.setAllocation(allocation);
+
+        employerService.save(employer);
+
+        return payment;
     }
 
     @Override
@@ -82,7 +99,19 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setCurrency(makePaymentRequest.getCurrency());
         payment.setInvoice(invoice);
 
-        return paymentRepository.save(payment);
+        payment = paymentRepository.save(payment);
+
+        Allocation allocation = new Allocation();
+        allocation.setContributionStatus(PAID == invoice.getStatus() ? ContributionStatus.FULLY_PAID :
+                ContributionStatus.PARTIALLY_PAID);
+        allocation.setContributionId(invoice.getMonthBilled());
+
+        val individual = member.getIndividual();
+        individual.setAllocation(allocation);
+
+        individualRepository.save(individual);
+
+        return payment;
     }
 
     private void validateInvoice(Invoice invoice, BigDecimal amount) {

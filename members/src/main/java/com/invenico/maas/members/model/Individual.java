@@ -4,7 +4,6 @@ package com.invenico.maas.members.model;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -26,6 +25,9 @@ public class Individual extends AbstractAuditingEntity {
 
     @DecimalMin("0.00")
     private BigDecimal balance;
+
+    @Embedded
+    private Allocation allocation;
 
     @Override
     public boolean equals(Object o) {

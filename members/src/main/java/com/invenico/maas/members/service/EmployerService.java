@@ -9,4 +9,6 @@ public interface EmployerService extends ReadBaseService<Employer> {
     Employer registerEmployer(CreateEmployerRequest request);
 
     Employer updateEmployer(UpdateEmployerRequest request);
+
+    void save(Employer employer);
 }

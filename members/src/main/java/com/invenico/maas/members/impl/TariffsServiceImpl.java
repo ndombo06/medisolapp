@@ -2,6 +2,7 @@ package com.invenico.maas.members.impl;
 
 import com.invenico.maas.commons.ObjectMap;
 import com.invenico.maas.commons.exceptions.InvalidArgumentException;
+import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateTariffRequest;
 import com.invenico.maas.members.model.Tariff;
@@ -83,6 +84,13 @@ public class TariffsServiceImpl extends ReadBaseServiceImpl<Tariff> implements T
             log.error("Failed to upload tariff batch file ", e);
             throw new InvalidArgumentException("Failed to upload tariff batch file");
         }
+    }
+
+    @Override
+    public Tariff findByTariffCode(String tariffNo) {
+        return tariffRepository.findByTariffNo(tariffNo)
+                .orElseThrow(() -> new RecordNotFoundException("Tariff code " + tariffNo + " does not exist. " +
+                        "Please contact the system administrator so that this code can be added to the system."));
     }
 
     private final Function<String, Tariff> mapToTariff = (line) -> {
