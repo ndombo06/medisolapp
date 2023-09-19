@@ -16,4 +16,6 @@ public class CreatePlanBenefitRequest {
 
     @NotNull(message = "Benefit limit should be provided")
     private BigDecimal benefitLimit;
+
+    private boolean useGlobalLimit;
 }

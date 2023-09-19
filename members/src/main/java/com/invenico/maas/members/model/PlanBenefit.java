@@ -19,4 +19,6 @@ public class PlanBenefit {
 
     private BigDecimal benefitLimit = BigDecimal.ZERO;
 
+    private boolean useGlobalLimit;
+
 }

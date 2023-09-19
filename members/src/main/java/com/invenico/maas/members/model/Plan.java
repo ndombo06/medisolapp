@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -34,6 +35,9 @@ public class Plan extends AbstractAuditingEntity {
     @ManyToOne(optional = false)
     @JoinColumn(name = "plan_scheme_id", nullable = false)
     private PlanScheme planScheme;
+
+    @Column(name = "global_limit", nullable = false)
+    private BigDecimal globalLimit;
 
     @Override
     public boolean equals(Object o) {

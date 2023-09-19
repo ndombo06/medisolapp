@@ -69,6 +69,7 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
         plan.setName(request.getName());
         plan.setCurrency(request.getCurrency());
         plan.setPlanScheme(planScheme);
+        plan.setGlobalLimit(request.getGlobalLimit());
 
         val persistedPlan = planRepository.save(plan);
 
@@ -115,6 +116,7 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
         PlanBenefit planBenefit = new PlanBenefit();
         planBenefit.setBenefitLimit(request.getBenefitLimit());
         planBenefit.setId(id);
+        planBenefit.setUseGlobalLimit(request.isUseGlobalLimit());
 
         return PlanBenefitResponse.fromEntity(planBenefitRepository.save(planBenefit));
     }
@@ -128,6 +130,7 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
                 .orElseThrow(() -> new RecordNotFoundException("Plane benefit record not found"));
 
         planBenefit.setBenefitLimit(request.getBenefitLimit());
+        planBenefit.setUseGlobalLimit(request.isUseGlobalLimit());
 
         return PlanBenefitResponse.fromEntity(planBenefitRepository.save(planBenefit));
     }
