@@ -31,6 +31,7 @@ public class ClaimTariff {
 
     private String days;
 
+    @Lob
     private String narrative;
 
     private BigDecimal feesCharged;
