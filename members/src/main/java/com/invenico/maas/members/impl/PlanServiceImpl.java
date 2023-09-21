@@ -1,6 +1,7 @@
 package com.invenico.maas.members.impl;
 
 import com.invenico.maas.commons.exceptions.InvalidArgumentException;
+import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreatePlanBenefitRequest;
@@ -29,6 +30,7 @@ import java.util.stream.Collectors;
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
+import static java.util.Objects.isNull;
 
 @Slf4j
 @Service
@@ -107,6 +109,10 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     public PlanBenefitResponse createBenefit(CreatePlanBenefitRequest request) {
         validate(request);
 
+        if (!request.isUseGlobalLimit() && isNull(request.getBenefitLimit())) {
+            throw new InvalidRequestException("Benefit limit should be provided");
+        }
+
         val plan = findById(request.getPlanId());
         val benefit = benefitService.findById(request.getBenefitId());
         PlanBenefitId id = new PlanBenefitId();
@@ -124,6 +130,10 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     @Override
     public PlanBenefitResponse updateBenefit(CreatePlanBenefitRequest request) {
         validate(request);
+
+        if (!request.isUseGlobalLimit() && isNull(request.getBenefitLimit())) {
+            throw new InvalidRequestException("Benefit limit should be provided");
+        }
 
         PlanBenefit planBenefit = planBenefitRepository.findByIdPlanIdAndIdBenefitId(request.getPlanId(),
                         request.getBenefitId())
