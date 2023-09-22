@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 @Setter
 @ToString
 @Entity
-@Table(name = "benefit")
+@Table(name = "tariff")
 public class Tariff extends AbstractAuditingEntity {
 
     @Id
