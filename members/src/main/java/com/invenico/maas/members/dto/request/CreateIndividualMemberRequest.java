@@ -6,6 +6,7 @@ import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.MaritalStatus;
 import com.invenico.maas.members.model.Address;
 import com.invenico.maas.members.model.BankingDetail;
+import com.invenico.maas.members.model.NextOfKin;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -58,4 +59,6 @@ public class CreateIndividualMemberRequest {
     private Address postalAddress;
 
     private boolean waitingPeriodEnabled;
+
+    private NextOfKin nextOfKin;
 }
