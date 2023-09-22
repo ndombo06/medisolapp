@@ -1,5 +1,6 @@
 package com.invenico.maas.members.impl;
 
+import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateServiceProviderRequest;
 import com.invenico.maas.members.model.ServiceProvider;
@@ -11,9 +12,11 @@ import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.UserService;
-import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.Optional;
 
@@ -22,6 +25,7 @@ import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
 import static java.util.Objects.nonNull;
 
+@Slf4j
 @Service
 public class ServiceProviderServiceImpl extends ReadBaseServiceImpl<ServiceProvider> implements
         ServiceProviderService {
@@ -46,16 +50,25 @@ public class ServiceProviderServiceImpl extends ReadBaseServiceImpl<ServiceProvi
         validate(request);
 
         ServiceProvider serviceProvider = mapToEntity(request, ServiceProvider.class);
+        serviceProvider.setAdminUser(null);
 
         serviceProvider = serviceProviderRepository.save(serviceProvider);
         if (nonNull(request.getAdminUser())) {
             validate(request.getAdminUser());
+
+            if (userService.existsByUsername(request.getAdminUser().getUsername())) {
+                throw new InvalidRequestException("Username already in use");
+            }
+
+            if (StringUtils.containsWhitespace(request.getAdminUser().getUsername().trim()))
+                throw new InvalidRequestException("Username must not contain any whitespaces");
 
             val adminUser = request.getAdminUser();
 
             adminUser.setServiceProviderId(serviceProvider.getId());
 
             val group = groupService.findByName(SystemGroups.SERVICE_PROVIDER.name());
+
             adminUser.setGroup(group);
             val user = userService.createClientUser(adminUser);
             serviceProvider.setAdminUser(user);

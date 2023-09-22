@@ -38,7 +38,6 @@ import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 
 @Slf4j
-@Transactional
 @Service
 public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUserCommand> implements UserService {
 
@@ -343,6 +342,11 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         applicationEventPublisher.publishEvent(new AccountVerificationEmailEvent(this, user, otp));
 
         return user;
+    }
+
+    @Override
+    public boolean existsByUsername(String username) {
+        return userRepository.existsByUsername(username);
     }
 
     public void validateEmail(String email) {
