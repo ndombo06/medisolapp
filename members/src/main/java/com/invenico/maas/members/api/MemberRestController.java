@@ -3,12 +3,15 @@ package com.invenico.maas.members.api;
 import com.invenico.maas.members.dto.request.CreateIndividualMemberRequest;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
+import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.service.MemberService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/v1/members")
@@ -73,6 +76,11 @@ public class MemberRestController {
                                             @PathVariable int size,
                                             @RequestParam(required = false) String searchQuery) {
         return memberService.findAllMembersByPlanId(PageRequest.of(page, size), planId, searchQuery);
+    }
+
+    @GetMapping("/{memberId}/waiting-period")
+    public List<MemberWaitingPeriodResponse> getBenefitsWaitingPeriods(@PathVariable Long memberId) {
+        return memberService.findBenefitsWaitingPeriods(memberId);
     }
 
 }

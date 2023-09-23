@@ -5,9 +5,11 @@ import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateDependentRequest;
+import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.model.Dependent;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.repository.DependentRepository;
+import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.service.DependentService;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
@@ -39,12 +41,16 @@ public class DependentServiceImpl extends ReadBaseServiceImpl<Dependent> impleme
 
     private final PlanService planService;
 
+    private final MemberWaitingPeriodRepository memberWaitingPeriodRepository;
+
     public DependentServiceImpl(DependentRepository dependentRepository,
-                                MemberService memberService, PlanService planService) {
+                                MemberService memberService, PlanService planService,
+                                MemberWaitingPeriodRepository memberWaitingPeriodRepository) {
         super(dependentRepository);
         this.dependentRepository = dependentRepository;
         this.memberService = memberService;
         this.planService = planService;
+        this.memberWaitingPeriodRepository = memberWaitingPeriodRepository;
     }
 
     @Override
@@ -123,6 +129,14 @@ public class DependentServiceImpl extends ReadBaseServiceImpl<Dependent> impleme
     @Override
     public List<Dependent> findAllDependentsByPlanId(Long planId) {
         return dependentRepository.findAllByPlanId(planId);
+    }
+
+    @Override
+    public List<MemberWaitingPeriodResponse> findBenefitsWaitingPeriods(Long dependentId) {
+        return memberWaitingPeriodRepository.findAllByDependentId(dependentId)
+                .stream()
+                .map(MemberWaitingPeriodResponse::fromEntity)
+                .toList();
     }
 
     private void validateDependent(CreateDependentRequest request, Member member) {

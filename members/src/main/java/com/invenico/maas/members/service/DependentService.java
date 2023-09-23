@@ -2,6 +2,7 @@ package com.invenico.maas.members.service;
 
 import com.invenico.maas.commons.service.ReadBaseService;
 import com.invenico.maas.members.dto.request.CreateDependentRequest;
+import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.model.Dependent;
 import java.util.List;
 import org.springframework.data.domain.Page;
@@ -23,4 +24,6 @@ public interface DependentService extends ReadBaseService<Dependent> {
     void saveAll(List<Dependent> dependentList);
 
     List<Dependent> findAllDependentsByPlanId(Long planId);
+
+    List<MemberWaitingPeriodResponse> findBenefitsWaitingPeriods(Long dependentId);
 }

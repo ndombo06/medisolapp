@@ -9,10 +9,7 @@ import com.invenico.maas.members.dto.request.CreatePlanRequest;
 import com.invenico.maas.members.dto.request.UpdatePlanRequest;
 import com.invenico.maas.members.dto.response.PlanBenefitResponse;
 import com.invenico.maas.members.enums.Currency;
-import com.invenico.maas.members.model.Plan;
-import com.invenico.maas.members.model.PlanBenefit;
-import com.invenico.maas.members.model.PlanBenefitId;
-import com.invenico.maas.members.model.Rate;
+import com.invenico.maas.members.model.*;
 import com.invenico.maas.members.repository.PlanBenefitRepository;
 import com.invenico.maas.members.repository.PlanRepository;
 import com.invenico.maas.members.service.BenefitService;
@@ -25,6 +22,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.stream.Collectors;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
@@ -161,6 +159,11 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     public Page<PlanBenefitResponse> findAllPlanBenefitsByPlanId(long planId, PageRequest pageRequest) {
         return planBenefitRepository.findAllByIdPlanId(planId, pageRequest)
                 .map(PlanBenefitResponse::fromEntity);
+    }
+
+    @Override
+    public List<Benefit> findAllBenefitByPlanId(Long id) {
+        return planBenefitRepository.findAllByIdPlanId(id);
     }
 
 }

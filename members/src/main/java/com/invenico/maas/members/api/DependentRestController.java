@@ -1,11 +1,14 @@
 package com.invenico.maas.members.api;
 
 import com.invenico.maas.members.dto.request.CreateDependentRequest;
+import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.model.Dependent;
 import com.invenico.maas.members.service.DependentService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/v1/dependents")
@@ -40,6 +43,11 @@ public class DependentRestController {
                                                     @PathVariable int size,
                                                     @RequestParam(required = false) String searchQuery) {
         return dependentService.findAllDependentsByMemberId(PageRequest.of(page, size), memberId, searchQuery);
+    }
+
+    @GetMapping("/{dependentId}/waiting-period")
+    public List<MemberWaitingPeriodResponse> getBenefitsWaitingPeriods(@PathVariable Long dependentId) {
+        return dependentService.findBenefitsWaitingPeriods(dependentId);
     }
 
 }

@@ -7,11 +7,14 @@ import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateIndividualMemberRequest;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
+import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.model.Individual;
 import com.invenico.maas.members.model.Member;
+import com.invenico.maas.members.model.MemberWaitingPeriod;
 import com.invenico.maas.members.repository.IndividualRepository;
 import com.invenico.maas.members.repository.MemberRepository;
+import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.service.EmployerService;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
@@ -44,13 +47,17 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
 
     private final EmployerService employerService;
 
+    private final MemberWaitingPeriodRepository memberWaitingPeriodRepository;
+
     public MemberServiceImpl(MemberRepository memberRepository, PlanService planService,
-                             IndividualRepository individualRepository, EmployerService employerService) {
+                             IndividualRepository individualRepository, EmployerService employerService,
+                             MemberWaitingPeriodRepository memberWaitingPeriodRepository) {
         super(memberRepository);
         this.memberRepository = memberRepository;
         this.planService = planService;
         this.individualRepository = individualRepository;
         this.employerService = employerService;
+        this.memberWaitingPeriodRepository = memberWaitingPeriodRepository;
     }
 
     @Override
@@ -183,5 +190,13 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
     public Member findByIndividualId(Long individualId) {
         return memberRepository.findByIndividualId(individualId)
                 .orElseThrow(() -> new RecordNotFoundException("Member record not found"));
+    }
+
+    @Override
+    public List<MemberWaitingPeriodResponse> findBenefitsWaitingPeriods(Long memberId) {
+        return memberWaitingPeriodRepository.findAllByMemberId(memberId)
+                .stream()
+                .map(MemberWaitingPeriodResponse::fromEntity)
+                .toList();
     }
 }
