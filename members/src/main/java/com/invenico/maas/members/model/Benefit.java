@@ -28,6 +28,9 @@ public class Benefit extends AbstractAuditingEntity {
     @Column(name = "pre_auth_required")
     private boolean preAuthRequired = false;
 
+    @Embedded
+    private WaitingPeriod waitingPeriod;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

@@ -18,20 +18,20 @@ public class MemberWaitingPeriod {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "start_date")
+    @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
 
-    @Column(name = "end_date")
+    @Column(name = "end_date", nullable = false)
     private LocalDate endDate;
 
     @Column(name = "member_id")
-    private Long member;
+    private Long memberId;
 
     @Column(name = "dependent_id")
-    private Long dependent;
+    private Long dependentId;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "benefit_id")
+    @JoinColumn(name = "benefit_id", nullable = false)
     private Benefit benefit;
 
 

@@ -1,8 +1,9 @@
 package com.invenico.maas.members.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.invenico.maas.members.model.WaitingPolicyPolicy;
+import com.invenico.maas.members.model.WaitingPeriod;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
@@ -16,5 +17,6 @@ public class CreateBenefitRequest {
 
     private boolean preAuthRequired = false;
 
-    private WaitingPolicyPolicy waitingPolicy;
+    @NotNull(message = "Waiting period should be provided")
+    private WaitingPeriod waitingPeriod;
 }
