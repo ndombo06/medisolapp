@@ -1,7 +1,9 @@
 package com.invenico.maas.claims.api;
 
+import com.invenico.maas.claims.dto.request.CalculateTariffRewardRequest;
 import com.invenico.maas.claims.dto.request.CreateClaimRequest;
 import com.invenico.maas.claims.models.Claim;
+import com.invenico.maas.claims.models.ClaimProcessResult;
 import com.invenico.maas.claims.service.ClaimService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -53,5 +55,10 @@ public class ClaimRestController {
                                               @PathVariable int page,
                                               @PathVariable int size) {
         return claimService.findAllClaimsByMemberId(memberId, PageRequest.of(page, size));
+    }
+
+    @PostMapping("/tariff-calcuate")
+    public ClaimProcessResult calculate(@RequestBody CalculateTariffRewardRequest request){
+        return claimService.calculate(request);
     }
 }

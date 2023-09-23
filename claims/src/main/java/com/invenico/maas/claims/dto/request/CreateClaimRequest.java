@@ -35,5 +35,7 @@ public class CreateClaimRequest {
     @NotNull(message = "Relationship to the member should be provided")
     private Relationship relationship;
 
+    private boolean book;
+
 
 }

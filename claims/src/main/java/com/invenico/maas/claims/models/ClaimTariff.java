@@ -23,7 +23,7 @@ public class ClaimTariff {
 
     private String mods;
 
-    private Integer quantity;
+    private BigDecimal quantity;
 
     private Integer year;
 

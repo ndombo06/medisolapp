@@ -16,7 +16,7 @@ public class CreateTariffRequest {
 
     @Min(value = 0)
     @NotNull(message = "quantity should be provided")
-    private Integer quantity;
+    private BigDecimal quantity;
 
     @Min(value = 2023)
     private Integer year;
