@@ -5,8 +5,10 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.MaritalStatus;
 import com.invenico.maas.members.enums.Relationship;
+import com.invenico.maas.members.model.PreviousMembershipScheme;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.util.Set;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -43,6 +45,8 @@ public class CreateDependentRequest {
 
     @NotNull(message = "Marital status should be provided")
     private MaritalStatus maritalStatus;
+
+    private Set<PreviousMembershipScheme> previousMembershipSchemes;
 
     private boolean waitingPeriodEnabled;
 }
