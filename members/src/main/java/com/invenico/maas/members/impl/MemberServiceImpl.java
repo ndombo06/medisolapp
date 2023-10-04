@@ -18,6 +18,7 @@ import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.service.EmployerService;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
+import com.invenico.maas.members.validators.PreviousSchemeValidator;
 import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -89,6 +90,7 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
     @Override
     public Member createIndividualMember(CreateIndividualMemberRequest request) {
         validate(request);
+        PreviousSchemeValidator.validate(request.getPreviousMembershipSchemes());
 
         val plan = planService.findById(request.getPlanId());
 
@@ -121,6 +123,7 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
     @Override
     public Member updateMember(CreateMemberRequest request) {
         validate(request);
+        PreviousSchemeValidator.validate(request.getPreviousMembershipSchemes());
 
         val member = findById(request.getId());
 

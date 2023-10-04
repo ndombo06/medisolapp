@@ -13,6 +13,7 @@ import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.service.DependentService;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
+import com.invenico.maas.members.validators.PreviousSchemeValidator;
 import java.util.List;
 import lombok.val;
 import org.springframework.data.domain.Page;
@@ -56,6 +57,7 @@ public class DependentServiceImpl extends ReadBaseServiceImpl<Dependent> impleme
     @Override
     public Dependent createDependent(CreateDependentRequest request) {
         validate(request);
+        PreviousSchemeValidator.validate(request.getPreviousMembershipSchemes());
 
         val member = memberService.findById(request.getMemberId());
 
@@ -76,6 +78,7 @@ public class DependentServiceImpl extends ReadBaseServiceImpl<Dependent> impleme
     @Override
     public Dependent updateDependent(CreateDependentRequest request) {
         validate(request);
+        PreviousSchemeValidator.validate(request.getPreviousMembershipSchemes());
 
         val dependent = findById(request.getId());
         val member = memberService.findById(request.getMemberId());
