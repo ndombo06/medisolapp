@@ -49,4 +49,6 @@ public class CreateDependentRequest {
     private Set<PreviousMembershipScheme> previousMembershipSchemes;
 
     private boolean waitingPeriodEnabled;
+
+    private boolean preExistingCondition;
 }

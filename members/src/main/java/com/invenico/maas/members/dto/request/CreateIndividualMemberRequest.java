@@ -65,4 +65,6 @@ public class CreateIndividualMemberRequest {
     private NextOfKin nextOfKin;
 
     private Set<PreviousMembershipScheme> previousMembershipSchemes;
+
+    private boolean preExistingCondition;
 }

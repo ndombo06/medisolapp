@@ -71,4 +71,6 @@ public class CreateMemberRequest {
 
     private Set<PreviousMembershipScheme> previousMembershipSchemes;
 
+    private boolean preExistingCondition;
+
 }

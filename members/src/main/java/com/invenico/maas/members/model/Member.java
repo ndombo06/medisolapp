@@ -125,6 +125,9 @@ public class Member extends AbstractAuditingEntity {
     @CollectionTable(name = "previous_membership_scheme", joinColumns = @JoinColumn(name = "member_id"))
     private Set<PreviousMembershipScheme> previousMembershipSchemes;
 
+    @Column(name = "pre_existing_condition")
+    private boolean preExistingCondition;
+
     public Set<PreviousMembershipScheme> getPreviousMembershipSchemes() {
         if(isNull(previousMembershipSchemes)){
             this.previousMembershipSchemes = new HashSet<>();
