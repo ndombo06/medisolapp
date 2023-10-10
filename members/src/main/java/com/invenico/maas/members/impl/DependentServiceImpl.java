@@ -6,8 +6,10 @@ import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateDependentRequest;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
+import com.invenico.maas.members.model.Benefit;
 import com.invenico.maas.members.model.Dependent;
 import com.invenico.maas.members.model.Member;
+import com.invenico.maas.members.model.MemberWaitingPeriod;
 import com.invenico.maas.members.repository.DependentRepository;
 import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.service.DependentService;
@@ -30,6 +32,8 @@ import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
 import static com.invenico.maas.members.enums.Relationship.CHILD;
 import static com.invenico.maas.members.enums.Relationship.SPOUSE;
+import static com.invenico.maas.members.impl.WaitingPeriodService.determineWaitingPeriod;
+import static com.invenico.maas.members.impl.WaitingPeriodService.determineWaitingPeriodForLateRegistration;
 import static com.invenico.maas.members.utils.MemberNumberGenerator.generateMemberNumber;
 import static java.util.Objects.isNull;
 
@@ -71,7 +75,19 @@ public class DependentServiceImpl extends ReadBaseServiceImpl<Dependent> impleme
         dependent.setPlan(plan);
 
         val persistedDependent = dependentRepository.save(dependent);
-        persistedDependent.setMemberNumber(generateMemberNumber(persistedDependent.getId(), "Member"));
+        persistedDependent.setMemberNumber(generateMemberNumber(persistedDependent.getId(), "Dependent"));
+
+        List<Benefit> benefits = planService.findAllBenefitByPlanId(plan.getId());
+
+        List<MemberWaitingPeriod> memberWaitingPeriods;
+        if (member.getJoinDate().isAfter(member.getJoinDate())) {
+            memberWaitingPeriods = determineWaitingPeriodForLateRegistration(null, persistedDependent, benefits);
+        } else {
+            memberWaitingPeriods = determineWaitingPeriod(null, persistedDependent, benefits);
+        }
+
+        memberWaitingPeriodRepository.saveAll(memberWaitingPeriods);
+
         return dependentRepository.save(persistedDependent);
     }
 

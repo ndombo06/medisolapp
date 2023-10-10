@@ -19,4 +19,5 @@ public class CreateBenefitRequest {
 
     @NotNull(message = "Waiting period should be provided")
     private WaitingPeriod waitingPeriod;
+
 }

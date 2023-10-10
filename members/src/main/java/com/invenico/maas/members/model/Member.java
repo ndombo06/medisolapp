@@ -76,7 +76,7 @@ public class Member extends AbstractAuditingEntity {
     private LocalDate dob;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "plan_id")
+    @JoinColumn(name = "plan_id", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Plan plan;

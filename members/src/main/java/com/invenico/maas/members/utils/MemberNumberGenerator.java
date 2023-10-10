@@ -4,8 +4,8 @@ public class MemberNumberGenerator {
 
     public static String generateMemberNumber(Long id, String type) {
         if ("Member".equals(type))
-            return "00" + String.format("%04d", id);
+            return "00" + String.format("%06d", id);
         else
-            return "01" + String.format("%04d", id);
+            return "01" + String.format("%06d", id);
     }
 }
