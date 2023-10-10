@@ -1,5 +1,11 @@
 package com.invenico.maas.billing.impl;
 
+import static com.invenico.maas.billing.enums.InvoiceStatus.CANCELLED;
+import static com.invenico.maas.billing.enums.InvoiceStatus.PAID;
+import static com.invenico.maas.billing.enums.InvoiceStatus.PARTIALLY_PAID;
+import static com.invenico.maas.commons.BeanValidator.validate;
+import static org.apache.commons.collections.CollectionUtils.isEmpty;
+
 import com.invenico.maas.billing.dto.request.MakeIndividualPaymentRequest;
 import com.invenico.maas.billing.dto.request.MakePaymentRequest;
 import com.invenico.maas.billing.model.Invoice;
@@ -14,17 +20,12 @@ import com.invenico.maas.members.model.Allocation;
 import com.invenico.maas.members.repository.IndividualRepository;
 import com.invenico.maas.members.service.EmployerService;
 import com.invenico.maas.members.service.MemberService;
+import java.math.BigDecimal;
+import java.util.List;
 import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-
-import java.math.BigDecimal;
-import java.util.List;
-
-import static com.invenico.maas.billing.enums.InvoiceStatus.*;
-import static com.invenico.maas.commons.BeanValidator.validate;
-import static org.apache.commons.collections.CollectionUtils.isEmpty;
 
 @Service
 public class PaymentServiceImpl implements PaymentService {

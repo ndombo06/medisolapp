@@ -1,15 +1,14 @@
 package com.invenico.maas.notifications.emails;
 
+import static java.util.Objects.isNull;
+
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import freemarker.template.TemplateException;
 import jakarta.mail.MessagingException;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
-
-import static java.util.Objects.isNull;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public abstract class EmailNotifierTemplate {

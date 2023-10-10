@@ -11,10 +11,9 @@ import com.invenico.maas.members.model.PreviousMembershipScheme;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.time.LocalDate;
 import java.util.Set;
 import lombok.Data;
-
-import java.time.LocalDate;
 
 @Data
 public class CreateIndividualMemberRequest {

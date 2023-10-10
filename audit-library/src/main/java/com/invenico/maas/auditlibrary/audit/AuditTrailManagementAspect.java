@@ -1,5 +1,12 @@
 package com.invenico.maas.auditlibrary.audit;
 
+import static java.util.Objects.nonNull;
+
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.events.OnCreateAuditEvent;
+import com.invenico.maas.auditlibrary.request.RequestContextHolderIdentityImpl;
+import java.util.Arrays;
+import java.util.Date;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -7,14 +14,6 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
-import com.invenico.maas.auditlibrary.annotations.Audit;
-import com.invenico.maas.auditlibrary.events.OnCreateAuditEvent;
-import com.invenico.maas.auditlibrary.request.RequestContextHolderIdentityImpl;
-
-import java.util.Arrays;
-import java.util.Date;
-
-import static java.util.Objects.nonNull;
 
 @Slf4j
 @Component

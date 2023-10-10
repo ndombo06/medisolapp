@@ -1,15 +1,14 @@
 package com.invenico.maas.auditlibrary.request;
 
+import static java.util.Objects.nonNull;
+
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.TimeZone;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.support.RequestContextUtils;
-
-import jakarta.servlet.http.HttpServletRequest;
-import java.util.TimeZone;
-
-import static java.util.Objects.nonNull;
 
 @Slf4j
 @Component

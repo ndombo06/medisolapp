@@ -1,9 +1,8 @@
 package com.invenico.maas.members.dto.request;
 
 import jakarta.validation.constraints.NotNull;
-import lombok.Data;
-
 import java.math.BigDecimal;
+import lombok.Data;
 
 @Data
 public class CreatePlanBenefitRequest {

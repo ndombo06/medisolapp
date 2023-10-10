@@ -1,5 +1,10 @@
 package com.invenico.maas.members.impl;
 
+import static com.invenico.maas.commons.BeanValidator.validate;
+import static com.invenico.maas.commons.ObjectMap.mapToEntity;
+import static com.invenico.maas.commons.ObjectMap.updateEntity;
+import static com.invenico.maas.members.impl.WaitingPeriodService.determineWaitingPeriod;
+
 import com.invenico.maas.commons.exceptions.InvalidArgumentException;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateEmployerRequest;
@@ -16,16 +21,10 @@ import com.invenico.maas.members.service.EmployerService;
 import com.invenico.maas.members.service.PlanService;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.stream.Collectors;
-
-import static com.invenico.maas.commons.BeanValidator.validate;
-import static com.invenico.maas.commons.ObjectMap.mapToEntity;
-import static com.invenico.maas.commons.ObjectMap.updateEntity;
-import static com.invenico.maas.members.impl.WaitingPeriodService.determineWaitingPeriod;
 
 @Service
 @Transactional

@@ -1,5 +1,11 @@
 package com.invenico.maas.claims.impl;
 
+import static com.invenico.maas.commons.BeanValidator.validate;
+import static com.invenico.maas.members.enums.ContributionStatus.PARTIALLY_PAID;
+import static com.invenico.maas.members.enums.Relationship.SELF;
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
+
 import com.invenico.maas.claims.dto.request.CalculateTariffRewardRequest;
 import com.invenico.maas.claims.dto.request.CreateClaimRequest;
 import com.invenico.maas.claims.dto.request.CreateTariffRequest;
@@ -9,26 +15,29 @@ import com.invenico.maas.claims.models.ClaimTariff;
 import com.invenico.maas.claims.repository.ClaimRepository;
 import com.invenico.maas.claims.service.ClaimService;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
-import com.invenico.maas.members.model.*;
+import com.invenico.maas.members.model.Allocation;
+import com.invenico.maas.members.model.Benefit;
+import com.invenico.maas.members.model.Dependent;
+import com.invenico.maas.members.model.Member;
+import com.invenico.maas.members.model.MemberWaitingPeriod;
+import com.invenico.maas.members.model.Plan;
+import com.invenico.maas.members.model.Tariff;
 import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
-import com.invenico.maas.members.service.*;
-import lombok.val;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.stereotype.Service;
-
+import com.invenico.maas.members.service.DependentService;
+import com.invenico.maas.members.service.MemberService;
+import com.invenico.maas.members.service.PlanService;
+import com.invenico.maas.members.service.ServiceProviderService;
+import com.invenico.maas.members.service.TariffsService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import static com.invenico.maas.commons.BeanValidator.validate;
-import static com.invenico.maas.members.enums.ContributionStatus.PARTIALLY_PAID;
-import static com.invenico.maas.members.enums.Relationship.SELF;
-import static java.util.Objects.isNull;
-import static java.util.Objects.nonNull;
+import lombok.val;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
 
 @Service
 public class ClaimServiceImpl extends ReadBaseServiceImpl<Claim> implements ClaimService {

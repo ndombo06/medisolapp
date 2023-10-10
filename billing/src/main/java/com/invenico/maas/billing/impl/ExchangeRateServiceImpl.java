@@ -10,11 +10,10 @@ import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.enums.Currency;
-import lombok.val;
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import lombok.val;
+import org.springframework.stereotype.Service;
 
 @Service
 public class ExchangeRateServiceImpl extends ReadBaseServiceImpl<ExchangeRate> implements ExchangeRateService {

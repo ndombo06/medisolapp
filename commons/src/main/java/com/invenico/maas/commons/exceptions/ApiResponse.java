@@ -1,9 +1,8 @@
 package com.invenico.maas.commons.exceptions;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import lombok.Getter;
-
 import java.time.LocalDateTime;
+import lombok.Getter;
 
 @Getter
 public final class ApiResponse {

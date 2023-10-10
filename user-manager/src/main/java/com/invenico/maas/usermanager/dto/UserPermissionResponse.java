@@ -1,15 +1,14 @@
 package com.invenico.maas.usermanager.dto;
 
+import static java.util.Objects.nonNull;
+
 import com.invenico.maas.usermanager.model.PermissionCategory;
 import com.invenico.maas.usermanager.model.UserPermission;
-import lombok.Data;
-import org.springframework.util.CollectionUtils;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import static java.util.Objects.nonNull;
+import lombok.Data;
+import org.springframework.util.CollectionUtils;
 
 @Data
 public class UserPermissionResponse {

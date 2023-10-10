@@ -1,15 +1,9 @@
 package com.invenico.maas.filestorage.context;
 
+import static java.util.stream.Collectors.toSet;
+
 import com.invenico.maas.commons.exceptions.FileNotFoundException;
 import com.invenico.maas.commons.exceptions.FileStorageException;
-import lombok.extern.slf4j.Slf4j;
-import lombok.val;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
-import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.nio.file.Files;
@@ -19,8 +13,13 @@ import java.nio.file.StandardCopyOption;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-
-import static java.util.stream.Collectors.toSet;
+import lombok.extern.slf4j.Slf4j;
+import lombok.val;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 
 @Slf4j

@@ -1,17 +1,16 @@
 package com.invenico.maas.usermanager.service;
 
+import static java.util.Objects.nonNull;
+
 import com.invenico.maas.commons.PasswordGenerator;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.usermanager.model.Token;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.repository.TokenRepository;
+import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import org.springframework.stereotype.Component;
-
-import java.time.LocalDateTime;
-
-import static java.util.Objects.nonNull;
 
 @Component
 @RequiredArgsConstructor

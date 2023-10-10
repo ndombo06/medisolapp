@@ -1,8 +1,8 @@
 package com.invenico.maas.auditlibrary.events;
 
+import com.invenico.maas.auditlibrary.audit.CreateAuditRequest;
 import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
-import com.invenico.maas.auditlibrary.audit.CreateAuditRequest;
 
 @Getter
 public class OnCreateAuditEvent extends ApplicationEvent {

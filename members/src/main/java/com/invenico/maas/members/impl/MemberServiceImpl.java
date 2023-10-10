@@ -1,5 +1,14 @@
 package com.invenico.maas.members.impl;
 
+import static com.invenico.maas.commons.BeanValidator.validate;
+import static com.invenico.maas.commons.ObjectMap.mapToEntity;
+import static com.invenico.maas.commons.ObjectMap.updateEntity;
+import static com.invenico.maas.members.impl.WaitingPeriodService.determineWaitingPeriod;
+import static com.invenico.maas.members.impl.WaitingPeriodService.determineWaitingPeriodForLateRegistration;
+import static com.invenico.maas.members.utils.MemberNumberGenerator.generateMemberNumber;
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
+
 import com.invenico.maas.commons.exceptions.InvalidArgumentException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
@@ -13,8 +22,6 @@ import com.invenico.maas.members.model.Benefit;
 import com.invenico.maas.members.model.Individual;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.MemberWaitingPeriod;
-import com.invenico.maas.members.model.Plan;
-import com.invenico.maas.members.model.PreviousMembershipScheme;
 import com.invenico.maas.members.repository.IndividualRepository;
 import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
@@ -22,32 +29,14 @@ import com.invenico.maas.members.service.EmployerService;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
 import com.invenico.maas.members.validators.PreviousSchemeValidator;
-import java.util.ArrayList;
+import java.time.LocalDate;
+import java.util.List;
 import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
-import java.util.List;
-
-import static com.invenico.maas.commons.BeanValidator.validate;
-import static com.invenico.maas.commons.ObjectMap.mapToEntity;
-import static com.invenico.maas.commons.ObjectMap.updateEntity;
-import static com.invenico.maas.members.impl.WaitingPeriodService.applyConditionWaitingPeriod;
-import static com.invenico.maas.members.impl.WaitingPeriodService.applyGeneralPeriod;
-import static com.invenico.maas.members.impl.WaitingPeriodService.applyNoWaitingPeriodForOtherBenefits;
-import static com.invenico.maas.members.impl.WaitingPeriodService.applyRemainingMonths;
-import static com.invenico.maas.members.impl.WaitingPeriodService.checkIfMemberHasMoreThan24DaysInPreviousScheme;
-import static com.invenico.maas.members.impl.WaitingPeriodService.checkIfMemberHasMoreThan90DaysAfterPreviousScheme;
-import static com.invenico.maas.members.impl.WaitingPeriodService.applyMandatoryPeriod;
-import static com.invenico.maas.members.impl.WaitingPeriodService.determineWaitingPeriod;
-import static com.invenico.maas.members.impl.WaitingPeriodService.determineWaitingPeriodForLateRegistration;
-import static com.invenico.maas.members.utils.MemberNumberGenerator.generateMemberNumber;
-import static java.util.Objects.isNull;
-import static java.util.Objects.nonNull;
 
 @Service
 @Transactional

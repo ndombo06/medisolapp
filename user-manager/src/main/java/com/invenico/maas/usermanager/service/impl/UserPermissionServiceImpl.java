@@ -1,5 +1,8 @@
 package com.invenico.maas.usermanager.service.impl;
 
+import static com.invenico.maas.usermanager.dto.UserPermissionResponse.mapToDto;
+import static java.util.stream.Collectors.toSet;
+
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.usermanager.dto.AssignUserPermissionRequest;
 import com.invenico.maas.usermanager.dto.CreatePermissionsRequest;
@@ -9,17 +12,13 @@ import com.invenico.maas.usermanager.model.UserPermission;
 import com.invenico.maas.usermanager.repository.GroupRepository;
 import com.invenico.maas.usermanager.repository.UserPermissionRepository;
 import com.invenico.maas.usermanager.service.UserPermissionService;
+import java.util.Collection;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.Collection;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import static com.invenico.maas.usermanager.dto.UserPermissionResponse.mapToDto;
-import static java.util.stream.Collectors.toSet;
 
 @Service
 public class UserPermissionServiceImpl implements UserPermissionService {

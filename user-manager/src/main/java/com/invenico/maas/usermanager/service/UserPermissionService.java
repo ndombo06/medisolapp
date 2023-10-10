@@ -4,11 +4,10 @@ import com.invenico.maas.usermanager.dto.AssignUserPermissionRequest;
 import com.invenico.maas.usermanager.dto.CreatePermissionsRequest;
 import com.invenico.maas.usermanager.dto.UserPermissionResponse;
 import com.invenico.maas.usermanager.model.UserPermission;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-
 import java.util.Collection;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface UserPermissionService {
 

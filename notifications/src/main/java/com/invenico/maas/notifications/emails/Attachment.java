@@ -1,8 +1,7 @@
 package com.invenico.maas.notifications.emails;
 
-import lombok.Data;
-
 import java.io.File;
+import lombok.Data;
 
 @Data
 public class Attachment {

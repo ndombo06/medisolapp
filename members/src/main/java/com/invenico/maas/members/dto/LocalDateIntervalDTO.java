@@ -15,7 +15,6 @@
 package com.invenico.maas.members.dto;
 
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 

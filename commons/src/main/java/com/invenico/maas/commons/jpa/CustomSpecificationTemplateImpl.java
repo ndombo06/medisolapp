@@ -2,13 +2,16 @@ package com.invenico.maas.commons.jpa;
 
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.commons.model.BaseEntity;
-import jakarta.persistence.criteria.*;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import java.util.Arrays;
+import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.data.jpa.domain.Specification;
-
-import java.util.Arrays;
-import java.util.regex.Pattern;
 
 @Slf4j
 public class CustomSpecificationTemplateImpl<T> implements Specification<T> {

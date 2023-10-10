@@ -2,12 +2,23 @@ package com.invenico.maas.usermanager.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.commons.model.BaseEntity;
-import jakarta.persistence.*;
-import lombok.*;
-import org.hibernate.Hibernate;
-
+import jakarta.persistence.Entity;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+import org.hibernate.Hibernate;
 
 @Getter
 @Setter

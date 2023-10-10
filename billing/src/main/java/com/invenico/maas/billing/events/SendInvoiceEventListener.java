@@ -7,15 +7,14 @@ import com.invenico.maas.commons.reports.ReportType;
 import com.invenico.maas.notifications.emails.Attachment;
 import com.invenico.maas.notifications.emails.EmailNotifierTemplate;
 import com.invenico.maas.notifications.emails.EmailService;
-import lombok.val;
-import org.springframework.context.ApplicationListener;
-import org.springframework.scheduling.annotation.Async;
-import org.springframework.stereotype.Component;
-
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import lombok.val;
+import org.springframework.context.ApplicationListener;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Component;
 
 @Component
 public class SendInvoiceEventListener extends EmailNotifierTemplate implements ApplicationListener<SendInvoiceEvent> {

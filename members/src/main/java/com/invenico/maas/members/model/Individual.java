@@ -2,15 +2,19 @@ package com.invenico.maas.members.model;
 
 
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
-import jakarta.persistence.*;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.DecimalMin;
+import java.math.BigDecimal;
+import java.util.Objects;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import org.hibernate.Hibernate;
-
-import java.math.BigDecimal;
-import java.util.Objects;
 
 @Getter
 @Setter

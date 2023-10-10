@@ -2,9 +2,8 @@ package com.invenico.maas.claims.models;
 
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.Lob;
-import lombok.Data;
-
 import java.math.BigDecimal;
+import lombok.Data;
 
 @Data
 @Embeddable

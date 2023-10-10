@@ -1,9 +1,8 @@
 package com.invenico.maas.usermanager.dto;
 
 import jakarta.validation.constraints.NotNull;
-import lombok.Getter;
-
 import java.util.Set;
+import lombok.Getter;
 
 @Getter
 public class AssignUserPermissionRequest {

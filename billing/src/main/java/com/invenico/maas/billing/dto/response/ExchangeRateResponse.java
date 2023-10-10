@@ -1,9 +1,8 @@
 package com.invenico.maas.billing.dto.response;
 
 import com.invenico.maas.members.enums.Currency;
-import lombok.Data;
-
 import java.math.BigDecimal;
+import lombok.Data;
 
 @Data
 public class ExchangeRateResponse {

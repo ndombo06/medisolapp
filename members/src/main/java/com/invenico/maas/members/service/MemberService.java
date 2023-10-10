@@ -7,7 +7,6 @@ import com.invenico.maas.members.dto.request.UpdateStatusRequest;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.model.Member;
 import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 

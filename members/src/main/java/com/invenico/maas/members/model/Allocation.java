@@ -5,9 +5,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import lombok.Data;
-
 import java.time.YearMonth;
+import lombok.Data;
 
 @Data
 @Embeddable

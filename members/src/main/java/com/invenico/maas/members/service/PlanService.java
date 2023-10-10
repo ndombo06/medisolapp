@@ -8,10 +8,9 @@ import com.invenico.maas.members.dto.response.PlanBenefitResponse;
 import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.model.Benefit;
 import com.invenico.maas.members.model.Plan;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-
-import java.util.List;
 
 public interface PlanService extends ReadBaseService<Plan> {
     Plan createPlan(CreatePlanRequest request);

@@ -1,17 +1,16 @@
 package com.invenico.maas.usermanager.service.impl;
 
+import static com.invenico.maas.commons.BeanValidator.validate;
+
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.usermanager.dto.CreateGroupCommand;
 import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.repository.GroupRepository;
 import com.invenico.maas.usermanager.service.GroupService;
+import java.util.List;
 import lombok.val;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-
-import static com.invenico.maas.commons.BeanValidator.validate;
 
 @Service
 public class GroupServiceImpl implements GroupService {

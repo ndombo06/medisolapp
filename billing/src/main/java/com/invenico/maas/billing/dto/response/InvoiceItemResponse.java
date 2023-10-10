@@ -1,12 +1,11 @@
 package com.invenico.maas.billing.dto.response;
 
+import static java.util.Objects.nonNull;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Data;
-
 import java.math.BigDecimal;
-
-import static java.util.Objects.nonNull;
+import lombok.Data;
 
 @Data
 public class InvoiceItemResponse {

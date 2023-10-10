@@ -1,23 +1,22 @@
 package com.invenico.maas.usermanager.api;
 
 
-import jakarta.servlet.http.HttpServletRequest;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import static java.util.Objects.isNull;
+
 import com.invenico.maas.commons.exceptions.AccessDeniedException;
 import com.invenico.maas.usermanager.dto.ForgotPasswordCommand;
 import com.invenico.maas.usermanager.dto.ResetPasswordCommand;
 import com.invenico.maas.usermanager.dto.UpdatePasswordCommand;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.UserService;
-
+import jakarta.servlet.http.HttpServletRequest;
 import java.security.Principal;
-
-import static java.util.Objects.isNull;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
 @RestController

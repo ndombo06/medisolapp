@@ -2,9 +2,8 @@ package com.invenico.maas.members.dto.response;
 
 import com.invenico.maas.members.model.Benefit;
 import com.invenico.maas.members.model.PlanBenefit;
-import lombok.Data;
-
 import java.math.BigDecimal;
+import lombok.Data;
 
 @Data
 public class PlanBenefitResponse {

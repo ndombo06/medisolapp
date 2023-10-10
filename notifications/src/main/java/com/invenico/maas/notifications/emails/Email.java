@@ -1,14 +1,13 @@
 package com.invenico.maas.notifications.emails;
 
+import static java.util.Objects.isNull;
+
+import java.util.HashSet;
+import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.HashSet;
-import java.util.Set;
-
-import static java.util.Objects.isNull;
 
 @Data
 @Builder

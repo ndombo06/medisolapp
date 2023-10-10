@@ -3,9 +3,8 @@ package com.invenico.maas.billing.dto.request;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.invenico.maas.members.enums.Currency;
 import jakarta.validation.constraints.NotNull;
-import lombok.Data;
-
 import java.math.BigDecimal;
+import lombok.Data;
 
 @Data
 public class CreateExchangeRateRequest {

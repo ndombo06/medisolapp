@@ -1,18 +1,16 @@
 package com.invenico.maas.commons.service;
 
+import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
+import com.invenico.maas.commons.jpa.BaseRepository;
+import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
+import java.util.Collection;
+import java.util.Objects;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.transaction.annotation.Transactional;
-import com.invenico.maas.commons.exceptions.InvalidRequestException;
-import com.invenico.maas.commons.jpa.BaseRepository;
-import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
-
-import java.util.Collection;
-import java.util.NoSuchElementException;
-import java.util.Objects;
 
 public abstract class ReadBaseServiceImpl<T> implements ReadBaseService<T> {
 

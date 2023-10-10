@@ -1,5 +1,15 @@
 package com.invenico.maas.members.impl;
 
+import static com.invenico.maas.commons.BeanValidator.validate;
+import static com.invenico.maas.commons.ObjectMap.mapToEntity;
+import static com.invenico.maas.commons.ObjectMap.updateEntity;
+import static com.invenico.maas.members.enums.Relationship.CHILD;
+import static com.invenico.maas.members.enums.Relationship.SPOUSE;
+import static com.invenico.maas.members.impl.WaitingPeriodService.determineWaitingPeriod;
+import static com.invenico.maas.members.impl.WaitingPeriodService.determineWaitingPeriodForLateRegistration;
+import static com.invenico.maas.members.utils.MemberNumberGenerator.generateMemberNumber;
+import static java.util.Objects.isNull;
+
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
@@ -16,26 +26,15 @@ import com.invenico.maas.members.service.DependentService;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
 import com.invenico.maas.members.validators.PreviousSchemeValidator;
+import java.time.LocalDate;
+import java.time.Period;
 import java.util.List;
+import java.util.Objects;
 import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDate;
-import java.time.Period;
-import java.util.Objects;
-
-import static com.invenico.maas.commons.BeanValidator.validate;
-import static com.invenico.maas.commons.ObjectMap.mapToEntity;
-import static com.invenico.maas.commons.ObjectMap.updateEntity;
-import static com.invenico.maas.members.enums.Relationship.CHILD;
-import static com.invenico.maas.members.enums.Relationship.SPOUSE;
-import static com.invenico.maas.members.impl.WaitingPeriodService.determineWaitingPeriod;
-import static com.invenico.maas.members.impl.WaitingPeriodService.determineWaitingPeriodForLateRegistration;
-import static com.invenico.maas.members.utils.MemberNumberGenerator.generateMemberNumber;
-import static java.util.Objects.isNull;
 
 @Service
 public class DependentServiceImpl extends ReadBaseServiceImpl<Dependent> implements DependentService {

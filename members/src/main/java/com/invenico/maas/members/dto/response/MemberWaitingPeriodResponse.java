@@ -3,9 +3,8 @@ package com.invenico.maas.members.dto.response;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.members.model.Benefit;
 import com.invenico.maas.members.model.MemberWaitingPeriod;
-import lombok.Data;
-
 import java.time.LocalDate;
+import lombok.Data;
 
 @Data
 public class MemberWaitingPeriodResponse {

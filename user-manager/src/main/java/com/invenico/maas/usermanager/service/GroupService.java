@@ -3,7 +3,6 @@ package com.invenico.maas.usermanager.service;
 
 import com.invenico.maas.usermanager.dto.CreateGroupCommand;
 import com.invenico.maas.usermanager.model.Group;
-
 import java.util.List;
 
 public interface GroupService {

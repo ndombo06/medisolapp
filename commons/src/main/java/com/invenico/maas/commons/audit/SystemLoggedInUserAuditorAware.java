@@ -1,14 +1,13 @@
 package com.invenico.maas.commons.audit;
 
+import static java.util.Objects.isNull;
+
+import java.util.Optional;
 import lombok.val;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
-
-import java.util.Optional;
-
-import static java.util.Objects.isNull;
 
 @Component("utilitiesSystemLoggedInUserAuditorAware")
 public class SystemLoggedInUserAuditorAware implements AuditorAware<String> {

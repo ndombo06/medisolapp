@@ -6,15 +6,14 @@ import com.invenico.maas.billing.model.InvoiceItem;
 import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.members.model.Employer;
 import com.invenico.maas.members.service.MemberService;
-import lombok.extern.slf4j.Slf4j;
-import lombok.val;
-import org.springframework.batch.item.ItemProcessor;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+import lombok.val;
+import org.springframework.batch.item.ItemProcessor;
 
 @Slf4j
 public class CorporateMembersBillingProcessor implements ItemProcessor<Employer, Invoice> {

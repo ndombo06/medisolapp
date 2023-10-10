@@ -1,5 +1,7 @@
 package com.invenico.maas.security.api;
 
+import static com.invenico.maas.usermanager.model.SystemGroups.SERVICE_PROVIDER;
+
 import com.invenico.maas.commons.exceptions.AccessDeniedException;
 import com.invenico.maas.security.jwt.AuthenticationRequest;
 import com.invenico.maas.security.jwt.AuthenticationResponse;
@@ -10,13 +12,15 @@ import com.invenico.maas.usermanager.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.authentication.*;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import static com.invenico.maas.usermanager.model.SystemGroups.SERVICE_PROVIDER;
 
 
 @RestController

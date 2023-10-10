@@ -2,11 +2,10 @@ package com.invenico.maas.billing.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.billing.enums.InvoiceStatus;
-import lombok.Data;
-
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.List;
+import lombok.Data;
 
 @Data
 public class InvoiceResponse {

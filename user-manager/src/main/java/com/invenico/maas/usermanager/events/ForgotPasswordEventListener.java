@@ -1,5 +1,7 @@
 package com.invenico.maas.usermanager.events;
 
+import static com.invenico.maas.notifications.emails.EmailFormatter.bold;
+
 import com.invenico.maas.notifications.emails.EmailFormatter;
 import com.invenico.maas.notifications.emails.EmailNotifierTemplate;
 import com.invenico.maas.notifications.emails.EmailService;
@@ -7,8 +9,6 @@ import lombok.val;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationListener;
 import org.springframework.stereotype.Component;
-
-import static com.invenico.maas.notifications.emails.EmailFormatter.bold;
 
 @Component
 public class ForgotPasswordEventListener extends EmailNotifierTemplate implements ApplicationListener<ForgotPasswordEvent> {
