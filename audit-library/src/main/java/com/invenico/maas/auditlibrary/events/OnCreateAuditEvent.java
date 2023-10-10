@@ -7,7 +7,7 @@ import com.invenico.maas.auditlibrary.audit.CreateAuditRequest;
 @Getter
 public class OnCreateAuditEvent extends ApplicationEvent {
 
-    private CreateAuditRequest createAuditRequest;
+    private final CreateAuditRequest createAuditRequest;
 
     public OnCreateAuditEvent(Object source, CreateAuditRequest createAuditRequest) {
         super(source);

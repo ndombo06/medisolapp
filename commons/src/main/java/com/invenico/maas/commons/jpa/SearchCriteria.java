@@ -38,10 +38,9 @@ public class SearchCriteria implements Serializable {
     public boolean equals(final Object o) {
         if (o == this) {
             return true;
-        } else if (!(o instanceof SearchCriteria)) {
+        } else if (!(o instanceof SearchCriteria other)) {
             return false;
         } else {
-            SearchCriteria other = (SearchCriteria)o;
             if (!other.canEqual(this)) {
                 return false;
             } else {
