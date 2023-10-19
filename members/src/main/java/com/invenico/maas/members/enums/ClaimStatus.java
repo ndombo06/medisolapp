@@ -1,4 +1,4 @@
-package com.invenico.maas.claims.enums;
+package com.invenico.maas.members.enums;
 
 public enum ClaimStatus {
   PROCESSED,

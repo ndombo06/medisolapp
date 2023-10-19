@@ -1,4 +1,4 @@
-package com.invenico.maas.claims.dto.request;
+package com.invenico.maas.members.dto.request;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import lombok.Data;
 
 @Data
-public class CreateTariffRequest {
+public class CreateClaimTariffRequest {
 
     @NotNull
     private String tariffNo;

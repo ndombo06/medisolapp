@@ -1,6 +1,6 @@
 package com.invenico.maas.claims.models;
 
-import com.invenico.maas.claims.dto.request.CreateTariffRequest;
+import com.invenico.maas.members.dto.request.CreateClaimTariffRequest;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -44,7 +44,7 @@ public class ClaimTariff {
     @Embedded
     private ClaimProcessResult result;
 
-    public static ClaimTariff fromRequest(CreateTariffRequest request) {
+    public static ClaimTariff fromRequest(CreateClaimTariffRequest request) {
         ClaimTariff claimTariff = new ClaimTariff();
         claimTariff.setTariffNo(request.getTariffNo());
         claimTariff.setMods(request.getMods());

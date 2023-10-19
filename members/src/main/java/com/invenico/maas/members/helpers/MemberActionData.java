@@ -1,16 +1,16 @@
 package com.invenico.maas.members.helpers;
 
-import static com.invenico.maas.claims.enums.ClaimStatus.PENDING;
-import static com.invenico.maas.claims.enums.ClaimStatus.PROCESSED;
-import static com.invenico.maas.claims.enums.ClaimStatus.RESERVED;
 import static com.invenico.maas.commons.BeanValidator.validate;
+import static com.invenico.maas.members.enums.ClaimStatus.PENDING;
+import static com.invenico.maas.members.enums.ClaimStatus.PROCESSED;
+import static com.invenico.maas.members.enums.ClaimStatus.RESERVED;
 import static com.invenico.maas.members.enums.ContributionStatus.PARTIALLY_PAID;
 import static com.invenico.maas.members.enums.Relationship.SELF;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 
-import com.invenico.maas.claims.enums.ClaimStatus;
 import com.invenico.maas.members.dto.request.CreateClaimRequest;
+import com.invenico.maas.members.enums.ClaimStatus;
 import com.invenico.maas.members.enums.Relationship;
 import com.invenico.maas.members.model.Allocation;
 import com.invenico.maas.members.model.Dependent;

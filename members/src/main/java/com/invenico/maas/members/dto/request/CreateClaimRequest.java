@@ -1,7 +1,6 @@
 package com.invenico.maas.members.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.invenico.maas.claims.dto.request.CreateTariffRequest;
 import com.invenico.maas.members.enums.Relationship;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -30,7 +29,7 @@ public class CreateClaimRequest {
 
     @Valid
     @NotNull(message = "Tariffs should be provided")
-    private Set<CreateTariffRequest> tariffs;
+    private Set<CreateClaimTariffRequest> tariffs;
 
     @NotNull(message = "Relationship to the member should be provided")
     private Relationship relationship;

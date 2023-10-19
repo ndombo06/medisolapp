@@ -1,15 +1,13 @@
 package com.invenico.maas.claims.impl;
 
-import static com.invenico.maas.claims.enums.ClaimStatus.PROCESSED;
-import static com.invenico.maas.claims.enums.ClaimStatus.RESERVED;
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static java.util.Objects.isNull;
 
 import com.invenico.maas.claims.dto.request.CalculateTariffRewardRequest;
-import com.invenico.maas.claims.enums.ClaimStatus;
+import com.invenico.maas.members.enums.ClaimStatus;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.members.dto.request.CreateClaimRequest;
-import com.invenico.maas.claims.dto.request.CreateTariffRequest;
+import com.invenico.maas.members.dto.request.CreateClaimTariffRequest;
 import com.invenico.maas.claims.models.Claim;
 import com.invenico.maas.claims.models.ClaimProcessResult;
 import com.invenico.maas.claims.models.ClaimTariff;
@@ -126,7 +124,7 @@ public class ClaimServiceImpl extends ReadBaseServiceImpl<Claim> implements Clai
 
         val tariffs = request.getTariffs()
                 .stream()
-                .map(this::getClaimTariff)
+                .map(createTariffRequest -> getClaimTariff(createTariffRequest))
                 .collect(Collectors.toSet());
 
         claim.setClaimTariffs(tariffs);
@@ -165,7 +163,7 @@ public class ClaimServiceImpl extends ReadBaseServiceImpl<Claim> implements Clai
         }
     }
 
-    private ClaimTariff getClaimTariff(CreateTariffRequest tariffRequest) {
+    private ClaimTariff getClaimTariff(CreateClaimTariffRequest tariffRequest) {
 
         val claimTariff = ClaimTariff.fromRequest(tariffRequest);
 
