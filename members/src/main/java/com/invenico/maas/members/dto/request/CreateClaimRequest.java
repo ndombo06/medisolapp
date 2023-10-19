@@ -1,6 +1,7 @@
-package com.invenico.maas.claims.dto.request;
+package com.invenico.maas.members.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.invenico.maas.claims.dto.request.CreateTariffRequest;
 import com.invenico.maas.members.enums.Relationship;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;

@@ -165,8 +165,16 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     }
 
     @Override
-    public List<Benefit> findAllBenefitByPlanId(Long id) {
+    public List<PlanBenefit> findAllPlanBenefitByPlanId(Long id) {
         return planBenefitRepository.findAllByIdPlanId(id);
+    }
+
+    @Override
+    public List<Benefit> findAllBenefitByPlanId(Long id) {
+        return planBenefitRepository.findAllByIdPlanId(id)
+            .stream()
+            .map(planBenefit -> planBenefit.getId().getBenefit())
+            .toList();
     }
 
 }

@@ -1,10 +1,13 @@
 package com.invenico.maas.claims.models;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.invenico.maas.claims.enums.ClaimStatus;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.model.ServiceProvider;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -58,5 +61,8 @@ public class Claim extends AbstractAuditingEntity {
     private Long dependentId;
 
     private BigDecimal totalAmountClaimed;
+
+    @Enumerated(EnumType.STRING)
+    private ClaimStatus status;
 
 }

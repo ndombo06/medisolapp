@@ -5,8 +5,8 @@ import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
 import static com.invenico.maas.members.enums.Relationship.CHILD;
 import static com.invenico.maas.members.enums.Relationship.SPOUSE;
-import static com.invenico.maas.members.impl.WaitingPeriodService.determineWaitingPeriod;
-import static com.invenico.maas.members.impl.WaitingPeriodService.determineWaitingPeriodForLateRegistration;
+import static com.invenico.maas.members.helpers.WaitingPeriodService.determineWaitingPeriod;
+import static com.invenico.maas.members.helpers.WaitingPeriodService.determineWaitingPeriodForLateRegistration;
 import static com.invenico.maas.members.utils.MemberNumberGenerator.generateMemberNumber;
 import static java.util.Objects.isNull;
 

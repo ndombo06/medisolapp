@@ -1,4 +1,4 @@
-package com.invenico.maas.members.impl;
+package com.invenico.maas.members.helpers;
 
 import static java.util.Objects.nonNull;
 import static org.apache.commons.collections.CollectionUtils.isEmpty;

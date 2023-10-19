@@ -3,7 +3,7 @@ package com.invenico.maas.members.impl;
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
-import static com.invenico.maas.members.impl.WaitingPeriodService.determineWaitingPeriod;
+import static com.invenico.maas.members.helpers.WaitingPeriodService.determineWaitingPeriod;
 
 import com.invenico.maas.commons.exceptions.InvalidArgumentException;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;

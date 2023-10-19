@@ -1,13 +1,14 @@
 package com.invenico.maas.claims.impl;
 
+import static com.invenico.maas.claims.enums.ClaimStatus.PROCESSED;
+import static com.invenico.maas.claims.enums.ClaimStatus.RESERVED;
 import static com.invenico.maas.commons.BeanValidator.validate;
-import static com.invenico.maas.members.enums.ContributionStatus.PARTIALLY_PAID;
-import static com.invenico.maas.members.enums.Relationship.SELF;
 import static java.util.Objects.isNull;
-import static java.util.Objects.nonNull;
 
 import com.invenico.maas.claims.dto.request.CalculateTariffRewardRequest;
-import com.invenico.maas.claims.dto.request.CreateClaimRequest;
+import com.invenico.maas.claims.enums.ClaimStatus;
+import com.invenico.maas.commons.exceptions.InvalidRequestException;
+import com.invenico.maas.members.dto.request.CreateClaimRequest;
 import com.invenico.maas.claims.dto.request.CreateTariffRequest;
 import com.invenico.maas.claims.models.Claim;
 import com.invenico.maas.claims.models.ClaimProcessResult;
@@ -15,23 +16,23 @@ import com.invenico.maas.claims.models.ClaimTariff;
 import com.invenico.maas.claims.repository.ClaimRepository;
 import com.invenico.maas.claims.service.ClaimService;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
-import com.invenico.maas.members.model.Allocation;
+import com.invenico.maas.members.helpers.MemberActionData;
 import com.invenico.maas.members.model.Benefit;
-import com.invenico.maas.members.model.Dependent;
-import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.MemberWaitingPeriod;
 import com.invenico.maas.members.model.Plan;
+import com.invenico.maas.members.model.PlanBenefit;
+import com.invenico.maas.members.model.SystemSettings;
 import com.invenico.maas.members.model.Tariff;
 import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.service.DependentService;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
 import com.invenico.maas.members.service.ServiceProviderService;
+import com.invenico.maas.members.service.SystemSettingsService;
 import com.invenico.maas.members.service.TariffsService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.val;
@@ -56,9 +57,13 @@ public class ClaimServiceImpl extends ReadBaseServiceImpl<Claim> implements Clai
 
     private final MemberWaitingPeriodRepository memberWaitingPeriodRepository;
 
+    private final SystemSettingsService systemSettingsService;
+
     public ClaimServiceImpl(ClaimRepository claimRepository, ServiceProviderService serviceProviderService,
                             MemberService memberService, DependentService dependentService,
-                            TariffsService tariffsService, PlanService planService, MemberWaitingPeriodRepository memberWaitingPeriodRepository) {
+                            TariffsService tariffsService, PlanService planService,
+                            MemberWaitingPeriodRepository memberWaitingPeriodRepository,
+                            SystemSettingsService systemSettingsService) {
         super(claimRepository);
         this.claimRepository = claimRepository;
         this.serviceProviderService = serviceProviderService;
@@ -67,6 +72,7 @@ public class ClaimServiceImpl extends ReadBaseServiceImpl<Claim> implements Clai
         this.tariffsService = tariffsService;
         this.planService = planService;
         this.memberWaitingPeriodRepository = memberWaitingPeriodRepository;
+        this.systemSettingsService = systemSettingsService;
     }
 
     @Override
@@ -75,52 +81,40 @@ public class ClaimServiceImpl extends ReadBaseServiceImpl<Claim> implements Clai
 
         val serviceProvider = serviceProviderService.findById(request.getServiceProviderId());
 
-        Plan plan;
-        List<MemberWaitingPeriod> waitingPeriods;
+        SystemSettings systemSettings = systemSettingsService.findSettings(null);
 
-        if (SELF == request.getRelationship()) {
-            Member member = memberService.findMemberByMemberNumber(request.getMembershipNumber());
+        MemberActionData memberActionData = new MemberActionData(request, memberService,
+            memberWaitingPeriodRepository, dependentService);
 
-            //Validate allocation
-            validateMemberAllocation(member);
+        //validate member allocation
+        ClaimStatus status = memberActionData.validateMemberAllocation(systemSettings, request);
 
-            plan = member.getPlan();
-
-            waitingPeriods = memberWaitingPeriodRepository.findAllByMemberId(member.getId());
-
-        } else {
-            Dependent dependent = dependentService.findDependentByMemberNumber(request.getMembershipNumber());
-
-            Member member = dependent.getMember();
-
-            //Validate allocation
-            validateMemberAllocation(member);
-
-            plan = dependent.getPlan();
-
-            waitingPeriods = memberWaitingPeriodRepository.findAllByDependentId(dependent.getId());
-        }
+        Plan plan = memberActionData.getPlan();
 
         //Validate if the tariff code is available in plan benefit and benefit waiting period
-        List<Benefit> planBenefits = planService.findAllBenefitByPlanId(plan.getId());
+        List<PlanBenefit> planBenefits = planService.findAllPlanBenefitByPlanId(plan.getId());
+        List<Benefit> benefits = planBenefits.stream()
+            .map(planBenefit -> planBenefit.getId().getBenefit())
+            .toList();
 
         request.getTariffs()
-                .forEach(tariffRequest -> {
+            .forEach(tariffRequest -> {
 
-                    Tariff tariff = tariffsService.findByTariffCode(tariffRequest.getTariffNo());
+                Tariff tariff = tariffsService.findByTariffCode(tariffRequest.getTariffNo());
 
-                    Benefit tariffBenefit = tariff.getBenefit();
+                Benefit tariffBenefit = tariff.getBenefit();
 
-                    //Validate plan benefit
-                    validate(!planBenefits.contains(tariffBenefit), "Tariff code " + tariffRequest.getTariffNo() +
-                            " is not covered by " + plan.getName() + " plan.");
+                //Validate plan benefit
+                validate(!benefits.contains(tariffBenefit),
+                    "Tariff code " + tariffRequest.getTariffNo() +
+                        " is not covered by " + plan.getName() + " plan.");
 
-                    //validate benefit waiting period and benefits
-                    validateWaitingPeriod(waitingPeriods, tariffBenefit);
-                });
-        //TODO validate benefit limits
+                //validate benefit waiting period
+                validateWaitingPeriod(memberActionData.getWaitingPeriods(), tariffBenefit);
 
-        //TODO reserve claim if there is no allocation basing on system settings
+                //TODO validate benefit limits
+//                validateBenefitLimits(tariffBenefit);
+            });
 
         Claim claim = new Claim();
         claim.setDateReceived(request.getDateReceived());
@@ -128,6 +122,7 @@ public class ClaimServiceImpl extends ReadBaseServiceImpl<Claim> implements Clai
         claim.setMembershipNumber(request.getMembershipNumber());
         claim.setDocumentNumber(request.getDocumentNumber());
         claim.setServiceProvider(serviceProvider);
+        claim.setStatus(status);
 
         val tariffs = request.getTariffs()
                 .stream()
@@ -137,6 +132,22 @@ public class ClaimServiceImpl extends ReadBaseServiceImpl<Claim> implements Clai
         claim.setClaimTariffs(tariffs);
 
         return claimRepository.save(claim);
+    }
+
+    private void validateBenefitLimits(PlanBenefit planBenefit, SystemSettings systemSettings) {
+
+      BigDecimal totalBenefitAmount = BigDecimal.ZERO;
+      BigDecimal totalGlobalAmount = BigDecimal.ZERO;
+
+      if (totalBenefitAmount.compareTo(planBenefit.getBenefitLimit()) > 0) {
+        throw new InvalidRequestException(planBenefit.getId().getBenefit().getName() + " benefits exceed yearly limit");
+      }
+
+      if (totalBenefitAmount.compareTo(planBenefit.getId().getPlan().getGlobalLimit()) > 0) {
+        throw new InvalidRequestException("");
+      }
+
+
     }
 
     private static void validateWaitingPeriod(List<MemberWaitingPeriod> waitingPeriods, Benefit tariffBenefit) {
@@ -152,29 +163,6 @@ public class ClaimServiceImpl extends ReadBaseServiceImpl<Claim> implements Clai
 
             }
         }
-    }
-
-    private void validateMemberAllocation(Member member) {
-        if (nonNull(member.getIndividual())) {
-            Allocation allocation = member.getIndividual().getAllocation();
-
-            validateAllocation(allocation);
-        }
-
-        if (nonNull(member.getEmployer())) {
-            Allocation allocation = member.getEmployer().getAllocation();
-
-            validateAllocation(allocation);
-        }
-    }
-
-    private void validateAllocation(Allocation allocation) {
-        validate(isNull(allocation), "Member has not yet paid for the current month");
-
-        validate(YearMonth.now().isAfter(allocation.getContributionId()), "Member has not yet paid for the current month");
-
-        validate(YearMonth.now().equals(allocation.getContributionId()) &&
-                PARTIALLY_PAID == allocation.getContributionStatus(), "Member has not yet paid full amount for the current month");
     }
 
     private ClaimTariff getClaimTariff(CreateTariffRequest tariffRequest) {

@@ -2,6 +2,7 @@ package com.invenico.maas.members.impl;
 
 import static java.util.Objects.isNull;
 
+import com.invenico.maas.commons.ObjectMap;
 import com.invenico.maas.members.dto.request.SystemSettingsRequest;
 import com.invenico.maas.members.model.SystemSettings;
 import com.invenico.maas.members.repository.SystemSettingsRepository;
@@ -19,7 +20,11 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
 
   @Override
   public SystemSettings create(SystemSettingsRequest request) {
-    return null;
+
+    SystemSettings systemSettings = findSettings(null);
+    ObjectMap.updateEntity(systemSettings, request);
+
+    return systemSettingsRepository.save(systemSettings);
   }
 
   @Override

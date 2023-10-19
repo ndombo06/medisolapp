@@ -15,5 +15,5 @@ public interface PlanBenefitRepository extends BaseRepository<PlanBenefit> {
 
     Page<PlanBenefit> findAllByIdPlanId(long planId, Pageable pageRequest);
 
-    List<Benefit> findAllByIdPlanId(Long id);
+    List<PlanBenefit> findAllByIdPlanId(Long id);
 }

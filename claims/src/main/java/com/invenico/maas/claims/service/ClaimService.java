@@ -1,7 +1,7 @@
 package com.invenico.maas.claims.service;
 
 import com.invenico.maas.claims.dto.request.CalculateTariffRewardRequest;
-import com.invenico.maas.claims.dto.request.CreateClaimRequest;
+import com.invenico.maas.members.dto.request.CreateClaimRequest;
 import com.invenico.maas.claims.models.Claim;
 import com.invenico.maas.claims.models.ClaimProcessResult;
 import com.invenico.maas.commons.service.ReadBaseService;
