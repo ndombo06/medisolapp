@@ -5,6 +5,7 @@ import com.invenico.maas.members.dto.request.CreateClaimRequest;
 import com.invenico.maas.claims.models.Claim;
 import com.invenico.maas.claims.models.ClaimProcessResult;
 import com.invenico.maas.claims.service.ClaimService;
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+@OpenAPIDefinition
 @RestController
 @RequestMapping("/v1/claims")
 public class ClaimRestController {
