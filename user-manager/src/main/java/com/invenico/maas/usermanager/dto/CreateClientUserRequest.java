@@ -23,9 +23,11 @@ public class CreateClientUserRequest {
     @Email(message = "A valid email should be provided")
     private String email;
 
+    @JsonIgnore
     @NotBlank(message = "Password should be provided")
     private String password;
 
+    @JsonIgnore
     @NotBlank(message = "Confirm password should be provided")
     private String confirmPassword;
 
@@ -35,6 +37,7 @@ public class CreateClientUserRequest {
     @JsonIgnore
     private Group group;
 
+    @JsonIgnore
     private boolean passwordGenerated;
 
     @JsonIgnore

@@ -5,6 +5,7 @@ import static java.util.Objects.isNull;
 
 import com.invenico.maas.commons.exceptions.AccessDeniedException;
 import com.invenico.maas.usermanager.dto.AssignPermissionsCommand;
+import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.dto.NewUserCommand;
 import com.invenico.maas.usermanager.dto.VerifyUserRequest;
 import com.invenico.maas.usermanager.model.User;
@@ -38,6 +39,13 @@ public class UserRestController {
     @PostMapping
     public User createUser(@RequestBody NewUserCommand request) {
         return userService.create(request);
+    }
+
+    @PostMapping("/service-provider/{serviceProviderId}")
+    public User createServiceProviderUser(@PathVariable Long serviceProviderId,
+                                          @RequestBody CreateClientUserRequest request) {
+        request.setServiceProviderId(serviceProviderId);
+        return userService.createServiceProviderUser(request);
     }
 
     @GetMapping("/{userId}")

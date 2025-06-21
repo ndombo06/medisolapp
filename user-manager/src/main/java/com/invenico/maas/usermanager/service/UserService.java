@@ -42,4 +42,6 @@ public interface UserService extends BaseService<User, NewUserCommand, NewUserCo
     User createClientUser(CreateClientUserRequest command);
 
     boolean existsByUsername(String username);
+
+    User createServiceProviderUser(CreateClientUserRequest request);
 }

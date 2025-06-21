@@ -6,10 +6,12 @@ import com.invenico.maas.commons.exceptions.RecordExistsException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.usermanager.dto.*;
 import com.invenico.maas.usermanager.events.*;
+import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.model.UserPermission;
 import com.invenico.maas.usermanager.repository.GroupRepository;
 import com.invenico.maas.usermanager.repository.UserRepository;
+import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.TokenService;
 import com.invenico.maas.usermanager.service.UserPermissionService;
 import com.invenico.maas.usermanager.service.UserService;
@@ -50,10 +52,12 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
 
     private final TokenService tokenService;
 
+    private final GroupService groupService;
+
     public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder,
                            GroupRepository groupRepository,
                            ApplicationEventPublisher applicationEventPublisher, TokenService tokenService,
-                           UserPermissionService userPermissionService) {
+                           UserPermissionService userPermissionService, GroupService groupService) {
         super(userRepository);
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -61,6 +65,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         this.userPermissionService = userPermissionService;
         this.applicationEventPublisher = applicationEventPublisher;
         this.tokenService = tokenService;
+        this.groupService = groupService;
     }
 
 
@@ -344,6 +349,22 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     @Override
     public boolean existsByUsername(String username) {
         return userRepository.existsByUsername(username);
+    }
+
+    @Override
+    public User createServiceProviderUser(CreateClientUserRequest request) {
+        validate(request);
+
+        val group = groupService.findByName(SystemGroups.SERVICE_PROVIDER.name());
+
+        val password = PasswordGenerator.generatePassword(8);
+
+        request.setGroup(group);
+        request.setPasswordGenerated(true);
+        request.setConfirmPassword(password);
+        request.setPassword(password);
+
+        return createClientUser(request);
     }
 
     public void validateEmail(String email) {
