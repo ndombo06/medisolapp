@@ -129,6 +129,12 @@ public class Member extends AbstractAuditingEntity {
     @Column(name = "pre_existing_condition")
     private boolean preExistingCondition;
 
+    private String memberImageFileName;
+
+    private String idFrontImageFileName;
+
+    private String idBackImageFileName;
+
     public Set<PreviousMembershipScheme> getPreviousMembershipSchemes() {
         if(isNull(previousMembershipSchemes)){
             this.previousMembershipSchemes = new HashSet<>();

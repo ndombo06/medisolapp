@@ -60,4 +60,9 @@ public class CreateMemberRequest {
 
     private NextOfKin nextOfKin;
 
+    private String memberImageFileName;
+
+    private String idFrontImageFileName;
+
+    private String idBackImageFileName;
 }

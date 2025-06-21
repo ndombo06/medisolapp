@@ -54,4 +54,10 @@ public class MemberProfileResponse {
     private ServiceProviderSummary serviceProvider;
 
     private List<Benefit> benefits;
+
+    private String memberImageFileName;
+
+    private String idFrontImageFileName;
+
+    private String idBackImageFileName;
 }
