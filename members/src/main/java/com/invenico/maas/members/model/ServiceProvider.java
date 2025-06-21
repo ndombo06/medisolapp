@@ -31,9 +31,6 @@ public class ServiceProvider extends AbstractAuditingEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "id_number", length = 16)
-    private String idNumber;
-
     @Column(name = "name", length = 64, nullable = false)
     private String name;
 

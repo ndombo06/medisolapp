@@ -1,39 +1,19 @@
 package com.invenico.maas.usermanager.service.impl;
 
-import static com.invenico.maas.commons.BeanValidator.validate;
-import static java.util.Objects.isNull;
-import static java.util.Objects.nonNull;
-
 import com.invenico.maas.commons.PasswordGenerator;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordExistsException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
-import com.invenico.maas.usermanager.dto.AssignPermissionsCommand;
-import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
-import com.invenico.maas.usermanager.dto.CreateUserCommand;
-import com.invenico.maas.usermanager.dto.ForgotPasswordCommand;
-import com.invenico.maas.usermanager.dto.NewUserCommand;
-import com.invenico.maas.usermanager.dto.ResetPasswordCommand;
-import com.invenico.maas.usermanager.dto.UpdatePasswordCommand;
-import com.invenico.maas.usermanager.dto.VerifyUserRequest;
-import com.invenico.maas.usermanager.events.AccountVerificationEmailEvent;
-import com.invenico.maas.usermanager.events.AccountVerifiedEmailEvent;
-import com.invenico.maas.usermanager.events.ForgotPasswordEvent;
-import com.invenico.maas.usermanager.events.OnUserCreateEvent;
-import com.invenico.maas.usermanager.events.PasswordResetEvent;
+import com.invenico.maas.usermanager.dto.*;
+import com.invenico.maas.usermanager.events.*;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.model.UserPermission;
 import com.invenico.maas.usermanager.repository.GroupRepository;
 import com.invenico.maas.usermanager.repository.UserRepository;
-import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.TokenService;
 import com.invenico.maas.usermanager.service.UserPermissionService;
 import com.invenico.maas.usermanager.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
-import java.time.LocalDateTime;
-import java.util.Collection;
-import java.util.Set;
-import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.context.ApplicationEventPublisher;
@@ -44,6 +24,15 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static com.invenico.maas.commons.BeanValidator.validate;
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 
 @Slf4j
 @Service
@@ -187,7 +176,8 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
 
     @Override
     public User findByUsername(String name) {
-        return userRepository.findByUsername(name).orElseThrow(() -> new RecordNotFoundException("User not found"));
+        return userRepository.findByUsername(name)
+                .orElseThrow(() -> new RecordNotFoundException("User not found"));
     }
 
     @Override
