@@ -21,7 +21,6 @@ import com.invenico.maas.usermanager.events.AccountVerifiedEmailEvent;
 import com.invenico.maas.usermanager.events.ForgotPasswordEvent;
 import com.invenico.maas.usermanager.events.OnUserCreateEvent;
 import com.invenico.maas.usermanager.events.PasswordResetEvent;
-import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.model.UserPermission;
 import com.invenico.maas.usermanager.repository.GroupRepository;
@@ -62,12 +61,10 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
 
     private final TokenService tokenService;
 
-    private final GroupService groupService;
-
     public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder,
                            GroupRepository groupRepository,
                            ApplicationEventPublisher applicationEventPublisher, TokenService tokenService,
-                           UserPermissionService userPermissionService, GroupService groupService) {
+                           UserPermissionService userPermissionService) {
         super(userRepository);
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -75,7 +72,6 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         this.userPermissionService = userPermissionService;
         this.applicationEventPublisher = applicationEventPublisher;
         this.tokenService = tokenService;
-        this.groupService = groupService;
     }
 
 
@@ -145,7 +141,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         if (users.getTotalElements() == 0) {
             throw new RecordNotFoundException("No users found.");
         }
-        log.info("-----> Users " + users.getContent());
+        log.info("-----> Users {}", users.getContent());
         return users;
     }
 

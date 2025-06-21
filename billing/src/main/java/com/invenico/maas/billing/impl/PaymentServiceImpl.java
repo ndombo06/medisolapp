@@ -44,7 +44,7 @@ public class PaymentServiceImpl implements PaymentService {
 
         validateInvoice(invoice, makePaymentRequest.getAmount());
 
-        val member = memberService.findByIndividualId(makePaymentRequest.getIndividualId());
+        val member = memberService.findById(makePaymentRequest.getMemberId());
         invoice = invoiceService.save(invoice);
         Payment payment = new Payment();
         payment.setPaymentDate(makePaymentRequest.getPaymentDate());
@@ -110,7 +110,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public Page<Payment> findAllPaymentsByIndividualId(Long individualId, PageRequest pageRequest) {
-        return paymentRepository.findAllByIndividualId(individualId, pageRequest);
+        return paymentRepository.findAllByMemberId(individualId, pageRequest);
     }
 
     @Override

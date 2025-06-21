@@ -5,12 +5,7 @@ import com.invenico.maas.billing.repository.InvoiceItemRepository;
 import com.invenico.maas.billing.repository.InvoiceRepository;
 import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.members.model.Member;
-import com.invenico.maas.members.service.MemberService;
 import jakarta.persistence.EntityManagerFactory;
-
-import java.util.Collections;
-import javax.sql.DataSource;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.Job;
@@ -30,6 +25,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.transaction.PlatformTransactionManager;
 
+import javax.sql.DataSource;
+import java.util.Collections;
+
 @Slf4j
 @Configuration
 @RequiredArgsConstructor
@@ -46,8 +44,6 @@ public class MemberBillingJobConfig {
     private final InvoiceItemRepository invoiceItemRepository;
 
     private final InvoiceRepository invoiceRepository;
-
-    private final MemberService memberService;
 
     private final InvoiceService invoiceService;
 

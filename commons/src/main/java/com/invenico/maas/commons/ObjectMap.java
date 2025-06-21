@@ -36,7 +36,7 @@ public class ObjectMap {
             objectMapper.updateValue(mappedClass, input);
 
         } catch (JsonMappingException e) {
-            e.printStackTrace();
+            log.error("failed to update entity: {}", e.getMessage());
             throw new InvalidRequestException("Fail to map objects");
         }
     }

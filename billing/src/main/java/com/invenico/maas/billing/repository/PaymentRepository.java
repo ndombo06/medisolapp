@@ -7,7 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface PaymentRepository extends BaseRepository<Payment> {
-    Page<Payment> findAllByIndividualId(Long individualId, Pageable pageRequest);
+    Page<Payment> findAllByMemberId(Long memberId, Pageable pageRequest);
 
     Page<Payment> findAllByInvoiceId(Long invoiceId, Pageable pageRequest);
 

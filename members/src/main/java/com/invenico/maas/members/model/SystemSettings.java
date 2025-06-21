@@ -1,7 +1,6 @@
 package com.invenico.maas.members.model;
 
 import static com.invenico.maas.members.enums.MembershipYear.FROM_JOIN_DATE;
-import static com.invenico.maas.members.enums.MembershipYear.FROM_YEAR_BEGINNING;
 import static java.util.Objects.isNull;
 
 import com.invenico.maas.commons.model.AbstractAuditingEntity;

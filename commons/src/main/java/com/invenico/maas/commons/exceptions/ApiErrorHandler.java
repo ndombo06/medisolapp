@@ -34,7 +34,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler({RecordNotFoundException.class})
     public ResponseEntity<ApiResponse> handleNotFound(RecordNotFoundException ex) {
-        ex.printStackTrace();
+
         log.error(MESSAGE, ex.getLocalizedMessage());
         ApiResponse apiResponse =
                 ApiResponse.with(HttpStatus.NOT_FOUND.value(), ex.getLocalizedMessage(),
@@ -44,7 +44,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler({InvalidRequestException.class})
     public ResponseEntity<ApiResponse> handleNotFound(InvalidRequestException ex) {
-        ex.printStackTrace();
+
         log.error(MESSAGE, ex.getLocalizedMessage());
         ApiResponse apiResponse =
                 ApiResponse.with(HttpStatus.BAD_REQUEST.value(), ex.getLocalizedMessage(),
@@ -54,7 +54,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler({InvalidArgumentException.class})
     public ResponseEntity<ApiResponse> handleNotFound(InvalidArgumentException ex) {
-        ex.printStackTrace();
+
         log.error(MESSAGE, ex.getLocalizedMessage());
         ApiResponse apiResponse =
                 ApiResponse.with(HttpStatus.BAD_REQUEST.value(), ex.getLocalizedMessage(),
@@ -64,7 +64,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler({RecordExistsException.class})
     public ResponseEntity<ApiResponse> handleRecordExistsException(RecordExistsException ex) {
-        ex.printStackTrace();
+
         log.error(MESSAGE, ex.getLocalizedMessage());
         ApiResponse apiResponse =
                 ApiResponse.with(HttpStatus.CONFLICT.value(), ex.getLocalizedMessage(),
@@ -74,7 +74,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler({IllegalStateException.class})
     public ResponseEntity<ApiResponse> handleRecordMissingRecordsException(IllegalStateException ex) {
-        ex.printStackTrace();
+
         log.error(MESSAGE, ex.getLocalizedMessage());
         ApiResponse apiResponse =
                 ApiResponse.with(HttpStatus.UNAUTHORIZED.value(), ex.getLocalizedMessage(),
@@ -84,7 +84,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler({ConstraintViolationException.class})
     public ResponseEntity<Object> handleConstraintViolation(ConstraintViolationException ex, WebRequest request) {
-        ex.printStackTrace();
+
         log.error(MESSAGE, ex.getLocalizedMessage());
         List<String> errors = new ArrayList<>();
         for (ConstraintViolation<?> violation : ex.getConstraintViolations()) {

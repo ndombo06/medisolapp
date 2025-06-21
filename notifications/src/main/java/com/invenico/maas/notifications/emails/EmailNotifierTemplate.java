@@ -25,7 +25,7 @@ public abstract class EmailNotifierTemplate {
 
     protected String name;
 
-    protected Set<Attachment> attachments = new HashSet<>();
+    protected final Set<Attachment> attachments = new HashSet<>();
 
     protected EmailNotifierTemplate(EmailService emailService) {
         this.emailService = emailService;
@@ -53,8 +53,7 @@ public abstract class EmailNotifierTemplate {
                 this.email.setRecipients(recipient);
                 try {
                     emailService.sendEmail(this.email);
-                } catch (MessagingException | IOException | TemplateException e) {
-                    e.printStackTrace();
+                } catch (MessagingException e) {
                     log.info("### Failed to send an email due to {}", e.getMessage());
                 }
             });

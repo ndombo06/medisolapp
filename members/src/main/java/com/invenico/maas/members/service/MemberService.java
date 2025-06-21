@@ -24,8 +24,6 @@ public interface MemberService extends ReadBaseService<Member> {
 
     void saveAll(List<Member> memberList);
 
-    Member findByIndividualId(Long individualId);
-
     List<MemberWaitingPeriodResponse> findBenefitsWaitingPeriods(Long memberId);
 
     Member createMember(CreateMemberRequest request);

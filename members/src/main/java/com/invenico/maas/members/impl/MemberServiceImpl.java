@@ -176,12 +176,6 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
     }
 
     @Override
-    public Member findByIndividualId(Long individualId) {
-        return memberRepository.findByIndividualId(individualId)
-                .orElseThrow(() -> new RecordNotFoundException("Member record not found"));
-    }
-
-    @Override
     public List<MemberWaitingPeriodResponse> findBenefitsWaitingPeriods(Long memberId) {
         return memberWaitingPeriodRepository.findAllByMemberId(memberId)
                 .stream()

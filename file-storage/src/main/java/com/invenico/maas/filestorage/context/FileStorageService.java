@@ -4,6 +4,7 @@ import static java.util.stream.Collectors.toSet;
 
 import com.invenico.maas.commons.exceptions.FileNotFoundException;
 import com.invenico.maas.commons.exceptions.FileStorageException;
+
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.nio.file.Files;
@@ -13,6 +14,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.core.io.Resource;
@@ -34,7 +36,7 @@ public class FileStorageService {
         try {
             Files.createDirectories(this.fileStorageLocation);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            log.error("failed to create directory: {}", fileStorageLocation);
             throw new FileStorageException("Could not create the directory where the uploaded files will be stored.");
         }
     }
@@ -55,7 +57,7 @@ public class FileStorageService {
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
             return fileName;
         } catch (IOException ex) {
-            ex.printStackTrace();
+            log.error("failed to store file: {}", fileName);
             throw new FileStorageException("Could not store file " + fileName + ". Please try again!");
         }
     }
@@ -104,7 +106,7 @@ public class FileStorageService {
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
             return new UploadFileResponse(fileName);
         } catch (IOException ex) {
-            ex.printStackTrace();
+            log.error("failed to update file: {}", fileName);
             throw new FileStorageException("Could not store file " + fileName + ". Please try again!");
         }
     }

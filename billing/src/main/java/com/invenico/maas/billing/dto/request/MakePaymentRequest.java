@@ -15,8 +15,8 @@ public class MakePaymentRequest {
     @NotNull(message = "Invoice should be provided")
     private Long invoiceId;
 
-    @NotNull(message = "Member group should be provided")
-    private Long individualId;
+    @NotNull(message = "Member should be provided")
+    private Long memberId;
 
     @DecimalMin("0.00")
     @NotNull(message = "Amount should be provided")

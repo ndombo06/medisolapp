@@ -39,7 +39,7 @@ public class EmailService {
 
     }
 
-    public void sendEmail(Email email) throws MessagingException, IOException, TemplateException {
+    public void sendEmail(Email email) throws MessagingException {
         MimeMessage mimeMessage = emailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(mimeMessage);
         helper.setSubject(email.getSubject());
