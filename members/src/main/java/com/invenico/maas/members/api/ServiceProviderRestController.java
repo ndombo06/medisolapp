@@ -4,7 +4,7 @@ import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.CreateServiceProviderRequest;
 import com.invenico.maas.members.model.ServiceProvider;
 import com.invenico.maas.members.service.ServiceProviderService;
-import com.invenico.maas.usermanager.dto.CreateClientUserCommand;
+import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import java.util.Collection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -67,7 +67,7 @@ public class ServiceProviderRestController {
 
     @PutMapping("/{serviceProviderId}/user")
     public ServiceProvider updateAdminUser(@PathVariable long serviceProviderId,
-                                           @RequestBody CreateClientUserCommand command) {
+                                           @RequestBody CreateClientUserRequest command) {
         command.setServiceProviderId(serviceProviderId);
         return serviceProviderService.updateAdminUser(command);
     }

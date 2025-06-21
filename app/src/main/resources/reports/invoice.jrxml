@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.17.0-6d93193241dd8cc42629e188b94f9e0bc5722efd  -->
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="invoice" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="45c9f356-9787-46b6-8152-a67824696826">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="invoice" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="45c9f356-9787-46b6-8152-a67824696826">
 	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="invoice.xml"/>
 	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
 	<parameter name="invoiceId" class="java.lang.Long"/>
@@ -21,8 +21,7 @@ from invoice i
          left join invoice_item ii on i.id = ii.invoice_id
          left join member m on m.member_number = ii.member_number
          join plan p on ii.plan_id = p.id
-where i.id = $P{invoiceId}
-]]>
+where i.id = $P{invoiceId}]]>
 	</queryString>
 	<field name="memberName" class="java.lang.String"/>
 	<field name="planName" class="java.lang.String"/>

@@ -28,20 +28,12 @@ public class InvoiceRestController {
         return invoiceService.findInvoiceById(invoiceId);
     }
 
-    @GetMapping("/employer/{employerId}/{page}/{size}")
-    public Page<InvoiceResponse> getAllInvoicesByEmployerId(@PathVariable Long employerId,
-                                                            @RequestParam(required = false) InvoiceStatus status,
-                                                            @PathVariable int page,
-                                                            @PathVariable int size) {
-        return invoiceService.findAllInvoicesByEmployerId(employerId, status, PageRequest.of(page, size));
-    }
-
     @GetMapping("/individual/{individualId}/{page}/{size}")
-    public Page<InvoiceResponse> getAllInvoicesByIndividualId(@PathVariable Long individualId,
+    public Page<InvoiceResponse> getAllInvoicesByMemberId(@PathVariable Long individualId,
                                                               @RequestParam(required = false) InvoiceStatus status,
                                                               @PathVariable int page,
                                                               @PathVariable int size) {
-        return invoiceService.findAllInvoicesByIndividualId(individualId, status, PageRequest.of(page, size));
+        return invoiceService.findAllInvoicesByMemberId(individualId, status, PageRequest.of(page, size));
     }
 
     @GetMapping("/{page}/{size}")

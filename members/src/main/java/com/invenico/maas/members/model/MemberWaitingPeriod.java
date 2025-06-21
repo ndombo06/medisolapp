@@ -33,9 +33,6 @@ public class MemberWaitingPeriod {
     @Column(name = "member_id")
     private Long memberId;
 
-    @Column(name = "dependent_id")
-    private Long dependentId;
-
     @ManyToOne(optional = false)
     @JoinColumn(name = "benefit_id", nullable = false)
     private Benefit benefit;

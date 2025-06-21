@@ -4,33 +4,33 @@ import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
 import static com.invenico.maas.members.helpers.WaitingPeriodService.determineWaitingPeriod;
-import static com.invenico.maas.members.helpers.WaitingPeriodService.determineWaitingPeriodForLateRegistration;
 import static com.invenico.maas.members.utils.MemberNumberGenerator.generateMemberNumber;
 import static java.util.Objects.isNull;
-import static java.util.Objects.nonNull;
 
-import com.invenico.maas.commons.exceptions.InvalidArgumentException;
+import com.invenico.maas.commons.PasswordGenerator;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
-import com.invenico.maas.members.dto.request.CreateIndividualMemberRequest;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.model.Benefit;
-import com.invenico.maas.members.model.Individual;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.MemberWaitingPeriod;
-import com.invenico.maas.members.repository.IndividualRepository;
 import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
-import com.invenico.maas.members.service.EmployerService;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
-import com.invenico.maas.members.validators.PreviousSchemeValidator;
+
 import java.time.LocalDate;
 import java.util.List;
+
+import com.invenico.maas.members.service.ServiceProviderService;
+import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
+import com.invenico.maas.usermanager.model.SystemGroups;
+import com.invenico.maas.usermanager.service.GroupService;
+import com.invenico.maas.usermanager.service.UserService;
 import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -42,187 +42,150 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements MemberService {
 
-  private final MemberRepository memberRepository;
+    private final MemberRepository memberRepository;
 
-  private final PlanService planService;
+    private final PlanService planService;
 
-  private final IndividualRepository individualRepository;
+    private final MemberWaitingPeriodRepository memberWaitingPeriodRepository;
 
-  private final EmployerService employerService;
+    private final ServiceProviderService serviceProviderService;
 
-  private final MemberWaitingPeriodRepository memberWaitingPeriodRepository;
+    private final GroupService groupService;
+    private final UserService userService;
 
-  public MemberServiceImpl(MemberRepository memberRepository, PlanService planService,
-      IndividualRepository individualRepository, EmployerService employerService,
-      MemberWaitingPeriodRepository memberWaitingPeriodRepository) {
-    super(memberRepository);
-    this.memberRepository = memberRepository;
-    this.planService = planService;
-    this.individualRepository = individualRepository;
-    this.employerService = employerService;
-    this.memberWaitingPeriodRepository = memberWaitingPeriodRepository;
-  }
-
-  @Override
-  public Member save(Member member) {
-    return memberRepository.save(member);
-  }
-
-  @Override
-  public Member createCorporateMember(CreateMemberRequest request) {
-
-    validate(request);
-
-    if (isNull(request.getEmployerId())) {
-      throw new InvalidArgumentException("An employer should be provided");
+    public MemberServiceImpl(MemberRepository memberRepository, PlanService planService,
+                             MemberWaitingPeriodRepository memberWaitingPeriodRepository,
+                             ServiceProviderService serviceProviderService, GroupService groupService, UserService userService) {
+        super(memberRepository);
+        this.memberRepository = memberRepository;
+        this.planService = planService;
+        this.memberWaitingPeriodRepository = memberWaitingPeriodRepository;
+        this.serviceProviderService = serviceProviderService;
+        this.groupService = groupService;
+        this.userService = userService;
     }
 
-    val plan = planService.findById(request.getPlanId());
-    val employer = employerService.findById(request.getEmployerId());
-    val member = mapToEntity(request, Member.class);
-    member.setPlan(plan);
-    member.setEmployer(employer);
-    member.setStatus(MemberStatus.ACTIVE);
-    member.setJoinDate(LocalDate.now());
-    val persistedMember = memberRepository.save(member);
-    persistedMember.setMemberNumber(generateMemberNumber(persistedMember.getId(), "Member"));
-
-    List<Benefit> benefits = planService.findAllBenefitByPlanId(plan.getId());
-
-    List<MemberWaitingPeriod> memberWaitingPeriods;
-    if (member.getJoinDate().isAfter(employer.getDateOfReceivingForms())) {
-      memberWaitingPeriods = determineWaitingPeriodForLateRegistration(member, null, benefits);
-    } else {
-      memberWaitingPeriods = determineWaitingPeriod(member, null, benefits);
+    @Override
+    public Member save(Member member) {
+        return memberRepository.save(member);
     }
 
-    memberWaitingPeriodRepository.saveAll(memberWaitingPeriods);
+    @Override
+    public Member createMember(CreateMemberRequest request) {
+        validate(request);
 
-    return memberRepository.save(persistedMember);
-  }
+        val plan = planService.findById(request.getPlanId());
 
-  @Override
-  public Member createIndividualMember(CreateIndividualMemberRequest request) {
-    validate(request);
-    PreviousSchemeValidator.validate(request.getPreviousMembershipSchemes());
+        val serviceProvider = serviceProviderService.findById(request.getServiceProviderId());
 
-    val plan = planService.findById(request.getPlanId());
+        val member = mapToEntity(request, Member.class);
 
-    val member = mapToEntity(request, Member.class);
+        member.setPlan(plan);
+        member.setStatus(MemberStatus.ACTIVE);
+        member.setJoinDate(LocalDate.now());
+        member.setServiceProvider(serviceProvider);
+        val persistedMember = memberRepository.save(member);
 
-    member.setPlan(plan);
-    member.setStatus(MemberStatus.ACTIVE);
-    member.setJoinDate(LocalDate.now());
-    val persistedMember = memberRepository.save(member);
+        persistedMember.setMemberNumber(generateMemberNumber(persistedMember.getId(), "Member"));
 
-    persistedMember.setMemberNumber(generateMemberNumber(persistedMember.getId(), "Member"));
-    Individual individual = new Individual();
+        List<Benefit> benefits = planService.findAllBenefitByPlanId(plan.getId());
 
-    individual = individualRepository.save(individual);
-    persistedMember.setIndividual(individual);
+        List<MemberWaitingPeriod> memberWaitingPeriods = determineWaitingPeriod(member, benefits);
 
-    List<Benefit> benefits = planService.findAllBenefitByPlanId(plan.getId());
+        memberWaitingPeriodRepository.saveAll(memberWaitingPeriods);
 
-    List<MemberWaitingPeriod> memberWaitingPeriods = determineWaitingPeriod(member, null, benefits);
+        createUserAccount(member);
 
-    memberWaitingPeriodRepository.saveAll(memberWaitingPeriods);
-
-    return memberRepository.save(persistedMember);
-  }
-
-  @Override
-  public Member updateMemberStatus(UpdateStatusRequest request) {
-    validate(request);
-
-    val member = findById(request.getMemberId());
-
-    member.setStatus(request.getMemberStatus());
-    return memberRepository.save(member);
-  }
-
-  @Override
-  public Member updateMember(CreateMemberRequest request) {
-    validate(request);
-    PreviousSchemeValidator.validate(request.getPreviousMembershipSchemes());
-
-    val member = findById(request.getId());
-
-    if (nonNull(request.getEmployerId())) {
-      val employer = employerService.findById(request.getEmployerId());
-      member.setEmployer(employer);
+        return memberRepository.save(persistedMember);
     }
-    val plan = planService.findById(request.getPlanId());
-    member.setPlan(plan);
 
-    updateEntity(member, request);
+    private void createUserAccount(final Member member) {
+        val group = groupService.findByName(SystemGroups.MEMBER.name());
 
-    return memberRepository.save(member);
-  }
+        final String password = PasswordGenerator.generateMemberPassword();
 
-  @Override
-  public Page<Member> findAllMembersByEmployerId(PageRequest pageRequest, long employerId,
-      String searchQuery) {
-    Specification<Member> memberSpec =
-        (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("employer").get("id"),
-            employerId);
+        final CreateClientUserRequest createClientUserRequest = new CreateClientUserRequest();
+        createClientUserRequest.setUsername(member.getMemberNumber());
+        createClientUserRequest.setEmail(member.getEmail());
+        createClientUserRequest.setPasswordGenerated(true);
+        createClientUserRequest.setConfirmPassword(password);
+        createClientUserRequest.setPassword(password);
+        createClientUserRequest.setName(member.getName());
+        createClientUserRequest.setGroup(group);
 
-    if (isNull(searchQuery)) {
-      return this.memberRepository.findAll(memberSpec, pageRequest);
-    } else {
-      Specification<Member> spec = (new CustomSpecificationTemplateImplBuilder<Member>())
-          .buildSpecification(searchQuery)
-          .and(memberSpec);
-      return this.repository.findAll(spec, pageRequest);
+        userService.createClientUser(createClientUserRequest);
     }
-  }
 
-  @Override
-  public Page<Member> findAllMembersByPlanId(PageRequest pageRequest, long planId,
-      String searchQuery) {
-    Specification<Member> memberSpec =
-        (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("plan").get("id"), planId);
+    @Override
+    public Member updateMemberStatus(UpdateStatusRequest request) {
+        validate(request);
 
-    if (isNull(searchQuery)) {
-      return this.memberRepository.findAll(memberSpec, pageRequest);
-    } else {
-      Specification<Member> spec = (new CustomSpecificationTemplateImplBuilder<Member>())
-          .buildSpecification(searchQuery)
-          .and(memberSpec);
-      return this.repository.findAll(spec, pageRequest);
+        val member = findById(request.getMemberId());
+
+        member.setStatus(request.getMemberStatus());
+        return memberRepository.save(member);
     }
-  }
 
-  @Override
-  public Member findMemberByMemberNumber(String memberNumber) {
-    return memberRepository.findAllByMemberNumber(memberNumber);
-  }
+    @Override
+    public Member updateMember(CreateMemberRequest request) {
+        validate(request);
 
-  @Override
-  public List<Member> findAllMembersByEmployerId(Long id) {
-    return memberRepository.findAllByEmployerId(id);
-  }
+        val member = findById(request.getId());
 
-  @Override
-  public List<Member> findAllMembersByPlanId(Long planId) {
-    return memberRepository.findAllByPlanId(planId);
-  }
+        val plan = planService.findById(request.getPlanId());
+        member.setPlan(plan);
 
-  @Override
-  public void saveAll(List<Member> memberList) {
-    memberRepository.saveAll(memberList);
-  }
+        val serviceProvider = serviceProviderService.findById(request.getServiceProviderId());
 
-  @Override
-  public Member findByIndividualId(Long individualId) {
-    return memberRepository.findByIndividualId(individualId)
-        .orElseThrow(() -> new RecordNotFoundException("Member record not found"));
-  }
+        member.setServiceProvider(serviceProvider);
 
-  @Override
-  public List<MemberWaitingPeriodResponse> findBenefitsWaitingPeriods(Long memberId) {
-    return memberWaitingPeriodRepository.findAllByMemberId(memberId)
-        .stream()
-        .map(MemberWaitingPeriodResponse::fromEntity)
-        .toList();
-  }
+        updateEntity(member, request);
+
+        return memberRepository.save(member);
+    }
+
+    @Override
+    public Page<Member> findAllMembersByPlanId(PageRequest pageRequest, long planId,
+                                               String searchQuery) {
+        Specification<Member> memberSpec =
+                (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("plan").get("id"), planId);
+
+        if (isNull(searchQuery)) {
+            return this.memberRepository.findAll(memberSpec, pageRequest);
+        } else {
+            Specification<Member> spec = (new CustomSpecificationTemplateImplBuilder<Member>())
+                    .buildSpecification(searchQuery)
+                    .and(memberSpec);
+            return this.repository.findAll(spec, pageRequest);
+        }
+    }
+
+    @Override
+    public Member findMemberByMemberNumber(String memberNumber) {
+        return memberRepository.findAllByMemberNumber(memberNumber);
+    }
+
+    @Override
+    public List<Member> findAllMembersByPlanId(Long planId) {
+        return memberRepository.findAllByPlanId(planId);
+    }
+
+    @Override
+    public void saveAll(List<Member> memberList) {
+        memberRepository.saveAll(memberList);
+    }
+
+    @Override
+    public Member findByIndividualId(Long individualId) {
+        return memberRepository.findByIndividualId(individualId)
+                .orElseThrow(() -> new RecordNotFoundException("Member record not found"));
+    }
+
+    @Override
+    public List<MemberWaitingPeriodResponse> findBenefitsWaitingPeriods(Long memberId) {
+        return memberWaitingPeriodRepository.findAllByMemberId(memberId)
+                .stream()
+                .map(MemberWaitingPeriodResponse::fromEntity)
+                .toList();
+    }
 }

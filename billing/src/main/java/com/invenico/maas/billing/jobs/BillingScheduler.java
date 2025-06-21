@@ -1,5 +1,6 @@
 package com.invenico.maas.billing.jobs;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.JobExecution;
@@ -10,37 +11,19 @@ import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class BillingScheduler {
 
     private final JobLauncher jobLauncher;
 
-    private final Job individualBillingJob;
+    private final Job memberBillingJob;
 
-    private final Job corporateMemberBillingJob;
-
-    public BillingScheduler(JobLauncher jobLauncher, Job individualBillingJob, Job corporateMemberBillingJob) {
-        this.jobLauncher = jobLauncher;
-        this.individualBillingJob = individualBillingJob;
-        this.corporateMemberBillingJob = corporateMemberBillingJob;
-    }
-
-    @Scheduled(cron = "${cron.individual-billing-job}")
-    public void runIndividualBillingJob() throws Exception {
+    @Scheduled(cron = "${cron.member-billing-job}")
+    public void runMemberBillingJob() throws Exception {
         JobExecution execution = jobLauncher.run(
-                individualBillingJob,
+                memberBillingJob,
                 new JobParametersBuilder().addLong("uniqueness", System.nanoTime()).toJobParameters()
         );
         log.info("Exit status: {}", execution.getStatus());
     }
-
-    @Scheduled(cron = "${cron.corporate-billing-job}")
-    public void runCorporateBillingJob() throws Exception {
-        JobExecution execution = jobLauncher.run(
-                corporateMemberBillingJob,
-                new JobParametersBuilder().addLong("uniqueness", System.nanoTime()).toJobParameters()
-        );
-        log.info("Exit status: {}", execution.getStatus());
-    }
-
-
 }

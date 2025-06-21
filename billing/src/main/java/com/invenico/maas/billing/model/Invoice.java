@@ -3,8 +3,7 @@ package com.invenico.maas.billing.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.billing.enums.InvoiceStatus;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
-import com.invenico.maas.members.model.Employer;
-import com.invenico.maas.members.model.Individual;
+import com.invenico.maas.members.model.Member;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -17,11 +16,13 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Objects;
+
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -46,14 +47,8 @@ public class Invoice extends AbstractAuditingEntity {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "employer_id")
-    private Employer employer;
-
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "individual_id")
-    private Individual individual;
+    @JoinColumn(name = "member_id")
+    private Member member;
 
     private BigDecimal subTotal;
 
@@ -88,14 +83,12 @@ public class Invoice extends AbstractAuditingEntity {
         if (!super.equals(o)) return false;
         Invoice invoice = (Invoice) o;
         return Objects.equals(id, invoice.id)
-                && Objects.equals(status, invoice.status)
-                && Objects.equals(employer, invoice.employer)
-                && Objects.equals(individual, invoice.individual);
+                && Objects.equals(status, invoice.status);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), id, status, employer, individual);
+        return Objects.hash(super.hashCode(), id, status);
     }
 }
 

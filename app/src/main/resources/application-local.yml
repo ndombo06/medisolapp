@@ -3,7 +3,7 @@ spring:
     type: com.zaxxer.hikari.HikariDataSource
     url: jdbc:mariadb://127.0.0.1:3306/maas?createDatabaseIfNotExist=true&useSSL=false&autoReconnect=true&useUnicode=true&characterEncoding=UTF-8&failOverReadOnly=false&allowMultiQueries=true&serverTimezone=Africa/Harare&allowPublicKeyRetrieval=true
     username: developer
-    password: Developer@123#
+    password: ch@ng3itDev
     hikari:
       data-source-properties:
         cachePrepStmts: true
@@ -86,5 +86,5 @@ email3:
   signature: "https://my.jugaad.co.zw"
 
 cron:
-  individual-billing-job: "0 0 1 10 * *"
-  corporate-billing-job: "0 0 0 10 * *"
+  member-billing-job: "0 0 1 10 * *"
+

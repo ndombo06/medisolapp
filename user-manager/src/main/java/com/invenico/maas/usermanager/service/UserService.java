@@ -1,7 +1,7 @@
 package com.invenico.maas.usermanager.service;
 
 import com.invenico.maas.usermanager.dto.AssignPermissionsCommand;
-import com.invenico.maas.usermanager.dto.CreateClientUserCommand;
+import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.dto.ForgotPasswordCommand;
 import com.invenico.maas.usermanager.dto.NewUserCommand;
 import com.invenico.maas.usermanager.dto.ResetPasswordCommand;
@@ -39,7 +39,7 @@ public interface UserService extends BaseService<User, NewUserCommand, NewUserCo
 
     User changePassword(UpdatePasswordCommand updatePasswordCommand);
 
-    User createClientUser(CreateClientUserCommand command);
+    User createClientUser(CreateClientUserRequest command);
 
     boolean existsByUsername(String username);
 }

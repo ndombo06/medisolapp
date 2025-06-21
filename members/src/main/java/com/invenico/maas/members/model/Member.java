@@ -1,39 +1,27 @@
 package com.invenico.maas.members.model;
 
-import static java.util.Objects.isNull;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.MaritalStatus;
 import com.invenico.maas.members.enums.MemberStatus;
-import jakarta.persistence.AttributeOverride;
-import jakarta.persistence.AttributeOverrides;
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
+import com.invenico.maas.usermanager.model.User;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Email;
-import java.time.LocalDate;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import org.hibernate.Hibernate;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+import static java.util.Objects.isNull;
 
 @Getter
 @Setter
@@ -79,13 +67,6 @@ public class Member extends AbstractAuditingEntity {
     @Column(name = "mobile_number", nullable = false)
     private String mobileNumber;
 
-    @Column(name = "telephone")
-    private String telephone;
-
-    @Embedded
-    private BankingDetail bankingDetail;
-
-
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     @Column(nullable = false)
     private LocalDate dob;
@@ -96,16 +77,11 @@ public class Member extends AbstractAuditingEntity {
     @EqualsAndHashCode.Exclude
     private Plan plan;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "employer_id")
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
-    private Employer employer;
+    @DecimalMin("0.00")
+    private BigDecimal balance;
 
-    @OneToOne
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
-    private Individual individual;
+    @Embedded
+    private Allocation allocation;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDate joinDate;
@@ -139,6 +115,16 @@ public class Member extends AbstractAuditingEntity {
     @ElementCollection
     @CollectionTable(name = "previous_membership_scheme", joinColumns = @JoinColumn(name = "member_id"))
     private Set<PreviousMembershipScheme> previousMembershipSchemes;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "service_provider_id", nullable = false)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private ServiceProvider serviceProvider;
+
+    @OneToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "user_id")
+    private User user;
 
     @Column(name = "pre_existing_condition")
     private boolean preExistingCondition;

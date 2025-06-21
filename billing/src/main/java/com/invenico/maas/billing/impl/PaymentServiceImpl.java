@@ -6,7 +6,6 @@ import static com.invenico.maas.billing.enums.InvoiceStatus.PARTIALLY_PAID;
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static org.apache.commons.collections.CollectionUtils.isEmpty;
 
-import com.invenico.maas.billing.dto.request.MakeIndividualPaymentRequest;
 import com.invenico.maas.billing.dto.request.MakePaymentRequest;
 import com.invenico.maas.billing.model.Invoice;
 import com.invenico.maas.billing.model.Payment;
@@ -17,17 +16,18 @@ import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.members.enums.ContributionStatus;
 import com.invenico.maas.members.model.Allocation;
-import com.invenico.maas.members.repository.IndividualRepository;
-import com.invenico.maas.members.service.EmployerService;
 import com.invenico.maas.members.service.MemberService;
 import java.math.BigDecimal;
 import java.util.List;
+
+import lombok.RequiredArgsConstructor;
 import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class PaymentServiceImpl implements PaymentService {
 
     private final PaymentRepository paymentRepository;
@@ -36,54 +36,8 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final MemberService memberService;
 
-    private final EmployerService employerService;
-
-    private final IndividualRepository individualRepository;
-
-    public PaymentServiceImpl(PaymentRepository paymentRepository,
-                              InvoiceService invoiceService, MemberService memberService,
-                              EmployerService employerService, IndividualRepository individualRepository) {
-        this.paymentRepository = paymentRepository;
-        this.invoiceService = invoiceService;
-        this.memberService = memberService;
-        this.employerService = employerService;
-        this.individualRepository = individualRepository;
-    }
-
     @Override
     public Payment makePayment(MakePaymentRequest makePaymentRequest) {
-        validate(makePaymentRequest);
-
-        Invoice invoice = invoiceService.findInvoice(makePaymentRequest.getInvoiceId());
-
-        validateInvoice(invoice, makePaymentRequest.getAmount());
-
-        val employer = employerService.findById(makePaymentRequest.getEmployerId());
-        invoice = invoiceService.save(invoice);
-        Payment payment = new Payment();
-        payment.setPaymentDate(makePaymentRequest.getPaymentDate());
-        payment.setPaymentMethod(makePaymentRequest.getPaymentMethod());
-        payment.setAmount(makePaymentRequest.getAmount());
-        payment.setEmployer(employer);
-        payment.setInvoice(invoice);
-        payment.setCurrency(makePaymentRequest.getCurrency());
-
-        payment = paymentRepository.save(payment);
-
-        Allocation allocation = new Allocation();
-        allocation.setContributionStatus(PAID == invoice.getStatus() ? ContributionStatus.FULLY_PAID :
-                ContributionStatus.PARTIALLY_PAID);
-        allocation.setContributionId(invoice.getMonthBilled());
-
-        employer.setAllocation(allocation);
-
-        employerService.save(employer);
-
-        return payment;
-    }
-
-    @Override
-    public Payment makePayment(MakeIndividualPaymentRequest makePaymentRequest) {
         validate(makePaymentRequest);
 
         Invoice invoice = invoiceService.findInvoice(makePaymentRequest.getInvoiceId());
@@ -96,7 +50,7 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setPaymentDate(makePaymentRequest.getPaymentDate());
         payment.setPaymentMethod(makePaymentRequest.getPaymentMethod());
         payment.setAmount(makePaymentRequest.getAmount());
-        payment.setIndividual(member.getIndividual());
+        payment.setMember(member);
         payment.setCurrency(makePaymentRequest.getCurrency());
         payment.setInvoice(invoice);
 
@@ -107,10 +61,8 @@ public class PaymentServiceImpl implements PaymentService {
                 ContributionStatus.PARTIALLY_PAID);
         allocation.setContributionId(invoice.getMonthBilled());
 
-        val individual = member.getIndividual();
-        individual.setAllocation(allocation);
-
-        individualRepository.save(individual);
+        member.setAllocation(allocation);
+        memberService.save(member);
 
         return payment;
     }
@@ -154,11 +106,6 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public Page<Payment> findAllPaymentsByInvoiceId(Long invoiceId, PageRequest pageRequest) {
         return paymentRepository.findAllByInvoiceId(invoiceId, pageRequest);
-    }
-
-    @Override
-    public Page<Payment> findAllPaymentsByEmployerId(Long employerId, PageRequest pageRequest) {
-        return paymentRepository.findAllPaymentsByEmployerId(employerId, pageRequest);
     }
 
     @Override

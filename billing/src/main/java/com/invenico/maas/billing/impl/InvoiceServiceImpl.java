@@ -16,12 +16,14 @@ import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.Plan;
-import com.invenico.maas.members.service.DependentService;
 import jakarta.servlet.http.HttpServletRequest;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
+
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.context.ApplicationEventPublisher;
@@ -31,23 +33,14 @@ import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class InvoiceServiceImpl implements InvoiceService {
 
     private final InvoiceRepository invoiceRepository;
 
     private final InvoiceItemRepository invoiceItemRepository;
 
-    private final DependentService dependentService;
-
     private final ApplicationEventPublisher applicationEventPublisher;
-
-    public InvoiceServiceImpl(InvoiceRepository invoiceRepository,
-                              InvoiceItemRepository invoiceItemRepository, DependentService dependentService, ApplicationEventPublisher applicationEventPublisher) {
-        this.invoiceRepository = invoiceRepository;
-        this.invoiceItemRepository = invoiceItemRepository;
-        this.dependentService = dependentService;
-        this.applicationEventPublisher = applicationEventPublisher;
-    }
 
     @Override
     public InvoiceResponse findInvoiceById(Long invoiceId) {
@@ -58,30 +51,19 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     @Override
-    public Invoice findInvoice(Long invoiceId){
+    public Invoice findInvoice(Long invoiceId) {
         return invoiceRepository.findById(invoiceId)
                 .orElseThrow(() -> new RecordNotFoundException("Invoice record not found"));
     }
 
     @Override
-    public Page<InvoiceResponse> findAllInvoicesByEmployerId(Long employerId, InvoiceStatus status,
-                                                             PageRequest pageRequest) {
-        if (nonNull(status)) {
-            return invoiceRepository.findAllByEmployerIdAndStatus(employerId, status, pageRequest)
-                    .map(this::getInvoiceResponse);
-        }
-        return invoiceRepository.findAllByEmployerId(employerId, pageRequest)
-                .map(this::getInvoiceResponse);
-    }
-
-    @Override
-    public Page<InvoiceResponse> findAllInvoicesByIndividualId(Long individualId, InvoiceStatus status,
+    public Page<InvoiceResponse> findAllInvoicesByMemberId(Long individualId, InvoiceStatus status,
                                                                PageRequest pageRequest) {
         if (nonNull(status)) {
-            return invoiceRepository.findAllByIndividualIdAndStatus(individualId, status, pageRequest)
+            return invoiceRepository.findAllByMemberIdAndStatus(individualId, status, pageRequest)
                     .map(this::getInvoiceResponse);
         }
-        return invoiceRepository.findAllByIndividualId(individualId, pageRequest)
+        return invoiceRepository.findAllByMemberId(individualId, pageRequest)
                 .map(this::getInvoiceResponse);
     }
 
@@ -118,13 +100,6 @@ public class InvoiceServiceImpl implements InvoiceService {
             val invoiceItem = InvoiceItem.with(member.getMemberNumber(), member.getName(), member.getPlan(), amount);
             items.add(invoiceItem);
 
-            dependentService.findAllDependentsByMemberId(member.getId())
-                    .forEach(dependent -> {
-                        val decimalAmount = getAmount(dependent.getPlan(), dependent.getDateOfBirth());
-                        val item = InvoiceItem.with(dependent.getMemberNumber(), dependent.getName(),
-                                dependent.getPlan(), decimalAmount);
-                        items.add(item);
-                    });
         } catch (InvalidRequestException e) {
             log.info("---> Failed to generate invoice item for member number : [{}] due to : [{}] ",
                     member.getMemberNumber(), e.getMessage());

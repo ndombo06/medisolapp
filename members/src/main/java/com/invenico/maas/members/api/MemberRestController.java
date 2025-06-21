@@ -1,23 +1,16 @@
 package com.invenico.maas.members.api;
 
-import com.invenico.maas.members.dto.request.CreateIndividualMemberRequest;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.service.MemberService;
-import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/v1/members")
@@ -29,16 +22,14 @@ public class MemberRestController {
         this.memberService = memberService;
     }
 
-    @PostMapping("/corporate/{employerId}")
-    public Member createCorporateMember(@PathVariable long employerId,
-                                        @RequestBody CreateMemberRequest request) {
-        request.setEmployerId(employerId);
-        return memberService.createCorporateMember(request);
+    @PostMapping("/create")
+    public Member createMember(@RequestBody CreateMemberRequest request) {
+        return memberService.createMember(request);
     }
 
-    @PostMapping("/individual")
-    public Member createIndividualMember(@RequestBody CreateIndividualMemberRequest request) {
-        return memberService.createIndividualMember(request);
+    @PostMapping("/register")
+    public Member registerMember(@RequestBody CreateMemberRequest request) {
+        return memberService.createMember(request);
     }
 
     @GetMapping("/{memberId}")
@@ -66,14 +57,6 @@ public class MemberRestController {
                                             @RequestParam(required = false) String searchQuery) {
         return memberService.findAll(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC,
                 "createdDate")), searchQuery);
-    }
-
-    @GetMapping("/employer/{employerId}/{page}/{size}")
-    public Page<Member> getAllMembersByEmployer(@PathVariable long employerId,
-                                                @PathVariable int page,
-                                                @PathVariable int size,
-                                                @RequestParam(required = false) String searchQuery) {
-        return memberService.findAllMembersByEmployerId(PageRequest.of(page, size), employerId, searchQuery);
     }
 
     @GetMapping("/plan/{planId}/{page}/{size}")

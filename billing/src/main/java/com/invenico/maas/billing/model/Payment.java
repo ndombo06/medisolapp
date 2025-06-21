@@ -4,8 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.billing.enums.PaymentMethod;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.Currency;
-import com.invenico.maas.members.model.Employer;
-import com.invenico.maas.members.model.Individual;
+import com.invenico.maas.members.model.Member;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -40,14 +39,9 @@ public class Payment extends AbstractAuditingEntity {
     private Invoice invoice;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "individual_id", referencedColumnName = "id")
+    @JoinColumn(name = "member_id", referencedColumnName = "id")
     @EqualsAndHashCode.Exclude
-    private Individual individual;
-
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "employer_id", referencedColumnName = "id")
-    @EqualsAndHashCode.Exclude
-    private Employer employer;
+    private Member member;
 
     private BigDecimal amount;
 

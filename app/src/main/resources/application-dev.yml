@@ -88,5 +88,5 @@ email3:
   signature: "https://my.jugaad.co.zw"
 
 cron:
-  individual-billing-job: "0 0 1 10 * *"
-  corporate-billing-job: "0 0 0 10 * *"
+  member-billing-job: "0 0 1 10 * *"
+

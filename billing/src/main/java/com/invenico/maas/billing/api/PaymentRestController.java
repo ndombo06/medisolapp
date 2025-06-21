@@ -1,6 +1,5 @@
 package com.invenico.maas.billing.api;
 
-import com.invenico.maas.billing.dto.request.MakeIndividualPaymentRequest;
 import com.invenico.maas.billing.dto.request.MakePaymentRequest;
 import com.invenico.maas.billing.model.Payment;
 import com.invenico.maas.billing.service.PaymentService;
@@ -23,13 +22,8 @@ public class PaymentRestController {
         this.paymentService = paymentService;
     }
 
-    @PostMapping("/employer-payment")
-    public Payment makePayment(@RequestBody MakePaymentRequest makePaymentRequest) {
-        return paymentService.makePayment(makePaymentRequest);
-    }
-
     @PostMapping("/individual-payment")
-    public Payment makePayment(@RequestBody MakeIndividualPaymentRequest request) {
+    public Payment makePayment(@RequestBody MakePaymentRequest request) {
         return paymentService.makePayment(request);
     }
 
@@ -38,13 +32,6 @@ public class PaymentRestController {
                                               @PathVariable int page,
                                               @PathVariable int size) {
         return paymentService.findAllPaymentsByInvoiceId(invoiceId, PageRequest.of(page, size));
-    }
-
-    @GetMapping("/employers/{employerId}/{page}/{size}")
-    public Page<Payment> getPaymentsByEmployer(@PathVariable Long employerId,
-                                               @PathVariable int page,
-                                               @PathVariable int size) {
-        return paymentService.findAllPaymentsByEmployerId(employerId, PageRequest.of(page, size));
     }
 
     @GetMapping("/individual/{individualId}/{page}/{size}")

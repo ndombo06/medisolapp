@@ -7,10 +7,10 @@ import java.time.LocalDate;
 import lombok.Data;
 
 @Data
-public class TerminateGroupMembershipRequest {
+public class TerminateMembershipRequest {
 
-  @NotNull(message = "Employer should be provided")
-  private Long employerId;
+  @NotBlank(message = "Member number should be provided")
+  private String memberNumber;
 
   @NotNull(message = "Termination date should be provided")
   @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")

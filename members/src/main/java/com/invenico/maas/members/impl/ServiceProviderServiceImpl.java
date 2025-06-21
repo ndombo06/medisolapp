@@ -11,7 +11,7 @@ import com.invenico.maas.members.dto.request.CreateServiceProviderRequest;
 import com.invenico.maas.members.model.ServiceProvider;
 import com.invenico.maas.members.repository.ServiceProviderRepository;
 import com.invenico.maas.members.service.ServiceProviderService;
-import com.invenico.maas.usermanager.dto.CreateClientUserCommand;
+import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.dto.NewUserCommand;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
@@ -88,7 +88,7 @@ public class ServiceProviderServiceImpl extends ReadBaseServiceImpl<ServiceProvi
     }
 
     @Override
-    public ServiceProvider updateAdminUser(CreateClientUserCommand command) {
+    public ServiceProvider updateAdminUser(CreateClientUserRequest command) {
         validate(command);
 
         val serviceProvider = findById(command.getServiceProviderId());

@@ -9,7 +9,7 @@ import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordExistsException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.usermanager.dto.AssignPermissionsCommand;
-import com.invenico.maas.usermanager.dto.CreateClientUserCommand;
+import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.dto.CreateUserCommand;
 import com.invenico.maas.usermanager.dto.ForgotPasswordCommand;
 import com.invenico.maas.usermanager.dto.NewUserCommand;
@@ -323,27 +323,18 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     }
 
     @Override
-    public User createClientUser(CreateClientUserCommand createClientUserCommand) {
-        validate(createClientUserCommand);
+    public User createClientUser(CreateClientUserRequest createClientUserRequest) {
+        validate(createClientUserRequest);
 
-        if (userRepository.existsByUsername(createClientUserCommand.getUsername())) {
+        if (userRepository.existsByUsername(createClientUserRequest.getUsername())) {
             throw new InvalidRequestException("Username already in use");
         }
 
-        val group = groupService.findByName(SystemGroups.CLIENT.name());
-
-        val createUserCommand = new CreateUserCommand();
-
-        createUserCommand.setFirstName(createClientUserCommand.getName());
-        createUserCommand.setUsername(createClientUserCommand.getUsername());
-        createUserCommand.setEmail(createClientUserCommand.getEmail());
-        createUserCommand.setPassword(createClientUserCommand.getPassword());
-        createUserCommand.setConfirmPassword(createClientUserCommand.getConfirmPassword());
-        createUserCommand.setGroup(group);
+        final var createUserCommand = getCreateUserCommand(createClientUserRequest);
 
         var user = createUser(createUserCommand);
-        user.setPasswordGenerated(createClientUserCommand.isPasswordGenerated());
-        user.setServiceProviderId(createClientUserCommand.getServiceProviderId());
+        user.setPasswordGenerated(createClientUserRequest.isPasswordGenerated());
+        user.setServiceProviderId(createClientUserRequest.getServiceProviderId());
         user = userRepository.save(user);
 
         val otp = tokenService.getTokenByUser(user);
@@ -351,6 +342,17 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         applicationEventPublisher.publishEvent(new AccountVerificationEmailEvent(this, user, otp));
 
         return user;
+    }
+
+    private static CreateUserCommand getCreateUserCommand(CreateClientUserRequest createClientUserRequest) {
+        val createUserCommand = new CreateUserCommand();
+        createUserCommand.setFirstName(createClientUserRequest.getName());
+        createUserCommand.setUsername(createClientUserRequest.getUsername());
+        createUserCommand.setEmail(createClientUserRequest.getEmail());
+        createUserCommand.setPassword(createClientUserRequest.getPassword());
+        createUserCommand.setConfirmPassword(createClientUserRequest.getConfirmPassword());
+        createUserCommand.setGroup(createClientUserRequest.getGroup());
+        return createUserCommand;
     }
 
     @Override

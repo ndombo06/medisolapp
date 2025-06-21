@@ -15,8 +15,8 @@ public class MakePaymentRequest {
     @NotNull(message = "Invoice should be provided")
     private Long invoiceId;
 
-    @NotNull(message = "Employer should be provided")
-    private Long employerId;
+    @NotNull(message = "Member group should be provided")
+    private Long individualId;
 
     @DecimalMin("0.00")
     @NotNull(message = "Amount should be provided")
@@ -32,4 +32,3 @@ public class MakePaymentRequest {
     private Currency currency;
 
 }
-

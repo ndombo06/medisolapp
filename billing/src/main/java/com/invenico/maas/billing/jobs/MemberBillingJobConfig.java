@@ -1,15 +1,17 @@
-package com.invenico.maas.billing.jobs.individual;
+package com.invenico.maas.billing.jobs;
 
-import com.invenico.maas.billing.jobs.BillingInvoiceWriter;
 import com.invenico.maas.billing.model.Invoice;
 import com.invenico.maas.billing.repository.InvoiceItemRepository;
 import com.invenico.maas.billing.repository.InvoiceRepository;
 import com.invenico.maas.billing.service.InvoiceService;
-import com.invenico.maas.members.model.Individual;
+import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.service.MemberService;
 import jakarta.persistence.EntityManagerFactory;
+
 import java.util.Collections;
 import javax.sql.DataSource;
+
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
@@ -23,7 +25,6 @@ import org.springframework.batch.item.ItemWriter;
 import org.springframework.batch.item.database.JpaPagingItemReader;
 import org.springframework.batch.item.database.builder.JpaPagingItemReaderBuilder;
 import org.springframework.batch.item.support.CompositeItemProcessor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.orm.jpa.JpaTransactionManager;
@@ -31,11 +32,12 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 @Slf4j
 @Configuration
-public class IndividualMemberBillingJobConfig {
+@RequiredArgsConstructor
+public class MemberBillingJobConfig {
 
-    public static final String INDIVIDUAL_TASKLET_STEP = "individualTaskletStep";
+    public static final String MEMBER_TASKLET_STEP = "memberTaskletStep";
 
-    private static final String INDIVIDUAL_JOB_NAME = "individualBillingJob";
+    private static final String MEMBER_JOB_NAME = "memberBillingJob";
 
     private final EntityManagerFactory entityManagerFactory;
 
@@ -49,58 +51,46 @@ public class IndividualMemberBillingJobConfig {
 
     private final InvoiceService invoiceService;
 
-    @Autowired
-    public IndividualMemberBillingJobConfig(EntityManagerFactory entityManagerFactory, DataSource dataSource,
-                                            InvoiceItemRepository invoiceItemRepository, InvoiceRepository invoiceRepository,
-                                            MemberService memberService, InvoiceService invoiceService) {
-        this.entityManagerFactory = entityManagerFactory;
-        this.dataSource = dataSource;
-        this.invoiceItemRepository = invoiceItemRepository;
-        this.invoiceRepository = invoiceRepository;
-        this.memberService = memberService;
-        this.invoiceService = invoiceService;
-    }
-
     @Bean
-    public Job individualBillingJob(JobRepository jobRepository,
-                                    PlatformTransactionManager transactionManager) {
-        return new JobBuilder(INDIVIDUAL_JOB_NAME, jobRepository)
-                .start(individualTaskletStep(jobRepository, transactionManager))
+    public Job memberBillingJob(JobRepository jobRepository,
+                                PlatformTransactionManager transactionManager) {
+        return new JobBuilder(MEMBER_JOB_NAME, jobRepository)
+                .start(memberTaskletStep(jobRepository, transactionManager))
                 .build();
     }
 
     @Bean
-    public Step individualTaskletStep(JobRepository jobRepository,
-                            PlatformTransactionManager transactionManager) {
-        return new StepBuilder(INDIVIDUAL_TASKLET_STEP, jobRepository).<Individual, Invoice>chunk(10, transactionManager)
-                .reader(getJpaPagingIndividualItemReader())
+    public Step memberTaskletStep(JobRepository jobRepository,
+                                  PlatformTransactionManager transactionManager) {
+        return new StepBuilder(MEMBER_TASKLET_STEP, jobRepository).<Member, Invoice>chunk(10, transactionManager)
+                .reader(getJpaPagingMemberItemReader())
                 .processor(processor())
                 .writer(writer())
                 .build();
     }
 
     @Bean
-    public JpaPagingItemReader<Individual> getJpaPagingIndividualItemReader() {
-        return new JpaPagingItemReaderBuilder<Individual>()
-                .name("Individual")
+    public JpaPagingItemReader<Member> getJpaPagingMemberItemReader() {
+        return new JpaPagingItemReaderBuilder<Member>()
+                .name("Member")
                 .entityManagerFactory(entityManagerFactory)
-                .queryString("select i from Individual i")
+                .queryString("select i from Member i")
                 .pageSize(1000)
                 .build();
     }
 
     @StepScope
     @Bean
-    public ItemProcessor<Individual, Invoice> processor() {
-        final CompositeItemProcessor<Individual, Invoice> processor = new CompositeItemProcessor<>();
-        processor.setDelegates(Collections.singletonList(individualMembersBillingProcessor()));
+    public ItemProcessor<Member, Invoice> processor() {
+        final CompositeItemProcessor<Member, Invoice> processor = new CompositeItemProcessor<>();
+        processor.setDelegates(Collections.singletonList(memberMembersBillingProcessor()));
         return processor;
     }
 
     @StepScope
     @Bean
-    public IndividualMembersBillingProcessor individualMembersBillingProcessor() {
-        return new IndividualMembersBillingProcessor(memberService, invoiceService);
+    public MembersBillingProcessor memberMembersBillingProcessor() {
+        return new MembersBillingProcessor(invoiceService);
     }
 
     @StepScope

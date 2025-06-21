@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CreateClientUserCommand {
+public class CreateClientUserRequest {
 
     @NotBlank(message = "Username should be provided")
     private String username;
