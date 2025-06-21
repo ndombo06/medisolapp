@@ -30,4 +30,6 @@ public interface MemberService extends ReadBaseService<Member> {
     Member createMember(CreateMemberRequest request);
 
     MemberProfileResponse findMemberProfile();
+
+    MemberProfileResponse searchMember(String memberNumber);
 }

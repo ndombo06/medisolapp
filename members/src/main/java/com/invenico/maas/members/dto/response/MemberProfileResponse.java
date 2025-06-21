@@ -3,14 +3,12 @@ package com.invenico.maas.members.dto.response;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.MaritalStatus;
 import com.invenico.maas.members.enums.MemberStatus;
-import com.invenico.maas.members.model.Address;
-import com.invenico.maas.members.model.Allocation;
-import com.invenico.maas.members.model.NextOfKin;
-import com.invenico.maas.members.model.Plan;
+import com.invenico.maas.members.model.*;
 import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 public class MemberProfileResponse {
@@ -37,7 +35,7 @@ public class MemberProfileResponse {
 
     private LocalDate dob;
 
-    private Plan plan;
+    private PlanSummary plan;
 
     private BigDecimal balance;
 
@@ -55,4 +53,5 @@ public class MemberProfileResponse {
 
     private ServiceProviderSummary serviceProvider;
 
+    private List<Benefit> benefits;
 }

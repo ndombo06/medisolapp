@@ -78,4 +78,9 @@ public class MemberRestController {
         return memberService.findMemberProfile();
     }
 
+    @GetMapping("/search")
+    public MemberProfileResponse searchMember(@RequestBody String memberNumber) {
+        return memberService.searchMember(memberNumber);
+    }
+
 }

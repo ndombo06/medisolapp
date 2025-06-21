@@ -109,9 +109,22 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
     public MemberProfileResponse findMemberProfile() {
         final String memberNumber = authenticatedMemberUtil.getUsername();
 
-        Member member = memberRepository.findByMemberNumber(memberNumber);
+        final Member member = memberRepository.findByMemberNumber(memberNumber);
 
         return memberMapper.map(member);
+    }
+
+    @Override
+    public MemberProfileResponse searchMember(String memberNumber) {
+        final Member member = memberRepository.findByMemberNumber(memberNumber);
+
+        final MemberProfileResponse memberProfileResponse = memberMapper.map(member);
+
+        final List<Benefit> benefits = planService.findAllBenefitByPlanId(member.getPlan().getId());
+
+        memberProfileResponse.setBenefits(benefits);
+
+        return memberProfileResponse;
     }
 
     private void createUserAccount(final Member member) {
