@@ -2,6 +2,7 @@ package com.invenico.maas.members.api;
 
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
+import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.service.MemberService;
@@ -70,6 +71,11 @@ public class MemberRestController {
     @GetMapping("/{memberId}/waiting-period")
     public List<MemberWaitingPeriodResponse> getBenefitsWaitingPeriods(@PathVariable Long memberId) {
         return memberService.findBenefitsWaitingPeriods(memberId);
+    }
+
+    @GetMapping("/profile")
+    public MemberProfileResponse getMemberProfile() {
+        return memberService.findMemberProfile();
     }
 
 }

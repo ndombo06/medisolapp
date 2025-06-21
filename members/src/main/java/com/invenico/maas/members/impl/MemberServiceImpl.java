@@ -1,20 +1,14 @@
 package com.invenico.maas.members.impl;
 
-import static com.invenico.maas.commons.BeanValidator.validate;
-import static com.invenico.maas.commons.ObjectMap.mapToEntity;
-import static com.invenico.maas.commons.ObjectMap.updateEntity;
-import static com.invenico.maas.members.helpers.WaitingPeriodService.determineWaitingPeriod;
-import static com.invenico.maas.members.utils.MemberNumberGenerator.generateMemberNumber;
-import static java.util.Objects.isNull;
-
 import com.invenico.maas.commons.PasswordGenerator;
-import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
+import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.enums.MemberStatus;
+import com.invenico.maas.members.mappers.MemberMapper;
 import com.invenico.maas.members.model.Benefit;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.MemberWaitingPeriod;
@@ -22,11 +16,8 @@ import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
-
-import java.time.LocalDate;
-import java.util.List;
-
 import com.invenico.maas.members.service.ServiceProviderService;
+import com.invenico.maas.members.utils.AuthenticatedMemberUtil;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.service.GroupService;
@@ -37,6 +28,16 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import static com.invenico.maas.commons.BeanValidator.validate;
+import static com.invenico.maas.commons.ObjectMap.mapToEntity;
+import static com.invenico.maas.commons.ObjectMap.updateEntity;
+import static com.invenico.maas.members.helpers.WaitingPeriodService.determineWaitingPeriod;
+import static com.invenico.maas.members.utils.MemberNumberGenerator.generateMemberNumber;
+import static java.util.Objects.isNull;
 
 @Service
 @Transactional
@@ -52,10 +53,13 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
 
     private final GroupService groupService;
     private final UserService userService;
+    private final AuthenticatedMemberUtil authenticatedMemberUtil;
+    private final MemberMapper memberMapper;
 
     public MemberServiceImpl(MemberRepository memberRepository, PlanService planService,
                              MemberWaitingPeriodRepository memberWaitingPeriodRepository,
-                             ServiceProviderService serviceProviderService, GroupService groupService, UserService userService) {
+                             ServiceProviderService serviceProviderService, GroupService groupService,
+                             UserService userService, AuthenticatedMemberUtil authenticatedMemberUtil, MemberMapper memberMapper) {
         super(memberRepository);
         this.memberRepository = memberRepository;
         this.planService = planService;
@@ -63,6 +67,8 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
         this.serviceProviderService = serviceProviderService;
         this.groupService = groupService;
         this.userService = userService;
+        this.authenticatedMemberUtil = authenticatedMemberUtil;
+        this.memberMapper = memberMapper;
     }
 
     @Override
@@ -97,6 +103,15 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
         createUserAccount(member);
 
         return memberRepository.save(persistedMember);
+    }
+
+    @Override
+    public MemberProfileResponse findMemberProfile() {
+        final String memberNumber = authenticatedMemberUtil.getUsername();
+
+        Member member = memberRepository.findByMemberNumber(memberNumber);
+
+        return memberMapper.map(member);
     }
 
     private void createUserAccount(final Member member) {
@@ -162,7 +177,7 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
 
     @Override
     public Member findMemberByMemberNumber(String memberNumber) {
-        return memberRepository.findAllByMemberNumber(memberNumber);
+        return memberRepository.findByMemberNumber(memberNumber);
     }
 
     @Override

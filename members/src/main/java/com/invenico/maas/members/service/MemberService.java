@@ -3,6 +3,7 @@ package com.invenico.maas.members.service;
 import com.invenico.maas.commons.service.ReadBaseService;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
+import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.model.Member;
 import java.util.List;
@@ -27,4 +28,6 @@ public interface MemberService extends ReadBaseService<Member> {
     List<MemberWaitingPeriodResponse> findBenefitsWaitingPeriods(Long memberId);
 
     Member createMember(CreateMemberRequest request);
+
+    MemberProfileResponse findMemberProfile();
 }

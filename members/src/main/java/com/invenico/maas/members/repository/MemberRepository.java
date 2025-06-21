@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface MemberRepository extends BaseRepository<Member> {
 
-    Member findAllByMemberNumber(String memberNumber);
+    Member findByMemberNumber(String memberNumber);
 
     List<Member> findAllByPlanId(Long planId);
 }
