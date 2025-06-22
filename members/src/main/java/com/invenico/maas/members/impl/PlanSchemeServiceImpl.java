@@ -5,7 +5,7 @@ import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
 
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
-import com.invenico.maas.members.dto.request.CreatePlaneSchemeRequest;
+import com.invenico.maas.members.dto.request.CreatePlanSchemeRequest;
 import com.invenico.maas.members.model.PlanScheme;
 import com.invenico.maas.members.repository.PlanSchemeRepository;
 import com.invenico.maas.members.service.PlanSchemeService;
@@ -23,7 +23,7 @@ public class PlanSchemeServiceImpl extends ReadBaseServiceImpl<PlanScheme> imple
     }
 
     @Override
-    public PlanScheme createScheme(CreatePlaneSchemeRequest request) {
+    public PlanScheme createScheme(CreatePlanSchemeRequest request) {
         validate(request);
 
         val planScheme = mapToEntity(request, PlanScheme.class);
@@ -31,7 +31,7 @@ public class PlanSchemeServiceImpl extends ReadBaseServiceImpl<PlanScheme> imple
     }
 
     @Override
-    public PlanScheme updateScheme(CreatePlaneSchemeRequest request) {
+    public PlanScheme updateScheme(CreatePlanSchemeRequest request) {
         validate(request);
 
         val planScheme = findById(request.getId());

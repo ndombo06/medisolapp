@@ -2,8 +2,6 @@ package com.invenico.maas.commons.exceptions;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
-import java.util.ArrayList;
-import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
@@ -15,7 +13,6 @@ import org.springframework.security.authentication.LockedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 @Slf4j
@@ -81,10 +78,12 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<Object> handleConstraintViolation(ConstraintViolationException ex) {
 
         log.error(MESSAGE, ex.getLocalizedMessage());
-        List<String> errors = new ArrayList<>();
+        StringBuilder errors = new StringBuilder();
         for (ConstraintViolation<?> violation : ex.getConstraintViolations()) {
-            errors.add(violation.getRootBeanClass().getName() + " " +
-                    violation.getPropertyPath() + ": " + violation.getMessage());
+            errors.append(violation.getPropertyPath())
+                    .append(": ")
+                    .append(violation.getMessage())
+                    .append(", ");
         }
         ApiResponse apiResponse =
                 ApiResponse.with(HttpStatus.BAD_REQUEST.value(), errors.toString());

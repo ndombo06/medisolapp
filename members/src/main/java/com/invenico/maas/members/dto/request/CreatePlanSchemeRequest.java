@@ -1,14 +1,11 @@
 package com.invenico.maas.members.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 @Data
-public class CreatePlaneSchemeRequest {
+public class CreatePlanSchemeRequest {
 
     @JsonIgnore
     private long id;
@@ -24,12 +21,12 @@ public class CreatePlaneSchemeRequest {
     @Max(value = 31, message = "Invoicing date should be less than 31")
     private int paymentDate;
 
-    @Positive(message = "Grace period should not be negative")
+    @PositiveOrZero(message = "Grace period should not be negative")
     private int gracePeriod;
 
-    @Positive(message = "Daily interest should not be negative")
+    @PositiveOrZero(message = "Daily interest should not be negative")
     private double dailyInterest;
 
-    @Positive(message = "Waiting period should not be negative")
+    @PositiveOrZero(message = "Waiting period should not be negative")
     private int waitingPeriod = 0;
 }

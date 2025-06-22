@@ -1,17 +1,19 @@
 package com.invenico.maas.usermanager.events;
 
-import static com.invenico.maas.notifications.emails.EmailFormatter.bold;
-
 import com.invenico.maas.commons.PasswordGenerator;
 import com.invenico.maas.notifications.emails.EmailNotifierTemplate;
 import com.invenico.maas.notifications.emails.EmailService;
 import com.invenico.maas.usermanager.repository.UserRepository;
 import lombok.SneakyThrows;
 import lombok.val;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+
+import static com.invenico.maas.notifications.emails.EmailFormatter.bold;
+import static com.invenico.maas.usermanager.model.SystemGroups.MEMBER;
 
 @Component
 public class AccountVerifiedEmailEventListener extends EmailNotifierTemplate implements ApplicationListener<AccountVerifiedEmailEvent> {
@@ -48,7 +50,9 @@ public class AccountVerifiedEmailEventListener extends EmailNotifierTemplate imp
 
         if (user.isPasswordGenerated()) {
 
-            val rawPassword = PasswordGenerator.generatePassword(8);
+            val rawPassword = StringUtils.equals(MEMBER.name(), user.getGroup().getName()) ?
+                    PasswordGenerator.generateMemberPassword() :
+                    PasswordGenerator.generatePassword(8);
 
             val encryptedPassword = passwordEncoder.encode(rawPassword);
 

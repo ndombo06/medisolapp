@@ -39,7 +39,7 @@ public class PasswordRestController {
     @PostMapping("/users/update-password")
     public User changePassword(@RequestBody UpdatePasswordCommand updatePasswordContext, Principal principal) {
         if (isNull(principal)) {
-            throw new AccessDeniedException("You need to be logged in to perform this action.");
+            throw new AccessDeniedException("Unauthorized.");
         }
         updatePasswordContext.setUsername(principal.getName());
         return userService.changePassword(updatePasswordContext);

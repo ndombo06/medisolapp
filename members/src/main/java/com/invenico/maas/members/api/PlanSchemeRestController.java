@@ -1,7 +1,7 @@
 package com.invenico.maas.members.api;
 
 import com.invenico.maas.commons.GenericResponse;
-import com.invenico.maas.members.dto.request.CreatePlaneSchemeRequest;
+import com.invenico.maas.members.dto.request.CreatePlanSchemeRequest;
 import com.invenico.maas.members.model.PlanScheme;
 import com.invenico.maas.members.service.PlanSchemeService;
 import java.util.Collection;
@@ -27,13 +27,13 @@ public class PlanSchemeRestController {
     }
 
     @PostMapping
-    public PlanScheme createScheme(@RequestBody CreatePlaneSchemeRequest request) {
+    public PlanScheme createScheme(@RequestBody CreatePlanSchemeRequest request) {
         return planSchemeService.createScheme(request);
     }
 
     @PutMapping("/{schemeId}")
     public PlanScheme updateScheme(@PathVariable long schemeId,
-                                   @RequestBody CreatePlaneSchemeRequest request) {
+                                   @RequestBody CreatePlanSchemeRequest request) {
         request.setId(schemeId);
         return planSchemeService.updateScheme(request);
     }
