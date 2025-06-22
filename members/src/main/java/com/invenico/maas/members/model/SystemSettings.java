@@ -1,18 +1,12 @@
 package com.invenico.maas.members.model;
 
-import static com.invenico.maas.members.enums.MembershipYear.FROM_JOIN_DATE;
-import static java.util.Objects.isNull;
-
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.MembershipYear;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
+import static com.invenico.maas.members.enums.MembershipYear.FROM_JOIN_DATE;
 
 @Getter
 @Setter
@@ -32,9 +26,5 @@ public class SystemSettings extends AbstractAuditingEntity {
 
     @Column(name = "individual_membership_year", nullable = false)
     private MembershipYear individualMembershipYear = FROM_JOIN_DATE;
-
-    public MembershipYear getIndividualMembershipYear() {
-        return isNull(individualMembershipYear) ? FROM_JOIN_DATE : individualMembershipYear;
-    }
 
 }

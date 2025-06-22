@@ -5,6 +5,7 @@ import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
 import static java.util.Objects.nonNull;
 
+import com.invenico.maas.commons.PasswordGenerator;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateServiceProviderRequest;
@@ -68,7 +69,11 @@ public class ServiceProviderServiceImpl extends ReadBaseServiceImpl<ServiceProvi
 
             val group = groupService.findByName(SystemGroups.SERVICE_PROVIDER.name());
 
+            final String password = PasswordGenerator.generatePassword(6);
             adminUser.setGroup(group);
+            adminUser.setPassword(password);
+            adminUser.setConfirmPassword(password);
+            adminUser.setPasswordGenerated(true);
             val user = userService.createClientUser(adminUser);
             serviceProvider.setAdminUser(user);
 

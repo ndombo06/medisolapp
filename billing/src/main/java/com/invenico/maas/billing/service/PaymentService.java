@@ -11,7 +11,7 @@ public interface PaymentService {
 
     Page<Payment> findAllPaymentsByInvoiceId(Long invoiceId, PageRequest pageRequest);
 
-    Page<Payment> findAllPaymentsByIndividualId(Long individualId, PageRequest pageRequest);
+    Page<Payment> findAllPaymentByMemberId(Long memberId, PageRequest pageRequest);
 
     Page<Payment> findAllPayments(PageRequest pageRequest);
 

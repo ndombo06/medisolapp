@@ -18,7 +18,7 @@ public interface InvoiceService {
 
     Invoice findInvoice(Long invoiceId);
 
-    Page<InvoiceResponse> findAllInvoicesByMemberId(Long individualId, InvoiceStatus status, PageRequest pageRequest);
+    Page<InvoiceResponse> findAllInvoicesByMemberId(Long memberId, InvoiceStatus status, PageRequest pageRequest);
 
     Page<InvoiceResponse> findAll(InvoiceStatus status, PageRequest of);
 

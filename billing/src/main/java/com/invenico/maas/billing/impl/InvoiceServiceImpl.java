@@ -57,13 +57,13 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     @Override
-    public Page<InvoiceResponse> findAllInvoicesByMemberId(Long individualId, InvoiceStatus status,
+    public Page<InvoiceResponse> findAllInvoicesByMemberId(Long memberId, InvoiceStatus status,
                                                                PageRequest pageRequest) {
         if (nonNull(status)) {
-            return invoiceRepository.findAllByMemberIdAndStatus(individualId, status, pageRequest)
+            return invoiceRepository.findAllByMemberIdAndStatus(memberId, status, pageRequest)
                     .map(this::getInvoiceResponse);
         }
-        return invoiceRepository.findAllByMemberId(individualId, pageRequest)
+        return invoiceRepository.findAllByMemberId(memberId, pageRequest)
                 .map(this::getInvoiceResponse);
     }
 

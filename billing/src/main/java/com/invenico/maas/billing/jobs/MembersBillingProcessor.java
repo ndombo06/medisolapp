@@ -27,7 +27,7 @@ public class MembersBillingProcessor implements ItemProcessor<Member, Invoice> {
     @Override
     public Invoice process(Member member) {
 
-        log.info("---> Process invoice for individual id [{}]", member.getId());
+        log.info("---> Process invoice for member id [{}]", member.getId());
         List<InvoiceItem> items = new ArrayList<>();
 
         invoiceService.extractInvoiceItems(items, member);

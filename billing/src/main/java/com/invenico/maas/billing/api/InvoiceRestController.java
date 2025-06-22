@@ -4,6 +4,7 @@ import com.invenico.maas.billing.dto.response.InvoiceResponse;
 import com.invenico.maas.billing.enums.InvoiceStatus;
 import com.invenico.maas.billing.service.InvoiceService;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,37 +16,34 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/v1/invoices")
+@RequiredArgsConstructor
 public class InvoiceRestController {
 
     private final InvoiceService invoiceService;
-
-    public InvoiceRestController(InvoiceService invoiceService) {
-        this.invoiceService = invoiceService;
-    }
 
     @GetMapping("/{invoiceId}")
     public InvoiceResponse getInvoiceById(@PathVariable Long invoiceId) {
         return invoiceService.findInvoiceById(invoiceId);
     }
 
-    @GetMapping("/individual/{individualId}/{page}/{size}")
-    public Page<InvoiceResponse> getAllInvoicesByMemberId(@PathVariable Long individualId,
-                                                              @RequestParam(required = false) InvoiceStatus status,
-                                                              @PathVariable int page,
-                                                              @PathVariable int size) {
-        return invoiceService.findAllInvoicesByMemberId(individualId, status, PageRequest.of(page, size));
+    @GetMapping("/member/{memberId}/{page}/{size}")
+    public Page<InvoiceResponse> getAllInvoicesByMemberId(@PathVariable Long memberId,
+                                                          @RequestParam(required = false) InvoiceStatus status,
+                                                          @PathVariable int page,
+                                                          @PathVariable int size) {
+        return invoiceService.findAllInvoicesByMemberId(memberId, status, PageRequest.of(page, size));
     }
 
     @GetMapping("/{page}/{size}")
     public Page<InvoiceResponse> getAllInvoices(@RequestParam(required = false) InvoiceStatus status,
                                                 @PathVariable int page,
-                                                @PathVariable int size){
+                                                @PathVariable int size) {
         return invoiceService.findAll(status, PageRequest.of(page, size));
     }
 
     @PostMapping("/{invoiceId}/resend")
     public InvoiceResponse resendInvoice(@PathVariable Long invoiceId,
-                                         HttpServletRequest servletRequest){
+                                         HttpServletRequest servletRequest) {
         return invoiceService.resendInvoice(invoiceId, servletRequest);
     }
 }

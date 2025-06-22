@@ -8,9 +8,9 @@ import org.springframework.data.domain.Pageable;
 
 public interface InvoiceRepository extends BaseRepository<Invoice> {
 
-    Page<Invoice> findAllByMemberIdAndStatus(Long individualId, InvoiceStatus status, Pageable pageRequest);
+    Page<Invoice> findAllByMemberIdAndStatus(Long memberId, InvoiceStatus status, Pageable pageRequest);
 
-    Page<Invoice> findAllByMemberId(Long individualId, Pageable pageRequest);
+    Page<Invoice> findAllByMemberId(Long memberId, Pageable pageRequest);
 
     Page<Invoice> findAllByStatus(InvoiceStatus status, Pageable pageRequest);
 }

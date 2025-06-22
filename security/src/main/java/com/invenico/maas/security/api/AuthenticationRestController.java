@@ -1,5 +1,6 @@
 package com.invenico.maas.security.api;
 
+import static com.invenico.maas.usermanager.model.SystemGroups.MEMBER;
 import static com.invenico.maas.usermanager.model.SystemGroups.SERVICE_PROVIDER;
 
 import com.invenico.maas.commons.exceptions.AccessDeniedException;
@@ -91,6 +92,35 @@ public class AuthenticationRestController {
         }
 
     }
+
+    @PostMapping("/authenticate/member")
+    public AuthenticationResponse memberAuthenticate(@RequestBody @Valid final AuthenticationRequest authenticationRequest) {
+
+        try {
+            final User userDetails = (User) jwtUserDetailsService.loadUserByUsername(authenticationRequest.getLogin());
+
+            if (!MEMBER.name().equals(userDetails.getGroup().getName())) {
+                throw new AccessDeniedException("Access is denied");
+            }
+
+            authenticate(authenticationRequest.getLogin(), authenticationRequest.getPassword());
+
+            return AuthenticationResponse.builder()
+                    .serviceProviderId(userDetails.getServiceProviderId())
+                    .group(userDetails.getGroup())
+                    .email(userDetails.getEmail())
+                    .accessToken(jwtTokenService.generateToken(userDetails))
+                    .enabled(userDetails.isEnabled())
+                    .lastName(userDetails.getLastName())
+                    .firstName(userDetails.getFirstName())
+                    .username(userDetails.getUsername())
+                    .build();
+        } catch (Exception ex) {
+            throw new AccessDeniedException("Invalid username or password");
+        }
+
+    }
+
 
 
     private void authenticate(String username, String password) throws Exception {

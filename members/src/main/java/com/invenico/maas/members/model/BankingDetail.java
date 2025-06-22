@@ -11,21 +11,21 @@ import lombok.Setter;
 @Embeddable
 public class BankingDetail {
 
-    @Column(name = "bank", length = 64, nullable = false)
+    @Column(name = "bank", length = 64)
     private String bank;
 
-    @Column(name = "branch", length = 64, nullable = false)
+    @Column(name = "branch", length = 64)
     private String branch;
 
-    @Column(name = "branch_code", length = 64, nullable = false)
+    @Column(name = "branch_code", length = 64)
     private String branchCode;
 
-    @Column(name = "account_type", length = 32, nullable = false)
+    @Column(name = "account_type", length = 32)
     private String accountType;
 
-    @Column(name = "account_number", length = 24, nullable = false)
+    @Column(name = "account_number", length = 24)
     private String accountNumber;
 
-    @Column(name = "account_holder", nullable = false)
+    @Column(name = "account_holder")
     private String accountHolder;
 }

@@ -12,18 +12,15 @@ public final class ApiResponse {
 
     private final Integer status;
 
-    private final String error;
-
     private final String message;
 
-    private ApiResponse(Integer status, String error, String message) {
+    private ApiResponse(Integer status, String message) {
         this.timestamp = LocalDateTime.now();
         this.status = status;
-        this.error = error;
         this.message = message;
     }
 
-    public static ApiResponse with(Integer status, String message, String error) {
-        return new ApiResponse(status, error, message);
+    public static ApiResponse with(Integer status, String message) {
+        return new ApiResponse(status, message);
     }
 }

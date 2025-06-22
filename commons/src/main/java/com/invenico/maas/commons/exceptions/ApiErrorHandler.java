@@ -37,8 +37,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
 
         log.error(MESSAGE, ex.getLocalizedMessage());
         ApiResponse apiResponse =
-                ApiResponse.with(HttpStatus.NOT_FOUND.value(), ex.getLocalizedMessage(),
-                        new RecordNotFoundException(ex.getMessage()).toString());
+                ApiResponse.with(HttpStatus.NOT_FOUND.value(), ex.getLocalizedMessage());
         return new ResponseEntity<>(apiResponse, new HttpHeaders(), HttpStatus.NOT_FOUND);
     }
 
@@ -47,8 +46,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
 
         log.error(MESSAGE, ex.getLocalizedMessage());
         ApiResponse apiResponse =
-                ApiResponse.with(HttpStatus.BAD_REQUEST.value(), ex.getLocalizedMessage(),
-                        new InvalidRequestException(ex.getMessage()).toString());
+                ApiResponse.with(HttpStatus.BAD_REQUEST.value(), ex.getLocalizedMessage());
         return new ResponseEntity<>(apiResponse, new HttpHeaders(), HttpStatus.BAD_REQUEST);
     }
 
@@ -57,8 +55,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
 
         log.error(MESSAGE, ex.getLocalizedMessage());
         ApiResponse apiResponse =
-                ApiResponse.with(HttpStatus.BAD_REQUEST.value(), ex.getLocalizedMessage(),
-                        new InvalidArgumentException(ex.getMessage()).toString());
+                ApiResponse.with(HttpStatus.BAD_REQUEST.value(), ex.getLocalizedMessage());
         return new ResponseEntity<>(apiResponse, new HttpHeaders(), HttpStatus.BAD_REQUEST);
     }
 
@@ -67,8 +64,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
 
         log.error(MESSAGE, ex.getLocalizedMessage());
         ApiResponse apiResponse =
-                ApiResponse.with(HttpStatus.CONFLICT.value(), ex.getLocalizedMessage(),
-                        new RecordExistsException(ex.getMessage()).toString());
+                ApiResponse.with(HttpStatus.CONFLICT.value(), ex.getLocalizedMessage());
         return new ResponseEntity<>(apiResponse, new HttpHeaders(), HttpStatus.BAD_REQUEST);
     }
 
@@ -77,13 +73,12 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
 
         log.error(MESSAGE, ex.getLocalizedMessage());
         ApiResponse apiResponse =
-                ApiResponse.with(HttpStatus.UNAUTHORIZED.value(), ex.getLocalizedMessage(),
-                        new IllegalStateException(ex.getMessage()).toString());
+                ApiResponse.with(HttpStatus.UNAUTHORIZED.value(), ex.getLocalizedMessage());
         return new ResponseEntity<>(apiResponse, new HttpHeaders(), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler({ConstraintViolationException.class})
-    public ResponseEntity<Object> handleConstraintViolation(ConstraintViolationException ex, WebRequest request) {
+    public ResponseEntity<Object> handleConstraintViolation(ConstraintViolationException ex) {
 
         log.error(MESSAGE, ex.getLocalizedMessage());
         List<String> errors = new ArrayList<>();
@@ -92,14 +87,14 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
                     violation.getPropertyPath() + ": " + violation.getMessage());
         }
         ApiResponse apiResponse =
-                ApiResponse.with(HttpStatus.BAD_REQUEST.value(), ex.getLocalizedMessage(), errors.toString());
+                ApiResponse.with(HttpStatus.BAD_REQUEST.value(), errors.toString());
         return new ResponseEntity<>(
                 apiResponse, new HttpHeaders(), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ResponseEntity<Object> handleDataIntegrityViolationException(WebRequest request, Exception ex) {
+    public ResponseEntity<Object> handleDataIntegrityViolationException(Exception ex) {
         String message = getRootException(ex).getLocalizedMessage();
         if (message.contains("Column")) {
             message = message.replace("Column", "Field");
@@ -110,66 +105,56 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
         if (message.contains("Cannot delete or update a parent row")) {
             message = "This record cannot be deleted or updated because it may be used by another record.";
         }
-        ApiResponse apiResponse = ApiResponse.with(HttpStatus.BAD_REQUEST.value(), message,
-                new RecordNotFoundException(ex.getMessage()).toString());
+        ApiResponse apiResponse = ApiResponse.with(HttpStatus.BAD_REQUEST.value(), message);
         return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(DisabledException.class)
-    public final ResponseEntity<ApiResponse> handleBadCredentialsException(DisabledException ex, WebRequest request) {
-        ApiResponse apiResponse = ApiResponse.with(HttpStatus.UNAUTHORIZED.value(), ex.getMessage(),
-                new DisabledException(ex.getMessage()).toString());
+    public final ResponseEntity<ApiResponse> handleBadCredentialsException(DisabledException ex) {
+        ApiResponse apiResponse = ApiResponse.with(HttpStatus.UNAUTHORIZED.value(), ex.getMessage());
         return new ResponseEntity<>(apiResponse, HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(BadCredentialsException.class)
-    public final ResponseEntity<ApiResponse> handleBadCredentialsException(BadCredentialsException ex, WebRequest request) {
-        ApiResponse apiResponse = ApiResponse.with(HttpStatus.UNAUTHORIZED.value(), ex.getMessage(),
-                new BadCredentialsException(ex.getMessage()).toString());
+    public final ResponseEntity<ApiResponse> handleBadCredentialsException(BadCredentialsException ex) {
+        ApiResponse apiResponse = ApiResponse.with(HttpStatus.UNAUTHORIZED.value(), ex.getMessage());
         return new ResponseEntity<>(apiResponse, HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(LockedException.class)
-    public final ResponseEntity<ApiResponse> handleBadCredentialsException(LockedException ex, WebRequest request) {
-        ApiResponse apiResponse = ApiResponse.with(HttpStatus.UNAUTHORIZED.value(), ex.getMessage(),
-                new LockedException(ex.getMessage()).toString());
+    public final ResponseEntity<ApiResponse> handleBadCredentialsException(LockedException ex) {
+        ApiResponse apiResponse = ApiResponse.with(HttpStatus.UNAUTHORIZED.value(), ex.getMessage());
         return new ResponseEntity<>(apiResponse, HttpStatus.UNAUTHORIZED);
     }
 
     // 401
     @ExceptionHandler({AccessDeniedException.class})
-    public ResponseEntity<Object> handleAccessDenied(final AccessDeniedException exception, final WebRequest request) {
-        exception.printStackTrace();
+    public ResponseEntity<Object> handleAccessDenied(final AccessDeniedException exception) {
         logger.error("403 Status Code", exception);
         String error =
                 exception.getMessage();
-        ApiResponse apiResponse = ApiResponse.with(HttpStatus.FORBIDDEN.value(), error,
-                new AccessDeniedException(exception.getMessage()).toString());
+        ApiResponse apiResponse = ApiResponse.with(HttpStatus.FORBIDDEN.value(), error);
         return new ResponseEntity<>(apiResponse, new HttpHeaders(), HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler({org.springframework.security.access.AccessDeniedException.class})
-    public ResponseEntity<Object> handleAccessDenied(final org.springframework.security.access.AccessDeniedException exception, final WebRequest request) {
-        exception.printStackTrace();
+    public ResponseEntity<Object> handleAccessDenied(final org.springframework.security.access.AccessDeniedException exception) {
         logger.error("401 Status Code", exception);
         String error =
                 exception.getMessage();
-        ApiResponse apiResponse = ApiResponse.with(HttpStatus.FORBIDDEN.value(), error,
-                new AccessDeniedException(exception.getMessage()).toString());
+        ApiResponse apiResponse = ApiResponse.with(HttpStatus.FORBIDDEN.value(), error);
         return new ResponseEntity<>(apiResponse, new HttpHeaders(), HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(FileNotFoundException.class)
-    public final ResponseEntity<ApiResponse> handleRecordNotFoundException(FileNotFoundException ex, WebRequest request) {
-        ApiResponse apiResponse = ApiResponse.with(HttpStatus.NOT_FOUND.value(), ex.getMessage(),
-                new FileNotFoundException(ex.getMessage()).toString());
+    public final ResponseEntity<ApiResponse> handleRecordNotFoundException(FileNotFoundException ex) {
+        ApiResponse apiResponse = ApiResponse.with(HttpStatus.NOT_FOUND.value(), ex.getMessage());
         return new ResponseEntity<>(apiResponse, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(FileStorageException.class)
-    public final ResponseEntity<ApiResponse> handleIllegalOperationException(FileStorageException ex, WebRequest request) {
-        ApiResponse apiResponse = ApiResponse.with(HttpStatus.NOT_ACCEPTABLE.value(), ex.getMessage(),
-                new FileStorageException(ex.getMessage()).toString());
+    public final ResponseEntity<ApiResponse> handleIllegalOperationException(FileStorageException ex) {
+        ApiResponse apiResponse = ApiResponse.with(HttpStatus.NOT_ACCEPTABLE.value(), ex.getMessage());
         return new ResponseEntity<>(apiResponse, HttpStatus.NOT_ACCEPTABLE);
     }
 

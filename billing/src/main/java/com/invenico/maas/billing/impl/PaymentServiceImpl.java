@@ -109,8 +109,8 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public Page<Payment> findAllPaymentsByIndividualId(Long individualId, PageRequest pageRequest) {
-        return paymentRepository.findAllByMemberId(individualId, pageRequest);
+    public Page<Payment> findAllPaymentByMemberId(Long memberId, PageRequest pageRequest) {
+        return paymentRepository.findAllByMemberId(memberId, pageRequest);
     }
 
     @Override
