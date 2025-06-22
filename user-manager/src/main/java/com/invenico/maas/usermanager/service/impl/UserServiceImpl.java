@@ -335,6 +335,19 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         return user;
     }
 
+    @Override
+    public User createVendorUser(CreateClientUserRequest createClientUserRequest) {
+        validate(createClientUserRequest);
+
+        if (userRepository.existsByUsername(createClientUserRequest.getUsername())) {
+            throw new InvalidRequestException("Username already in use");
+        }
+
+        final var createUserCommand = getCreateUserCommand(createClientUserRequest);
+
+        return createUser(createUserCommand);
+    }
+
     private static CreateUserCommand getCreateUserCommand(CreateClientUserRequest createClientUserRequest) {
         val createUserCommand = new CreateUserCommand();
         createUserCommand.setFirstName(createClientUserRequest.getName());
@@ -376,7 +389,9 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     private User createUser(CreateUserCommand createDto) {
         validate(createDto);
 
-        validateEmail(createDto.getEmail());
+        if (nonNull(createDto.getEmail())) {
+            validateEmail(createDto.getEmail());
+        }
 
         if (StringUtils.containsWhitespace(createDto.getUsername().trim()))
             throw new InvalidRequestException("Username must not contain any whitespaces");

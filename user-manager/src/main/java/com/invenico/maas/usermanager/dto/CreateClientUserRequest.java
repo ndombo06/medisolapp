@@ -32,6 +32,8 @@ public class CreateClientUserRequest {
     @NotBlank(message = "Name should be provided")
     private String name;
 
+    private String lastName;
+
     @JsonIgnore
     private Group group;
 

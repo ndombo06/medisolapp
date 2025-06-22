@@ -17,7 +17,7 @@ import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
 import com.invenico.maas.members.service.ServiceProviderService;
-import com.invenico.maas.members.utils.AuthenticatedMemberUtil;
+import com.invenico.maas.members.utils.AuthenticatedUserUtil;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.service.GroupService;
@@ -53,13 +53,13 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
 
     private final GroupService groupService;
     private final UserService userService;
-    private final AuthenticatedMemberUtil authenticatedMemberUtil;
+    private final AuthenticatedUserUtil authenticatedUserUtil;
     private final MemberMapper memberMapper;
 
     public MemberServiceImpl(MemberRepository memberRepository, PlanService planService,
                              MemberWaitingPeriodRepository memberWaitingPeriodRepository,
                              ServiceProviderService serviceProviderService, GroupService groupService,
-                             UserService userService, AuthenticatedMemberUtil authenticatedMemberUtil, MemberMapper memberMapper) {
+                             UserService userService, AuthenticatedUserUtil authenticatedUserUtil, MemberMapper memberMapper) {
         super(memberRepository);
         this.memberRepository = memberRepository;
         this.planService = planService;
@@ -67,7 +67,7 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
         this.serviceProviderService = serviceProviderService;
         this.groupService = groupService;
         this.userService = userService;
-        this.authenticatedMemberUtil = authenticatedMemberUtil;
+        this.authenticatedUserUtil = authenticatedUserUtil;
         this.memberMapper = memberMapper;
     }
 
@@ -107,7 +107,7 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
 
     @Override
     public MemberProfileResponse findMemberProfile() {
-        final String memberNumber = authenticatedMemberUtil.getUsername();
+        final String memberNumber = authenticatedUserUtil.getUsername();
 
         final Member member = memberRepository.findByMemberNumber(memberNumber);
 

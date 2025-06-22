@@ -12,7 +12,7 @@ import com.invenico.maas.members.repository.ClinicVisitRepository;
 import com.invenico.maas.members.service.ClinicVisitService;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.ServiceProviderService;
-import com.invenico.maas.members.utils.AuthenticatedMemberUtil;
+import com.invenico.maas.members.utils.AuthenticatedUserUtil;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
@@ -39,7 +40,7 @@ public class ClinicVisitServiceImpl implements ClinicVisitService {
 
     private final ClinicVisitMapper clinicVisitMapper;
 
-    private final AuthenticatedMemberUtil authenticatedMemberUtil;
+    private final AuthenticatedUserUtil authenticatedUserUtil;
 
     private final UserService userService;
 
@@ -48,6 +49,7 @@ public class ClinicVisitServiceImpl implements ClinicVisitService {
         validate(request);
         final ClinicVisit visit = new ClinicVisit();
         visit.setVisitDate(request.getVisitDate());
+        visit.setId(UUID.randomUUID().toString());
 
         final Member member = memberService.findById(request.getMemberId());
 
@@ -91,7 +93,7 @@ public class ClinicVisitServiceImpl implements ClinicVisitService {
     public Page<ClinicVisitResponse> findMemberProfileVisits(int page, int size) {
 
         final PageRequest pageRequest = PageRequest.of(page, size);
-        final String memberNumber = authenticatedMemberUtil.getUsername();
+        final String memberNumber = authenticatedUserUtil.getUsername();
 
         return clinicVisitRepository.findAllByMemberMemberNumber(memberNumber, pageRequest)
                 .map(clinicVisitMapper::toResponse);
@@ -99,7 +101,7 @@ public class ClinicVisitServiceImpl implements ClinicVisitService {
 
     @Override
     public Page<ClinicVisitResponse> findServiceProviderProfileVisits(int page, int size, String memberNumber) {
-        final String username = authenticatedMemberUtil.getUsername();
+        final String username = authenticatedUserUtil.getUsername();
         final User user = userService.findByUsername(username);
 
         if (nonNull(memberNumber)) {

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/v1/visits")
 @RequiredArgsConstructor
-public class ClinicVisitController {
+public class ClinicVisitRestController {
 
     private final ClinicVisitService clinicVisitService;
 
