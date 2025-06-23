@@ -42,14 +42,7 @@ public class AccountVerificationEmailEventListener extends
 
         emailFormatter.addParagraph("Almost there...");
 
-        String verificationUrl = String.format("auth/verify-user?otp=%s&username=%s", otp.getToken(),
-                user.getUsername());
-
-        if (user.getGroup().getName().equals(SystemGroups.ADMIN.name())) {
-            verificationUrl = String.format("%s%s", adminPortalLink, verificationUrl);
-        }
-
-        emailFormatter.addLink(verificationUrl);
+        emailFormatter.addParagraph("Token: " + otp.getToken());
 
         emailFormatter.addParagraph("By confirming your account, all future notifications will be sent to this email address.");
 
