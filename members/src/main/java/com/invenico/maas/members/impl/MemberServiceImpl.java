@@ -1,6 +1,7 @@
 package com.invenico.maas.members.impl;
 
 import com.invenico.maas.commons.PasswordGenerator;
+import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
@@ -109,14 +110,16 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
     public MemberProfileResponse findMemberProfile() {
         final String memberNumber = authenticatedUserUtil.getUsername();
 
-        final Member member = memberRepository.findByMemberNumber(memberNumber);
+        final Member member = memberRepository.findByMemberNumber(memberNumber)
+                .orElseThrow(() -> new RecordNotFoundException("Member profile not found"));
 
         return memberMapper.map(member);
     }
 
     @Override
     public MemberProfileResponse searchMember(String memberNumber) {
-        final Member member = memberRepository.findByMemberNumber(memberNumber);
+        final Member member = memberRepository.findByMemberNumber(memberNumber)
+                .orElseThrow(()-> new RecordNotFoundException("Member profile not found"));
 
         final MemberProfileResponse memberProfileResponse = memberMapper.map(member);
 
@@ -191,7 +194,8 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
 
     @Override
     public Member findMemberByMemberNumber(String memberNumber) {
-        return memberRepository.findByMemberNumber(memberNumber);
+        return memberRepository.findByMemberNumber(memberNumber)
+                .orElseThrow(()-> new RecordNotFoundException("Member profile not found"));
     }
 
     @Override
