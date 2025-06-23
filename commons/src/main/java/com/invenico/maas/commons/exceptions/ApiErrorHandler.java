@@ -129,7 +129,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
     // 401
     @ExceptionHandler({AccessDeniedException.class})
     public ResponseEntity<Object> handleAccessDenied(final AccessDeniedException exception) {
-        logger.error("403 Status Code", exception);
+        log.error("403 Status Code {}", exception.getMessage());
         String error =
                 exception.getMessage();
         ApiResponse apiResponse = ApiResponse.with(HttpStatus.FORBIDDEN.value(), error);
@@ -138,7 +138,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler({org.springframework.security.access.AccessDeniedException.class})
     public ResponseEntity<Object> handleAccessDenied(final org.springframework.security.access.AccessDeniedException exception) {
-        logger.error("401 Status Code", exception);
+        log.error("401 Status Code : {}", exception.getMessage());
         String error =
                 exception.getMessage();
         ApiResponse apiResponse = ApiResponse.with(HttpStatus.FORBIDDEN.value(), error);
