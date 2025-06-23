@@ -29,6 +29,8 @@ public class ForgotPasswordEventListener extends EmailNotifierTemplate implement
 
         subject = "Forgot password token";
 
+        emailFormatter = new EmailFormatter();
+
         recipient.add(user.getEmail());
 
         name = user.getName();

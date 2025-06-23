@@ -2,6 +2,8 @@ package com.invenico.maas.notifications.emails;
 
 import lombok.Data;
 
+import static java.util.Objects.nonNull;
+
 @Data
 public class EmailFormatter {
 
@@ -31,8 +33,9 @@ public class EmailFormatter {
         return "<i>" + text + "</i>";
     }
 
-    public void clear() {
-        this.message.setLength(0);
+    void clearFields() {
+        if (nonNull(this.message))
+            this.message = new StringBuilder();
     }
 
 }

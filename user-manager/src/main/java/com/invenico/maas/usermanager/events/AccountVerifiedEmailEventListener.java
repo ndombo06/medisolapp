@@ -1,6 +1,7 @@
 package com.invenico.maas.usermanager.events;
 
 import com.invenico.maas.commons.PasswordGenerator;
+import com.invenico.maas.notifications.emails.EmailFormatter;
 import com.invenico.maas.notifications.emails.EmailNotifierTemplate;
 import com.invenico.maas.notifications.emails.EmailService;
 import com.invenico.maas.usermanager.repository.UserRepository;
@@ -40,6 +41,8 @@ public class AccountVerifiedEmailEventListener extends EmailNotifierTemplate imp
         val user = event.getUser();
 
         recipient.add(user.getEmail());
+
+        emailFormatter = new EmailFormatter();
 
         subject = "Account verified successfully";
 

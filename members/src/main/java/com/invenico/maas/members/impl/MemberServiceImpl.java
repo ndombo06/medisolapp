@@ -138,7 +138,8 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
         createClientUserRequest.setPasswordGenerated(true);
         createClientUserRequest.setConfirmPassword(password);
         createClientUserRequest.setPassword(password);
-        createClientUserRequest.setName(member.getName());
+        createClientUserRequest.setName(member.getFirstName());
+        createClientUserRequest.setLastName(member.getName());
         createClientUserRequest.setGroup(group);
 
         userService.createClientUser(createClientUserRequest);

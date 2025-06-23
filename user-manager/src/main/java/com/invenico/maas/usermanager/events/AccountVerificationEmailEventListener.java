@@ -1,11 +1,10 @@
 package com.invenico.maas.usermanager.events;
 
+import com.invenico.maas.notifications.emails.EmailFormatter;
 import com.invenico.maas.notifications.emails.EmailNotifierTemplate;
 import com.invenico.maas.notifications.emails.EmailService;
-import com.invenico.maas.usermanager.model.SystemGroups;
 import lombok.SneakyThrows;
 import lombok.val;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
@@ -14,12 +13,6 @@ import org.springframework.stereotype.Component;
 public class AccountVerificationEmailEventListener extends
         EmailNotifierTemplate implements ApplicationListener<AccountVerificationEmailEvent> {
 
-/*
-    @Value("${client-portal.url}")
-    private String clientPortalLink;
-*/
-    @Value("${admin-portal.url}")
-    private String adminPortalLink;
 
     protected AccountVerificationEmailEventListener(EmailService emailService) {
         super(emailService);
@@ -35,6 +28,8 @@ public class AccountVerificationEmailEventListener extends
         val otp = event.getToken();
 
         recipient.add(user.getEmail());
+
+        emailFormatter = new EmailFormatter();
 
         subject = "Verify your email address";
 
