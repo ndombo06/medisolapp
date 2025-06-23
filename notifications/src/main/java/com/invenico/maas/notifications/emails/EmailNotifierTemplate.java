@@ -60,5 +60,6 @@ public abstract class EmailNotifierTemplate {
         }
 
         this.recipient.clear();
+        this.emailFormatter.clear();
     }
 }

@@ -31,4 +31,8 @@ public class EmailFormatter {
         return "<i>" + text + "</i>";
     }
 
+    public void clear() {
+        this.message.setLength(0);
+    }
+
 }
