@@ -6,6 +6,7 @@ import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
+import com.invenico.maas.members.dto.response.BenefitSummary;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.enums.MemberStatus;
@@ -123,7 +124,10 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
 
         final MemberProfileResponse memberProfileResponse = memberMapper.map(member);
 
-        final List<Benefit> benefits = planService.findAllBenefitByPlanId(member.getPlan().getId());
+        final List<BenefitSummary> benefits = planService.findAllBenefitByPlanId(member.getPlan().getId())
+                .stream()
+                .map(benefit -> new BenefitSummary(benefit.getName()))
+                .toList();
 
         memberProfileResponse.setBenefits(benefits);
 
