@@ -16,6 +16,7 @@ import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.Plan;
+import com.invenico.maas.members.utils.AuthenticatedUserUtil;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.math.BigDecimal;
@@ -42,6 +43,8 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
+    private final AuthenticatedUserUtil authenticatedUserUtil;
+
     @Override
     public InvoiceResponse findInvoiceById(Long invoiceId) {
 
@@ -58,7 +61,7 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     public Page<InvoiceResponse> findAllInvoicesByMemberId(Long memberId, InvoiceStatus status,
-                                                               PageRequest pageRequest) {
+                                                           PageRequest pageRequest) {
         if (nonNull(status)) {
             return invoiceRepository.findAllByMemberIdAndStatus(memberId, status, pageRequest)
                     .map(this::getInvoiceResponse);
@@ -130,5 +133,12 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Override
     public Invoice save(Invoice invoice) {
         return invoiceRepository.save(invoice);
+    }
+
+    @Override
+    public Page<InvoiceResponse> findAllMemberInvoices(final PageRequest pageRequest) {
+        final String memberNumber = authenticatedUserUtil.getUsername();
+        return invoiceRepository.findAllByMemberMemberNumber(memberNumber, pageRequest)
+                .map(this::getInvoiceResponse);
     }
 }

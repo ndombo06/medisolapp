@@ -29,4 +29,6 @@ public interface InvoiceService {
     InvoiceResponse resendInvoice(Long invoiceId, HttpServletRequest servletRequest);
 
     Invoice save(Invoice invoice);
+
+    Page<InvoiceResponse> findAllMemberInvoices(PageRequest pageRequest);
 }

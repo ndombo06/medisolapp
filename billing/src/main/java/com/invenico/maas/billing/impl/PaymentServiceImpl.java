@@ -6,9 +6,21 @@ import static com.invenico.maas.billing.enums.InvoiceStatus.PARTIALLY_PAID;
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static org.apache.commons.collections.CollectionUtils.isEmpty;
 
+import com.invenico.maas.billing.clients.PaymentClient;
+import com.invenico.maas.billing.clients.PaymentGatewayRequest;
+import com.invenico.maas.billing.clients.PaymentGatewayResponse;
+import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakePaymentRequest;
+import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
+import com.invenico.maas.billing.dto.response.PaymentResponse;
+import com.invenico.maas.billing.enums.PaymentMethod;
+import com.invenico.maas.billing.enums.PaymentStatus;
+import com.invenico.maas.billing.mappers.PaymentMapper;
+import com.invenico.maas.billing.model.IntegrationDetails;
 import com.invenico.maas.billing.model.Invoice;
 import com.invenico.maas.billing.model.Payment;
+import com.invenico.maas.billing.properties.PaymentProperties;
+import com.invenico.maas.billing.repository.IntegrationDetailsRepository;
 import com.invenico.maas.billing.repository.PaymentRepository;
 import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.billing.service.PaymentService;
@@ -16,16 +28,22 @@ import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.members.enums.ContributionStatus;
 import com.invenico.maas.members.model.Allocation;
+import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.service.MemberService;
+
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
+import com.invenico.maas.members.utils.AuthenticatedUserUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PaymentServiceImpl implements PaymentService {
@@ -36,8 +54,18 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final MemberService memberService;
 
+    private final AuthenticatedUserUtil authenticatedUserUtil;
+
+    private final PaymentClient paymentClient;
+
+    private final IntegrationDetailsRepository integrationDetailsRepository;
+
+    private final PaymentProperties paymentProperties;
+
+    private final PaymentMapper paymentMapper;
+
     @Override
-    public Payment makePayment(MakePaymentRequest makePaymentRequest) {
+    public PaymentResponse makePayment(MakePaymentRequest makePaymentRequest) {
         validate(makePaymentRequest);
 
         Invoice invoice = invoiceService.findInvoice(makePaymentRequest.getInvoiceId());
@@ -64,7 +92,7 @@ public class PaymentServiceImpl implements PaymentService {
         member.setAllocation(allocation);
         memberService.save(member);
 
-        return payment;
+        return paymentMapper.map(payment);
     }
 
     private void validateInvoice(Invoice invoice, BigDecimal amount) {
@@ -81,7 +109,7 @@ public class PaymentServiceImpl implements PaymentService {
         val payments = findAllPaymentsByInvoiceId(invoice.getId());
         if (!isEmpty(payments)) {
             totalPaidAmount = payments.stream()
-                    .map(Payment::getAmount)
+                    .map(PaymentResponse::getAmount)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
 
@@ -99,28 +127,138 @@ public class PaymentServiceImpl implements PaymentService {
         }
     }
 
-    private List<Payment> findAllPaymentsByInvoiceId(Long invoiceId) {
-        return paymentRepository.findAllByInvoiceId(invoiceId);
+    private List<PaymentResponse> findAllPaymentsByInvoiceId(Long invoiceId) {
+        return paymentRepository.findAllByInvoiceId(invoiceId)
+                .stream()
+                .map(paymentMapper::map)
+                .toList();
     }
 
     @Override
-    public Page<Payment> findAllPaymentsByInvoiceId(Long invoiceId, PageRequest pageRequest) {
-        return paymentRepository.findAllByInvoiceId(invoiceId, pageRequest);
+    public Page<PaymentResponse> findAllPaymentsByInvoiceId(Long invoiceId, PageRequest pageRequest) {
+        return paymentRepository.findAllByInvoiceId(invoiceId, pageRequest)
+                .map(paymentMapper::map);
     }
 
     @Override
-    public Page<Payment> findAllPaymentByMemberId(Long memberId, PageRequest pageRequest) {
-        return paymentRepository.findAllByMemberId(memberId, pageRequest);
+    public Page<PaymentResponse> findAllPaymentByMemberId(Long memberId, PageRequest pageRequest) {
+        return paymentRepository.findAllByMemberId(memberId, pageRequest)
+                .map(paymentMapper::map);
     }
 
     @Override
-    public Page<Payment> findAllPayments(PageRequest pageRequest) {
-        return paymentRepository.findAll(pageRequest);
+    public Page<PaymentResponse> findAllPayments(PageRequest pageRequest) {
+        return paymentRepository.findAll(pageRequest)
+                .map(paymentMapper::map);
     }
 
     @Override
-    public Payment findById(long paymentId) {
-        return paymentRepository.findById(paymentId)
+    public PaymentResponse findById(long paymentId) {
+        final Payment payment = paymentRepository.findById(paymentId)
                 .orElseThrow(() -> new RecordNotFoundException("Payment record not found"));
+        return paymentMapper.map(payment);
+    }
+
+    @Override
+    public PaymentProcessingResponse makeInvoicePayment(MakeInvoicePaymentRequest request) {
+        validate(request);
+
+        Invoice invoice = invoiceService.findInvoice(request.getInvoiceId());
+        validateInvoice(invoice, request.getAmount());
+
+        final String memberNumber = authenticatedUserUtil.getUsername();
+
+        val member = memberService.findMemberByMemberNumber(memberNumber);
+
+        invoice = invoiceService.save(invoice);
+
+        Payment payment = new Payment();
+        payment.setPaymentDate(LocalDate.now());
+        payment.setPaymentMethod(PaymentMethod.ONLINE_PAYMENT);
+        payment.setAmount(invoice.getTotal());
+        payment.setMember(member);
+        payment.setCurrency(invoice.getCurrency());
+        payment.setInvoice(invoice);
+        payment.setPaymentStatus(PaymentStatus.PROCESSING);
+
+
+        final PaymentGatewayRequest paymentGatewayRequest =
+                getPaymentGatewayRequest(request, payment, invoice, member);
+
+        payment.setTransactionReference(paymentGatewayRequest.getOrderReference());
+
+        payment = paymentRepository.save(payment);
+
+        try {
+            final PaymentGatewayResponse response =
+                    initiatePaymentGateway(paymentGatewayRequest, member.getServiceProvider().getId());
+
+            final Allocation allocation = new Allocation();
+            allocation.setContributionStatus(PAID == invoice.getStatus() ? ContributionStatus.FULLY_PAID :
+                    ContributionStatus.PARTIALLY_PAID);
+            allocation.setContributionId(invoice.getMonthBilled());
+
+            member.setAllocation(allocation);
+            memberService.save(member);
+
+            payment.setPaymentUrl(response.getPaymentUrl());
+            payment.setGatewayTransactionReference(response.getTransactionReference());
+            paymentRepository.save(payment);
+
+            return PaymentProcessingResponse.builder()
+                    .transactionReference(paymentGatewayRequest.getOrderReference())
+                    .paymentStatus(PaymentStatus.PROCESSING)
+                    .gatewayTransactionReference(response.getTransactionReference())
+                    .paymentUrl(response.getPaymentUrl())
+                    .build();
+
+        } catch (Exception e) {
+            log.error("---> Error initiating payment gateway {}", e.getMessage());
+            payment.setPaymentStatus(PaymentStatus.FAILED);
+            paymentRepository.save(payment);
+            return PaymentProcessingResponse.builder()
+                    .transactionReference(paymentGatewayRequest.getOrderReference())
+                    .paymentStatus(PaymentStatus.FAILED)
+                    .build();
+        }
+    }
+
+    @Override
+    public Page<PaymentResponse> findAllMemberPayments(final PageRequest pageRequest) {
+        final String memberNumber = authenticatedUserUtil.getUsername();
+        return paymentRepository.findAllByMemberMemberNumber(memberNumber, pageRequest);
+    }
+
+    private PaymentGatewayRequest getPaymentGatewayRequest(final MakeInvoicePaymentRequest request,
+                                                           final Payment payment, final Invoice invoice,
+                                                           final Member member) {
+        final PaymentGatewayRequest paymentGatewayRequest = new PaymentGatewayRequest();
+        paymentGatewayRequest.setOrderReference(payment.getId() + "-" + invoice.getInvoiceNumber());
+        paymentGatewayRequest.setAmount(request.getAmount());
+        paymentGatewayRequest.setReturnUrl(paymentProperties.getMemberReturnUrl());
+        paymentGatewayRequest.setResultUrl(paymentProperties.getInvoiceResultUrl());
+        paymentGatewayRequest.setItemName(invoice.getInvoiceNumber() + ":" + invoice.getMonthBilled());
+        paymentGatewayRequest.setItemDescription(invoice.getInvoiceNumber() + ":" + invoice.getMonthBilled());
+        paymentGatewayRequest.setCurrencyCode(invoice.getCurrency().getCode());
+        paymentGatewayRequest.setFirstName(member.getFirstName());
+        paymentGatewayRequest.setLastName(member.getSurname());
+        paymentGatewayRequest.setMobilePhoneNumber(member.getMobileNumber());
+        paymentGatewayRequest.setEmail(member.getEmail());
+        return paymentGatewayRequest;
+    }
+
+
+    private PaymentGatewayResponse initiatePaymentGateway(final PaymentGatewayRequest request,
+                                                          final Long serviceProviderId) {
+
+        final IntegrationDetails integrationDetails =
+                integrationDetailsRepository.findByServiceProviderId(serviceProviderId);
+
+        if (integrationDetails == null) {
+            return paymentClient.initiateTransaction(paymentProperties.getApiKey(),
+                    paymentProperties.getApiSecret(), request);
+        }
+
+        return paymentClient.initiateTransaction(integrationDetails.getApiKey(), integrationDetails.getApiSecret(), request);
     }
 }

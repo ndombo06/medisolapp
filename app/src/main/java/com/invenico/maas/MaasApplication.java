@@ -1,8 +1,10 @@
 package com.invenico.maas;
 
+import com.invenico.maas.billing.properties.PaymentProperties;
 import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
@@ -16,6 +18,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableFeignClients
 @EnableJpaAuditing
 @EnableBatchProcessing
+@EnableConfigurationProperties(value = {PaymentProperties.class})
 public class MaasApplication {
 
     public static void main(String[] args) {

@@ -3,6 +3,7 @@ package com.invenico.maas.billing.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.billing.enums.InvoiceStatus;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
+import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.model.Member;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -75,6 +76,9 @@ public class Invoice extends AbstractAuditingEntity {
     private LocalDate invoicingDate;
 
     private String email;
+
+    @Enumerated(EnumType.STRING)
+    private Currency currency;
 
     @Override
     public boolean equals(Object o) {

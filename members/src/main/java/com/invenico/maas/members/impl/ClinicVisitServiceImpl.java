@@ -57,6 +57,7 @@ public class ClinicVisitServiceImpl implements ClinicVisitService {
 
         visit.setMember(member);
         visit.setServiceProvider(serviceProvider);
+        visit.setCurrencyCode(request.getCurrencyCode());
 
         final List<ServiceOffered> services = request.getServices().stream().map(s -> {
             final ServiceOffered service = new ServiceOffered();

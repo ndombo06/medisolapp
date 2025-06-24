@@ -53,7 +53,7 @@ public class MemberProfileResponse {
 
     private ServiceProviderSummary serviceProvider;
 
-    private List<Benefit> benefits;
+    private List<BenefitSummary> benefits;
 
     private String memberImageFileName;
 

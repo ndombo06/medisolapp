@@ -1,5 +1,7 @@
 package com.invenico.maas.members.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.invenico.maas.members.enums.Currency;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -17,7 +19,11 @@ public class ClinicVisitRequest {
     private Long serviceProviderId;
 
     @NotNull(message = "Visit date should be provided")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDate visitDate;
+
+    @NotNull(message = "Currency code is required")
+    private Currency currencyCode;
 
     @Valid
     @NotNull(message = "services should be provided")

@@ -1,6 +1,7 @@
 package com.invenico.maas.members.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.invenico.maas.members.enums.Currency;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -32,4 +33,7 @@ public class ClinicVisit {
     @ManyToOne
     @JoinColumn(name = "service_provider_id", nullable = false)
     private ServiceProvider serviceProvider;
+
+    @Enumerated(EnumType.STRING)
+    private Currency currencyCode;
 }

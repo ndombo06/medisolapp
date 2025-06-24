@@ -46,4 +46,10 @@ public class InvoiceRestController {
                                          HttpServletRequest servletRequest) {
         return invoiceService.resendInvoice(invoiceId, servletRequest);
     }
+
+    @GetMapping("/member-profile/{page}/{size}")
+    public Page<InvoiceResponse> getAllMemberInvoices(@PathVariable int page,
+                                                      @PathVariable int size) {
+        return invoiceService.findAllMemberInvoices(PageRequest.of(page, size));
+    }
 }

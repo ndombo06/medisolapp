@@ -1,19 +1,25 @@
 package com.invenico.maas.billing.service;
 
+import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakePaymentRequest;
-import com.invenico.maas.billing.model.Payment;
+import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
+import com.invenico.maas.billing.dto.response.PaymentResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
 public interface PaymentService {
 
-    Payment makePayment(MakePaymentRequest request);
+    PaymentResponse makePayment(MakePaymentRequest request);
 
-    Page<Payment> findAllPaymentsByInvoiceId(Long invoiceId, PageRequest pageRequest);
+    Page<PaymentResponse> findAllPaymentsByInvoiceId(Long invoiceId, PageRequest pageRequest);
 
-    Page<Payment> findAllPaymentByMemberId(Long memberId, PageRequest pageRequest);
+    Page<PaymentResponse> findAllPaymentByMemberId(Long memberId, PageRequest pageRequest);
 
-    Page<Payment> findAllPayments(PageRequest pageRequest);
+    Page<PaymentResponse> findAllPayments(PageRequest pageRequest);
 
-    Payment findById(long paymentId);
+    PaymentResponse findById(long paymentId);
+
+    PaymentProcessingResponse makeInvoicePayment(MakeInvoicePaymentRequest request);
+
+    Page<PaymentResponse> findAllMemberPayments(PageRequest pageRequest);
 }

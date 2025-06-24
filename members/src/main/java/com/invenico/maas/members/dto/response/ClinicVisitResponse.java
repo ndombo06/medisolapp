@@ -1,5 +1,6 @@
 package com.invenico.maas.members.dto.response;
 
+import com.invenico.maas.members.enums.Currency;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -12,6 +13,7 @@ public class ClinicVisitResponse {
     private LocalDate visitDate;
     private BigDecimal totalCost;
     private MemberSummary member;
+    private Currency currencyCode;
     private ServiceProviderSummary serviceProvider;
     private List<ServiceOfferedResponse> services;
 }
