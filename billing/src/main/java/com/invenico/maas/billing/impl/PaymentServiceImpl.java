@@ -1,16 +1,11 @@
 package com.invenico.maas.billing.impl;
 
-import static com.invenico.maas.billing.enums.InvoiceStatus.CANCELLED;
-import static com.invenico.maas.billing.enums.InvoiceStatus.PAID;
-import static com.invenico.maas.billing.enums.InvoiceStatus.PARTIALLY_PAID;
-import static com.invenico.maas.commons.BeanValidator.validate;
-import static org.apache.commons.collections.CollectionUtils.isEmpty;
-
 import com.invenico.maas.billing.clients.PaymentClient;
 import com.invenico.maas.billing.clients.PaymentGatewayRequest;
 import com.invenico.maas.billing.clients.PaymentGatewayResponse;
 import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakePaymentRequest;
+import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.enums.PaymentMethod;
@@ -26,15 +21,14 @@ import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.billing.service.PaymentService;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
+import com.invenico.maas.members.dto.response.VendorResponse;
 import com.invenico.maas.members.enums.ContributionStatus;
+import com.invenico.maas.members.enums.Currency;
+import com.invenico.maas.members.enums.VendorStatus;
 import com.invenico.maas.members.model.Allocation;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.service.MemberService;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-
+import com.invenico.maas.members.service.VendorService;
 import com.invenico.maas.members.utils.AuthenticatedUserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,6 +36,16 @@ import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+import static com.invenico.maas.billing.enums.InvoiceStatus.*;
+import static com.invenico.maas.commons.BeanValidator.validate;
+import static java.util.Objects.nonNull;
+import static org.apache.commons.collections.CollectionUtils.isEmpty;
 
 @Slf4j
 @Service
@@ -63,6 +67,14 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentProperties paymentProperties;
 
     private final PaymentMapper paymentMapper;
+
+    private final VendorService vendorService;
+
+    private static final BigDecimal REGISTRATION_FEE = BigDecimal.valueOf(10);
+
+    private static final Currency CURRENCY = Currency.USD;
+
+    private static final String REG_DESCRIPTION = "Registration fee";
 
     @Override
     public PaymentResponse makePayment(MakePaymentRequest makePaymentRequest) {
@@ -229,6 +241,55 @@ public class PaymentServiceImpl implements PaymentService {
         return paymentRepository.findAllByMemberMemberNumber(memberNumber, pageRequest);
     }
 
+    @Override
+    public PaymentProcessingResponse makeRegistrationPayment(MakeVendorRegistrationPaymentRequest request) {
+        validate(request);
+
+        final VendorResponse vendor = vendorService.getVendorById(request.getVendorId());
+
+        if (vendor.getVendorStatus() != VendorStatus.PAYMENT_PENDING) {
+            throw new InvalidRequestException("Invalid vendor status");
+        }
+
+        Payment payment = new Payment();
+        payment.setPaymentDate(LocalDate.now());
+        payment.setPaymentMethod(request.getPaymentMethod());
+        payment.setAmount(REGISTRATION_FEE);
+        payment.setVendorId(vendor.getId());
+        payment.setVendorName(vendor.getFirstName() + " " + vendor.getLastName());
+        payment.setCurrency(CURRENCY);
+        payment.setPaymentStatus(PaymentStatus.PROCESSING);
+
+        final PaymentGatewayRequest paymentGatewayRequest = getPaymentGatewayRequest(payment, vendor);
+
+        payment.setTransactionReference(paymentGatewayRequest.getOrderReference());
+
+        payment = paymentRepository.save(payment);
+
+        try {
+            final PaymentGatewayResponse response = initiatePaymentGateway(paymentGatewayRequest, null);
+            payment.setPaymentUrl(response.getPaymentUrl());
+            payment.setGatewayTransactionReference(response.getTransactionReference());
+            paymentRepository.save(payment);
+
+            return PaymentProcessingResponse.builder()
+                    .transactionReference(paymentGatewayRequest.getOrderReference())
+                    .paymentStatus(PaymentStatus.PROCESSING)
+                    .gatewayTransactionReference(response.getTransactionReference())
+                    .paymentUrl(response.getPaymentUrl())
+                    .build();
+
+        } catch (Exception e) {
+            log.error("---> Error initiating payment gateway {}", e.getMessage());
+            payment.setPaymentStatus(PaymentStatus.FAILED);
+            paymentRepository.save(payment);
+            return PaymentProcessingResponse.builder()
+                    .transactionReference(paymentGatewayRequest.getOrderReference())
+                    .paymentStatus(PaymentStatus.FAILED)
+                    .build();
+        }
+    }
+
     private PaymentGatewayRequest getPaymentGatewayRequest(final MakeInvoicePaymentRequest request,
                                                            final Payment payment, final Invoice invoice,
                                                            final Member member) {
@@ -247,18 +308,38 @@ public class PaymentServiceImpl implements PaymentService {
         return paymentGatewayRequest;
     }
 
+    private PaymentGatewayRequest getPaymentGatewayRequest(final Payment payment,
+                                                           final VendorResponse vendor) {
+        final PaymentGatewayRequest paymentGatewayRequest = new PaymentGatewayRequest();
+        paymentGatewayRequest.setOrderReference(payment.getId() + "-" + UUID.randomUUID());
+        paymentGatewayRequest.setAmount(payment.getAmount());
+        paymentGatewayRequest.setReturnUrl(paymentProperties.getMemberReturnUrl());
+        paymentGatewayRequest.setResultUrl(paymentProperties.getRegistrationResultUrl());
+        paymentGatewayRequest.setItemName(REG_DESCRIPTION);
+        paymentGatewayRequest.setItemDescription(REG_DESCRIPTION);
+        paymentGatewayRequest.setCurrencyCode(payment.getCurrency().getCode());
+        paymentGatewayRequest.setFirstName(vendor.getFirstName());
+        paymentGatewayRequest.setLastName(vendor.getLastName());
+        paymentGatewayRequest.setMobilePhoneNumber(vendor.getMobileNumber());
+        paymentGatewayRequest.setEmail(vendor.getEmail());
+        return paymentGatewayRequest;
+    }
 
     private PaymentGatewayResponse initiatePaymentGateway(final PaymentGatewayRequest request,
                                                           final Long serviceProviderId) {
+        if (nonNull(serviceProviderId)) {
+            final IntegrationDetails integrationDetails =
+                    integrationDetailsRepository.findByServiceProviderId(serviceProviderId);
 
-        final IntegrationDetails integrationDetails =
-                integrationDetailsRepository.findByServiceProviderId(serviceProviderId);
-
-        if (integrationDetails == null) {
-            return paymentClient.initiateTransaction(paymentProperties.getApiKey(),
-                    paymentProperties.getApiSecret(), request);
+            if (integrationDetails == null) {
+                return paymentClient.initiateTransaction(paymentProperties.getApiKey(),
+                        paymentProperties.getApiSecret(), request);
+            }
+            return paymentClient.initiateTransaction(integrationDetails.getApiKey(), integrationDetails.getApiSecret(),
+                    request);
         }
 
-        return paymentClient.initiateTransaction(integrationDetails.getApiKey(), integrationDetails.getApiSecret(), request);
+        return paymentClient.initiateTransaction(paymentProperties.getApiKey(),
+                paymentProperties.getApiSecret(), request);
     }
 }

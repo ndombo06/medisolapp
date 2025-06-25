@@ -57,4 +57,8 @@ public class Payment extends AbstractAuditingEntity {
     @Lob
     private String paymentUrl;
 
+    private String vendorName;
+
+    private String vendorId;
+
 }

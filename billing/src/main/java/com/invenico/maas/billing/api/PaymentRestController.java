@@ -2,6 +2,7 @@ package com.invenico.maas.billing.api;
 
 import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakePaymentRequest;
+import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.service.PaymentService;
@@ -27,6 +28,13 @@ public class PaymentRestController {
     @PostMapping("/member/invoice")
     public PaymentProcessingResponse makeInvoicePayment(@RequestBody MakeInvoicePaymentRequest request) {
         return paymentService.makeInvoicePayment(request);
+    }
+
+    @PostMapping("/vendor/{vendorId}/registration-fee")
+    public PaymentProcessingResponse makeRegistrationPayment(@PathVariable String vendorId,
+                                                             @RequestBody MakeVendorRegistrationPaymentRequest request) {
+        request.setVendorId(vendorId);
+        return paymentService.makeRegistrationPayment(request);
     }
 
     @GetMapping("/invoices/{invoiceId}/{page}/{size}")

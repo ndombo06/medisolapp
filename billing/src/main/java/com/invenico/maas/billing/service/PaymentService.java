@@ -2,6 +2,7 @@ package com.invenico.maas.billing.service;
 
 import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakePaymentRequest;
+import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
 import org.springframework.data.domain.Page;
@@ -22,4 +23,6 @@ public interface PaymentService {
     PaymentProcessingResponse makeInvoicePayment(MakeInvoicePaymentRequest request);
 
     Page<PaymentResponse> findAllMemberPayments(PageRequest pageRequest);
+
+    PaymentProcessingResponse makeRegistrationPayment(MakeVendorRegistrationPaymentRequest request);
 }
