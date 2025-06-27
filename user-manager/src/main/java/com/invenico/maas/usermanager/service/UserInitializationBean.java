@@ -45,7 +45,7 @@ public class UserInitializationBean implements InitializingBean {
                             .lastName("Chizhande")
                             .group(group)
                             .enabled(true)
-                            .password(passwordEncoder.encode("Admin@123#"))
+                            .password(passwordEncoder.encode("Admin@345#"))
                             .build();
 
                     return userRepository.save(admin);
