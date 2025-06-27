@@ -24,8 +24,6 @@ public interface InvoiceService {
 
     void extractInvoiceItems(List<InvoiceItem> items, Member member);
 
-    BigDecimal getAmount(Plan plan, LocalDate dob);
-
     InvoiceResponse resendInvoice(Long invoiceId, HttpServletRequest servletRequest);
 
     Invoice save(Invoice invoice);

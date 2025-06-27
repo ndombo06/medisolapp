@@ -18,14 +18,14 @@ import com.invenico.maas.members.model.Benefit;
 import com.invenico.maas.members.model.Plan;
 import com.invenico.maas.members.model.PlanBenefit;
 import com.invenico.maas.members.model.PlanBenefitId;
-import com.invenico.maas.members.model.Rate;
 import com.invenico.maas.members.repository.PlanBenefitRepository;
 import com.invenico.maas.members.repository.PlanRepository;
 import com.invenico.maas.members.service.BenefitService;
-import com.invenico.maas.members.service.PlanSchemeService;
 import com.invenico.maas.members.service.PlanService;
+
 import java.util.List;
 import java.util.stream.Collectors;
+
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.data.domain.Page;
@@ -40,17 +40,14 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
 
     private final PlanRepository planRepository;
 
-    private final PlanSchemeService planSchemeService;
-
     private final BenefitService benefitService;
 
     private final PlanBenefitRepository planBenefitRepository;
 
-    public PlanServiceImpl(PlanRepository planRepository, PlanSchemeService planSchemeService,
-                           BenefitService benefitService, PlanBenefitRepository planBenefitRepository) {
+    public PlanServiceImpl(PlanRepository planRepository, BenefitService benefitService,
+                           PlanBenefitRepository planBenefitRepository) {
         super(planRepository);
         this.planRepository = planRepository;
-        this.planSchemeService = planSchemeService;
         this.benefitService = benefitService;
         this.planBenefitRepository = planBenefitRepository;
     }
@@ -67,21 +64,11 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
             throw new InvalidArgumentException("Minimum age should be less than max age");
         }
 
-        val planScheme = planSchemeService.findById(request.getPlanSchemeId());
-        Plan plan = new Plan();
+        final Plan plan = new Plan();
         plan.setName(request.getName());
         plan.setCurrency(request.getCurrency());
-        plan.setPlanScheme(planScheme);
-        plan.setGlobalLimit(request.getGlobalLimit());
 
         val persistedPlan = planRepository.save(plan);
-
-        val rates = request.getRates()
-                .stream()
-                .map(createRateRequest -> mapToEntity(createRateRequest, Rate.class))
-                .collect(Collectors.toSet());
-
-        persistedPlan.setRates(rates);
 
         return planRepository.save(persistedPlan);
     }
@@ -172,9 +159,9 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     @Override
     public List<Benefit> findAllBenefitByPlanId(Long id) {
         return planBenefitRepository.findAllByIdPlanId(id)
-            .stream()
-            .map(planBenefit -> planBenefit.getId().getBenefit())
-            .toList();
+                .stream()
+                .map(planBenefit -> planBenefit.getId().getBenefit())
+                .toList();
     }
 
 }

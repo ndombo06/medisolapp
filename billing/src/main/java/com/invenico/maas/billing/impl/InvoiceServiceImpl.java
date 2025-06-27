@@ -98,7 +98,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     public void extractInvoiceItems(List<InvoiceItem> items, Member member) {
 
         try {
-            val amount = getAmount(member.getPlan(), member.getDob());
+            val amount = member.getPlan().getPrice();
 
             val invoiceItem = InvoiceItem.with(member.getMemberNumber(), member.getName(), member.getPlan(), amount);
             items.add(invoiceItem);
@@ -107,17 +107,6 @@ public class InvoiceServiceImpl implements InvoiceService {
             log.info("---> Failed to generate invoice item for member number : [{}] due to : [{}] ",
                     member.getMemberNumber(), e.getMessage());
         }
-    }
-
-    @Override
-    public BigDecimal getAmount(Plan plan, LocalDate dob) {
-        int age = Period.between(dob, LocalDate.now()).getYears();
-        return plan.getRates()
-                .stream()
-                .filter(rate -> age >= rate.getMinAge() && age <= rate.getMaxAge())
-                .findFirst()
-                .orElseThrow(() -> new InvalidRequestException("No age band available for age : " + age))
-                .getPrice();
     }
 
     @Override

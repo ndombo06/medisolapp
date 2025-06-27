@@ -35,20 +35,13 @@ public class Plan extends AbstractAuditingEntity {
     @Column(name = "name", length = 32, unique = true, nullable = false)
     private String name;
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    @JoinColumn(name = "plan_id", referencedColumnName = "id")
-    private Set<Rate> rates = new HashSet<>();
-
     @Enumerated(EnumType.STRING)
     @Column(name = "currency", length = 16)
     private Currency currency;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "plan_scheme_id", nullable = false)
-    private PlanScheme planScheme;
+    private BigDecimal price = BigDecimal.ZERO;
 
-    @Column(name = "global_limit", nullable = false)
-    private BigDecimal globalLimit;
+    private int visitLimitPerMonth;
 
     @Override
     public boolean equals(Object o) {
