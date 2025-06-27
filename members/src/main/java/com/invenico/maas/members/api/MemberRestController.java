@@ -6,22 +6,22 @@ import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.service.MemberService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/v1/members")
 public class MemberRestController {
 
     private final MemberService memberService;
-
-    public MemberRestController(MemberService memberService) {
-        this.memberService = memberService;
-    }
 
     @PostMapping("/create")
     public Member createMember(@RequestBody CreateMemberRequest request) {
@@ -81,6 +81,23 @@ public class MemberRestController {
     @GetMapping("/search")
     public MemberProfileResponse searchMember(@RequestParam String memberNumber) {
         return memberService.searchMember(memberNumber);
+    }
+
+    @GetMapping("/service-provider/{page}/{size}")
+    public ResponseEntity<Page<MemberProfileResponse>> getMembersByServiceProvider(
+            @PathVariable int page, @PathVariable int size, @RequestParam(required = false) String memberNumber) {
+        return ResponseEntity.ok(memberService.findMembersByServiceProvider(PageRequest.of(page, size), memberNumber));
+    }
+
+    @GetMapping("/{memberId}/dependents/{page}/{size}")
+    public Page<MemberProfileResponse> getAllDependentsByMemberId(@PathVariable int page, @PathVariable int size,
+                                                                  @PathVariable Long memberId) {
+        return memberService.findAllDependentsByMemberId(PageRequest.of(page, size), memberId);
+    }
+
+    @GetMapping("/profile/{page}/{size}")
+    public Page<MemberProfileResponse> getAllDependentsByMemberProfile(@PathVariable int page, @PathVariable int size) {
+        return memberService.findAllDependentsByMemberProfile(PageRequest.of(page, size));
     }
 
 }

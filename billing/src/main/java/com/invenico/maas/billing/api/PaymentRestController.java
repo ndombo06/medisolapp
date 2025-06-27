@@ -6,8 +6,10 @@ import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentReques
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.service.PaymentService;
+import com.invenico.maas.members.dto.response.ClinicVisitResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -66,6 +68,12 @@ public class PaymentRestController {
     @GetMapping("/{paymentId}")
     public PaymentResponse getPaymentById(@PathVariable long paymentId) {
         return paymentService.findById(paymentId);
+    }
+
+    @GetMapping("/service-provider/{page}/{size}")
+    public ResponseEntity<Page<PaymentResponse>> getServiceProviderPayments(
+            @PathVariable int page, @PathVariable int size, @RequestParam(required = false) String memberNumber) {
+        return ResponseEntity.ok(paymentService.findServiceProviderPayments(page, size, memberNumber));
     }
 
 

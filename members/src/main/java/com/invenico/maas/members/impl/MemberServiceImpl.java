@@ -1,9 +1,12 @@
 package com.invenico.maas.members.impl;
 
+import com.invenico.maas.commons.BeanValidator;
 import com.invenico.maas.commons.PasswordGenerator;
+import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
+import com.invenico.maas.members.dto.request.CreateDependentRequest;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
 import com.invenico.maas.members.dto.response.BenefitSummary;
@@ -11,9 +14,9 @@ import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.mappers.MemberMapper;
-import com.invenico.maas.members.model.Benefit;
+import com.invenico.maas.members.model.Address;
 import com.invenico.maas.members.model.Member;
-import com.invenico.maas.members.model.MemberWaitingPeriod;
+import com.invenico.maas.members.model.Plan;
 import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.service.MemberService;
@@ -22,6 +25,7 @@ import com.invenico.maas.members.service.ServiceProviderService;
 import com.invenico.maas.members.utils.AuthenticatedUserUtil;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.model.SystemGroups;
+import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.UserService;
 import lombok.val;
@@ -32,14 +36,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
-import static com.invenico.maas.members.helpers.WaitingPeriodService.determineWaitingPeriod;
-import static com.invenico.maas.members.utils.MemberNumberGenerator.generateMemberNumber;
 import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 
 @Service
 @Transactional
@@ -54,8 +59,11 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
     private final ServiceProviderService serviceProviderService;
 
     private final GroupService groupService;
+
     private final UserService userService;
+
     private final AuthenticatedUserUtil authenticatedUserUtil;
+
     private final MemberMapper memberMapper;
 
     public MemberServiceImpl(MemberRepository memberRepository, PlanService planService,
@@ -79,32 +87,65 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
     }
 
     @Override
-    public Member createMember(CreateMemberRequest request) {
+    @Transactional
+    public Member createMember(final CreateMemberRequest request) {
         validate(request);
 
         val plan = planService.findById(request.getPlanId());
 
         val serviceProvider = serviceProviderService.findById(request.getServiceProviderId());
 
-        val member = mapToEntity(request, Member.class);
+        final Member member = mapToEntity(request, Member.class);
 
         member.setPlan(plan);
         member.setStatus(MemberStatus.ACTIVE);
         member.setJoinDate(LocalDate.now());
         member.setServiceProvider(serviceProvider);
+        member.setMemberNumber(generateMemberNumber());
         val persistedMember = memberRepository.save(member);
 
-        persistedMember.setMemberNumber(generateMemberNumber(persistedMember.getId(), "Member"));
+        createDependents(member, request.getDependents());
 
-        List<Benefit> benefits = planService.findAllBenefitByPlanId(plan.getId());
-
-        List<MemberWaitingPeriod> memberWaitingPeriods = determineWaitingPeriod(member, benefits);
-
-        memberWaitingPeriodRepository.saveAll(memberWaitingPeriods);
-
-        createUserAccount(member);
+        createUserAccount(persistedMember);
 
         return memberRepository.save(persistedMember);
+    }
+
+    private void createDependents(final Member householdHead, final List<CreateDependentRequest> dependentRequests) {
+        if (dependentRequests == null || dependentRequests.isEmpty()) {
+            throw new IllegalArgumentException("Dependent requests cannot be null or empty");
+        }
+
+        final List<Member> dependents = new ArrayList<>();
+
+        for (CreateDependentRequest request : dependentRequests) {
+            BeanValidator.validate(request);
+
+            if (memberRepository.existsByIdNumber(request.getNationalId())) {
+                throw new InvalidRequestException("Member with National ID " + request.getNationalId() + " already exists");
+            }
+            final Plan plan = (request.getPlanId() != null)
+                    ? planService.findById(request.getPlanId())
+                    : householdHead.getPlan();
+
+            final Address address = (request.getPhysicalAddress() != null)
+                    ? request.getPhysicalAddress()
+                    : householdHead.getPhysicalAddress();
+
+            final Member dependent = mapToEntity(request, Member.class);
+
+            dependent.setStatus(MemberStatus.ACTIVE);
+            dependent.setJoinDate(LocalDate.now());
+            dependent.setServiceProvider(householdHead.getServiceProvider());
+            dependent.setMemberNumber(generateMemberNumber());
+            dependent.setPlan(plan);
+            dependent.setPhysicalAddress(address);
+
+            dependent.setHouseholdHead(householdHead);
+            dependents.add(dependent);
+        }
+
+        memberRepository.saveAll(dependents);
     }
 
     @Override
@@ -120,7 +161,7 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
     @Override
     public MemberProfileResponse searchMember(String memberNumber) {
         final Member member = memberRepository.findByMemberNumber(memberNumber)
-                .orElseThrow(()-> new RecordNotFoundException("Member profile not found"));
+                .orElseThrow(() -> new RecordNotFoundException("Member profile not found"));
 
         final MemberProfileResponse memberProfileResponse = memberMapper.map(member);
 
@@ -132,6 +173,34 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
         memberProfileResponse.setBenefits(benefits);
 
         return memberProfileResponse;
+    }
+
+    @Override
+    public Page<MemberProfileResponse> findMembersByServiceProvider(final PageRequest pageRequest,
+                                                                    final String memberNumber) {
+        final String username = authenticatedUserUtil.getUsername();
+        final User user = userService.findByUsername(username);
+
+        if (nonNull(memberNumber)) {
+            return memberRepository.findAllByServiceProviderIdAndMemberNumber(user.getServiceProviderId(),
+                    memberNumber, pageRequest).map(memberMapper::map);
+        }
+
+        return memberRepository.findAllByServiceProviderId(user.getServiceProviderId(), pageRequest)
+                .map(memberMapper::map);
+    }
+
+    @Override
+    public Page<MemberProfileResponse> findAllDependentsByMemberId(PageRequest pageRequest, Long memberId) {
+        return memberRepository.findAllByHouseholdHeadId(memberId, pageRequest)
+                .map(memberMapper::map);
+    }
+
+    @Override
+    public Page<MemberProfileResponse> findAllDependentsByMemberProfile(PageRequest pageRequest) {
+        final String memberNumber = authenticatedUserUtil.getUsername();
+        return memberRepository.findAllByHouseholdHeadMemberNumber(memberNumber, pageRequest)
+                .map(memberMapper::map);
     }
 
     private void createUserAccount(final Member member) {
@@ -199,7 +268,7 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
     @Override
     public Member findMemberByMemberNumber(String memberNumber) {
         return memberRepository.findByMemberNumber(memberNumber)
-                .orElseThrow(()-> new RecordNotFoundException("Member profile not found"));
+                .orElseThrow(() -> new RecordNotFoundException("Member profile not found"));
     }
 
     @Override
@@ -218,5 +287,11 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
                 .stream()
                 .map(MemberWaitingPeriodResponse::fromEntity)
                 .toList();
+    }
+
+    private String generateMemberNumber() {
+        String prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
+        long count = memberRepository.count() + 1;
+        return String.format("%s-%06d", prefix, count);
     }
 }

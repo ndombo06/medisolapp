@@ -3,12 +3,11 @@ package com.invenico.maas.members.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.Gender;
-import com.invenico.maas.members.enums.MaritalStatus;
 import com.invenico.maas.members.enums.MemberStatus;
+import com.invenico.maas.members.enums.Relationship;
 import com.invenico.maas.usermanager.model.User;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Email;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,42 +33,47 @@ public class Member extends AbstractAuditingEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "title")
-    private String title;
-
-    @Column(name = "member_number")
+    @Column(nullable = false, unique = true)
     private String memberNumber;
 
-    @Column(name = "first_name", nullable = false)
-    private String firstName;
+    @Column(name = "id_number", length = 16)
+    private String idNumber;
 
     @Column(nullable = false)
     private String surname;
 
     @Column(nullable = false)
-    @Enumerated(EnumType.STRING)
-    private Gender gender;
+    private String firstName;
 
     @Column(nullable = false)
-    @Enumerated(EnumType.STRING)
-    private MaritalStatus maritalStatus;
-
-    @Column(name = "id_number", length = 16)
-    private String idNumber;
-
-    @Column(name = "passport_number", length = 16)
-    private String passportNumber;
-
-    @Column(name = "email", nullable = false)
-    @Email
-    private String email;
-
-    @Column(name = "mobile_number", nullable = false)
-    private String mobileNumber;
+    private Gender gender;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     @Column(nullable = false)
     private LocalDate dob;
+
+    @AttributeOverrides(value = {
+            @AttributeOverride(name = "street", column = @Column(name = "physical_address_street")),
+            @AttributeOverride(name = "suburb", column = @Column(name = "physical_address_suburb")),
+            @AttributeOverride(name = "city", column = @Column(name = "physical_address_city"))
+    })
+    private Address physicalAddress;
+
+    private String mobileNumber;
+
+    @Enumerated(EnumType.STRING)
+    private Relationship relationship;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "household_head_id")
+    private Member householdHead;
+
+    @Column(nullable = false, updatable = false)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
+    private LocalDate joinDate;
+
+    @Column(name = "email")
+    private String email;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "plan_id", nullable = false)
@@ -83,34 +87,11 @@ public class Member extends AbstractAuditingEntity {
     @Embedded
     private Allocation allocation;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
-    private LocalDate joinDate;
-
-    @AttributeOverrides(value = {
-            @AttributeOverride(name = "street", column = @Column(name = "physical_address_street")),
-            @AttributeOverride(name = "suburb", column = @Column(name = "physical_address_suburb")),
-            @AttributeOverride(name = "city", column = @Column(name = "physical_address_city"))
-    })
-    private Address physicalAddress;
-
-    @AttributeOverrides(value = {
-            @AttributeOverride(name = "street", column = @Column(name = "postal_address_street")),
-            @AttributeOverride(name = "suburb", column = @Column(name = "postal_address_suburb")),
-            @AttributeOverride(name = "city", column = @Column(name = "postal_address_city"))
-    })
-    private Address postalAddress;
-
     @Enumerated(EnumType.STRING)
     private MemberStatus status;
 
-    @Column(name = "waiting_period_enabled")
-    private boolean waitingPeriodEnabled;
-
     @Embedded
     private MemberTerminationDetails terminationDetails;
-
-    @Embedded
-    private NextOfKin nextOfKin;
 
     @ElementCollection
     @CollectionTable(name = "previous_membership_scheme", joinColumns = @JoinColumn(name = "member_id"))

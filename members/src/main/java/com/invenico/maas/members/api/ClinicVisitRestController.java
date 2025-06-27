@@ -40,7 +40,7 @@ public class ClinicVisitRestController {
         return ResponseEntity.ok(clinicVisitService.findMemberProfileVisits(page, size));
     }
 
-    @GetMapping("/service-provider-profile/{page}/{size}")
+    @GetMapping("/service-provider/{page}/{size}")
     public ResponseEntity<Page<ClinicVisitResponse>> getServiceProviderProfileVisits(
             @PathVariable int page, @PathVariable int size, @RequestParam(required = false) String memberNumber) {
         return ResponseEntity.ok(clinicVisitService.findServiceProviderProfileVisits(page, size, memberNumber));

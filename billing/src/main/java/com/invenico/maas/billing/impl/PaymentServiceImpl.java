@@ -30,6 +30,8 @@ import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.VendorService;
 import com.invenico.maas.members.utils.AuthenticatedUserUtil;
+import com.invenico.maas.usermanager.model.User;
+import com.invenico.maas.usermanager.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
@@ -69,6 +71,8 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentMapper paymentMapper;
 
     private final VendorService vendorService;
+
+    private final UserService userService;
 
     private static final BigDecimal REGISTRATION_FEE = BigDecimal.valueOf(10);
 
@@ -238,7 +242,8 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public Page<PaymentResponse> findAllMemberPayments(final PageRequest pageRequest) {
         final String memberNumber = authenticatedUserUtil.getUsername();
-        return paymentRepository.findAllByMemberMemberNumber(memberNumber, pageRequest);
+        return paymentRepository.findAllByMemberMemberNumber(memberNumber, pageRequest)
+                .map(paymentMapper::map);
     }
 
     @Override
@@ -288,6 +293,21 @@ public class PaymentServiceImpl implements PaymentService {
                     .paymentStatus(PaymentStatus.FAILED)
                     .build();
         }
+    }
+
+    @Override
+    public Page<PaymentResponse> findServiceProviderPayments(int page, int size, String memberNumber) {
+        final String username = authenticatedUserUtil.getUsername();
+        final User user = userService.findByUsername(username);
+        final PageRequest pageRequest = PageRequest.of(page, size);
+
+        if (nonNull(memberNumber)) {
+            return paymentRepository.findAllByServiceProviderIdAndMemberMemberNumber(user.getServiceProviderId(),
+                    memberNumber, pageRequest).map(paymentMapper::map);
+        }
+
+        return paymentRepository.findAllByServiceProviderId(user.getServiceProviderId(), pageRequest)
+                .map(paymentMapper::map);
     }
 
     private PaymentGatewayRequest getPaymentGatewayRequest(final MakeInvoicePaymentRequest request,

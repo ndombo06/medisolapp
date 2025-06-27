@@ -61,4 +61,6 @@ public class Payment extends AbstractAuditingEntity {
 
     private String vendorId;
 
+    private Long serviceProviderId;
+
 }

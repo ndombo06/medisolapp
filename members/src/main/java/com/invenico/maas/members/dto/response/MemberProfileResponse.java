@@ -13,8 +13,6 @@ import java.util.List;
 @Data
 public class MemberProfileResponse {
 
-    private String title;
-
     private String memberNumber;
 
     private String firstName;
@@ -23,11 +21,7 @@ public class MemberProfileResponse {
 
     private Gender gender;
 
-    private MaritalStatus maritalStatus;
-
     private String idNumber;
-
-    private String passportNumber;
 
     private String email;
 
@@ -45,11 +39,7 @@ public class MemberProfileResponse {
 
     private Address physicalAddress;
 
-    private Address postalAddress;
-
     private MemberStatus status;
-
-    private NextOfKin nextOfKin;
 
     private ServiceProviderSummary serviceProvider;
 

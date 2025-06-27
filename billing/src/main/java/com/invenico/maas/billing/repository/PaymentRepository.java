@@ -1,11 +1,13 @@
 package com.invenico.maas.billing.repository;
 
-import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.model.Payment;
 import com.invenico.maas.commons.jpa.BaseRepository;
-import java.util.List;
+import com.invenico.maas.members.mappers.VendorMapper;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+
+import java.util.List;
 
 public interface PaymentRepository extends BaseRepository<Payment> {
     Page<Payment> findAllByMemberId(Long memberId, Pageable pageRequest);
@@ -14,5 +16,10 @@ public interface PaymentRepository extends BaseRepository<Payment> {
 
     List<Payment> findAllByInvoiceId(Long invoiceId);
 
-    Page<PaymentResponse> findAllByMemberMemberNumber(String memberNumber, Pageable pageRequest);
+    Page<Payment> findAllByMemberMemberNumber(String memberNumber, Pageable pageRequest);
+
+    Page<Payment> findAllByServiceProviderIdAndMemberMemberNumber(Long serviceProviderId, String memberNumber,
+                                                                  Pageable pageable);
+
+    Page<Payment> findAllByServiceProviderId(Long serviceProviderId, Pageable pageable);
 }

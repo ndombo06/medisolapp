@@ -25,4 +25,6 @@ public interface PaymentService {
     Page<PaymentResponse> findAllMemberPayments(PageRequest pageRequest);
 
     PaymentProcessingResponse makeRegistrationPayment(MakeVendorRegistrationPaymentRequest request);
+
+    Page<PaymentResponse> findServiceProviderPayments(int page, int size, String memberNumber);
 }
