@@ -5,12 +5,12 @@ import com.invenico.maas.commons.PasswordGenerator;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
-import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateDependentRequest;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
 import com.invenico.maas.members.dto.response.BenefitSummary;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
+import com.invenico.maas.members.dto.response.MemberResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.mappers.MemberMapper;
@@ -28,6 +28,7 @@ import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.UserService;
+import lombok.RequiredArgsConstructor;
 import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -39,6 +40,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.commons.ObjectMap.mapToEntity;
@@ -48,7 +50,8 @@ import static java.util.Objects.nonNull;
 
 @Service
 @Transactional
-public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements MemberService {
+@RequiredArgsConstructor
+public class MemberServiceImpl implements MemberService {
 
     private final MemberRepository memberRepository;
 
@@ -66,21 +69,6 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
 
     private final MemberMapper memberMapper;
 
-    public MemberServiceImpl(MemberRepository memberRepository, PlanService planService,
-                             MemberWaitingPeriodRepository memberWaitingPeriodRepository,
-                             ServiceProviderService serviceProviderService, GroupService groupService,
-                             UserService userService, AuthenticatedUserUtil authenticatedUserUtil, MemberMapper memberMapper) {
-        super(memberRepository);
-        this.memberRepository = memberRepository;
-        this.planService = planService;
-        this.memberWaitingPeriodRepository = memberWaitingPeriodRepository;
-        this.serviceProviderService = serviceProviderService;
-        this.groupService = groupService;
-        this.userService = userService;
-        this.authenticatedUserUtil = authenticatedUserUtil;
-        this.memberMapper = memberMapper;
-    }
-
     @Override
     public Member save(Member member) {
         return memberRepository.save(member);
@@ -88,7 +76,7 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
 
     @Override
     @Transactional
-    public Member createMember(final CreateMemberRequest request) {
+    public MemberResponse createMember(final CreateMemberRequest request) {
         validate(request);
 
         val plan = planService.findById(request.getPlanId());
@@ -108,7 +96,7 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
 
         createUserAccount(persistedMember);
 
-        return memberRepository.save(persistedMember);
+        return memberMapper.toResponse(memberRepository.save(persistedMember));
     }
 
     private void createDependents(final Member householdHead, final List<CreateDependentRequest> dependentRequests) {
@@ -149,13 +137,13 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
     }
 
     @Override
-    public MemberProfileResponse findMemberProfile() {
+    public MemberResponse findMemberProfile() {
         final String memberNumber = authenticatedUserUtil.getUsername();
 
         final Member member = memberRepository.findByMemberNumber(memberNumber)
                 .orElseThrow(() -> new RecordNotFoundException("Member profile not found"));
 
-        return memberMapper.map(member);
+        return memberMapper.toResponse(member);
     }
 
     @Override
@@ -176,31 +164,50 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
     }
 
     @Override
-    public Page<MemberProfileResponse> findMembersByServiceProvider(final PageRequest pageRequest,
-                                                                    final String memberNumber) {
+    public Page<MemberResponse> findMembersByServiceProvider(final PageRequest pageRequest,
+                                                             final String memberNumber) {
         final String username = authenticatedUserUtil.getUsername();
         final User user = userService.findByUsername(username);
 
         if (nonNull(memberNumber)) {
             return memberRepository.findAllByServiceProviderIdAndMemberNumber(user.getServiceProviderId(),
-                    memberNumber, pageRequest).map(memberMapper::map);
+                    memberNumber, pageRequest).map(memberMapper::toResponse);
         }
 
         return memberRepository.findAllByServiceProviderId(user.getServiceProviderId(), pageRequest)
-                .map(memberMapper::map);
+                .map(memberMapper::toResponse);
     }
 
     @Override
-    public Page<MemberProfileResponse> findAllDependentsByMemberId(PageRequest pageRequest, Long memberId) {
+    public Page<MemberResponse> findAllDependentsByMemberId(PageRequest pageRequest, Long memberId) {
         return memberRepository.findAllByHouseholdHeadId(memberId, pageRequest)
-                .map(memberMapper::map);
+                .map(memberMapper::toResponse);
     }
 
     @Override
-    public Page<MemberProfileResponse> findAllDependentsByMemberProfile(PageRequest pageRequest) {
+    public Page<MemberResponse> findAllDependentsByMemberProfile(PageRequest pageRequest) {
         final String memberNumber = authenticatedUserUtil.getUsername();
         return memberRepository.findAllByHouseholdHeadMemberNumber(memberNumber, pageRequest)
-                .map(memberMapper::map);
+                .map(memberMapper::toResponse);
+    }
+
+    @Override
+    public Member findById(long memberId) {
+        return memberRepository.findById(memberId)
+                .orElseThrow(() -> new RecordNotFoundException("Member details not found"));
+    }
+
+    @Override
+    public Page<MemberResponse> findAll(PageRequest pageRequest, String search) {
+        if (Objects.isNull(search)) {
+            return this.memberRepository.findAll(pageRequest)
+                    .map(memberMapper::toResponse);
+        } else {
+            final Specification<Member> spec = (new CustomSpecificationTemplateImplBuilder<Member>())
+                    .buildSpecification(search);
+            return this.memberRepository.findAll(spec, pageRequest)
+                    .map(memberMapper::toResponse);
+        }
     }
 
     private void createUserAccount(final Member member) {
@@ -222,17 +229,17 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
     }
 
     @Override
-    public Member updateMemberStatus(UpdateStatusRequest request) {
+    public MemberResponse updateMemberStatus(UpdateStatusRequest request) {
         validate(request);
 
         val member = findById(request.getMemberId());
 
         member.setStatus(request.getMemberStatus());
-        return memberRepository.save(member);
+        return memberMapper.toResponse(memberRepository.save(member));
     }
 
     @Override
-    public Member updateMember(CreateMemberRequest request) {
+    public MemberResponse updateMember(CreateMemberRequest request) {
         validate(request);
 
         val member = findById(request.getId());
@@ -246,22 +253,24 @@ public class MemberServiceImpl extends ReadBaseServiceImpl<Member> implements Me
 
         updateEntity(member, request);
 
-        return memberRepository.save(member);
+        return memberMapper.toResponse(memberRepository.save(member));
     }
 
     @Override
-    public Page<Member> findAllMembersByPlanId(PageRequest pageRequest, long planId,
-                                               String searchQuery) {
+    public Page<MemberResponse> findAllMembersByPlanId(PageRequest pageRequest, long planId,
+                                                       String searchQuery) {
         Specification<Member> memberSpec =
                 (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("plan").get("id"), planId);
 
         if (isNull(searchQuery)) {
-            return this.memberRepository.findAll(memberSpec, pageRequest);
+            return this.memberRepository.findAll(memberSpec, pageRequest)
+                    .map(memberMapper::toResponse);
         } else {
             Specification<Member> spec = (new CustomSpecificationTemplateImplBuilder<Member>())
                     .buildSpecification(searchQuery)
                     .and(memberSpec);
-            return this.repository.findAll(spec, pageRequest);
+            return this.memberRepository.findAll(spec, pageRequest)
+                    .map(memberMapper::toResponse);
         }
     }
 

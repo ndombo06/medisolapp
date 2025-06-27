@@ -61,14 +61,6 @@ public class PlanRestController {
                 "createdDate")), currency);
     }
 
-    @GetMapping("/{page}/{size}/schemes")
-    public Page<Plan> getPaginatedPlansByScheme(@PathVariable int page,
-                                                @PathVariable int size,
-                                                @RequestParam long planSchemeId) {
-        return planService.findAllByScheme(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC,
-                "createdDate")), planSchemeId);
-    }
-
     @PostMapping("/{planId}/benefits")
     public PlanBenefitResponse createBenefit(@PathVariable long planId,
                                              @RequestBody CreatePlanBenefitRequest request) {

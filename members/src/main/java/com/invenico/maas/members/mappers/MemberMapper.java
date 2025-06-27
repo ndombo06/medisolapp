@@ -1,6 +1,7 @@
 package com.invenico.maas.members.mappers;
 
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
+import com.invenico.maas.members.dto.response.MemberResponse;
 import com.invenico.maas.members.model.Member;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -11,4 +12,6 @@ public interface MemberMapper {
 
     @Mapping(target = "benefits", ignore = true)
     MemberProfileResponse map(final Member member);
+
+    MemberResponse toResponse(Member member);
 }

@@ -1,25 +1,24 @@
 package com.invenico.maas.members.service;
 
-import com.invenico.maas.commons.service.ReadBaseService;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
+import com.invenico.maas.members.dto.response.MemberResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.model.Member;
-
-import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
-public interface MemberService extends ReadBaseService<Member> {
+import java.util.List;
+
+public interface MemberService {
     Member save(Member member);
 
-    Member updateMemberStatus(UpdateStatusRequest request);
+    MemberResponse updateMemberStatus(UpdateStatusRequest request);
 
-    Member updateMember(CreateMemberRequest request);
+    MemberResponse updateMember(CreateMemberRequest request);
 
-    Page<Member> findAllMembersByPlanId(PageRequest pageRequest, long planId, String searchQuery);
+    Page<MemberResponse> findAllMembersByPlanId(PageRequest pageRequest, long planId, String searchQuery);
 
     Member findMemberByMemberNumber(String memberNumber);
 
@@ -29,15 +28,19 @@ public interface MemberService extends ReadBaseService<Member> {
 
     List<MemberWaitingPeriodResponse> findBenefitsWaitingPeriods(Long memberId);
 
-    Member createMember(CreateMemberRequest request);
+    MemberResponse createMember(CreateMemberRequest request);
 
-    MemberProfileResponse findMemberProfile();
+    MemberResponse findMemberProfile();
 
     MemberProfileResponse searchMember(String memberNumber);
 
-    Page<MemberProfileResponse> findMembersByServiceProvider(PageRequest pageRequest, String memberNumber);
+    Page<MemberResponse> findMembersByServiceProvider(PageRequest pageRequest, String memberNumber);
 
-    Page<MemberProfileResponse> findAllDependentsByMemberId(PageRequest pageRequest, Long memberId);
+    Page<MemberResponse> findAllDependentsByMemberId(PageRequest pageRequest, Long memberId);
 
-    Page<MemberProfileResponse> findAllDependentsByMemberProfile(PageRequest pageRequest);
+    Page<MemberResponse> findAllDependentsByMemberProfile(PageRequest pageRequest);
+
+    Member findById(long memberId);
+
+    Page<MemberResponse> findAll(PageRequest pageRequest, String searchQuery);
 }

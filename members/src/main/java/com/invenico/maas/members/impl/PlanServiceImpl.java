@@ -89,11 +89,6 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     }
 
     @Override
-    public Page<Plan> findAllByScheme(PageRequest pageRequest, long planSchemeId) {
-        return planRepository.findAllByPlanSchemeId(planSchemeId, pageRequest);
-    }
-
-    @Override
     public PlanBenefitResponse createBenefit(CreatePlanBenefitRequest request) {
         validate(request);
 
@@ -149,11 +144,6 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     public Page<PlanBenefitResponse> findAllPlanBenefitsByPlanId(long planId, PageRequest pageRequest) {
         return planBenefitRepository.findAllByIdPlanId(planId, pageRequest)
                 .map(PlanBenefitResponse::fromEntity);
-    }
-
-    @Override
-    public List<PlanBenefit> findAllPlanBenefitByPlanId(Long id) {
-        return planBenefitRepository.findAllByIdPlanId(id);
     }
 
     @Override
