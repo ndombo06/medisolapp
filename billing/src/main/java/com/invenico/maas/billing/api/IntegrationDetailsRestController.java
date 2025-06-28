@@ -18,7 +18,7 @@ public class IntegrationDetailsRestController {
         return integrationDetailsService.upsertIntegrationDetails(request);
     }
 
-    @GetMapping("/{serviceProviderId}")
+    @GetMapping("/{serviceProviderId}/integration-details")
     public IntegrationDetails getIntegrationDetails(@PathVariable Long serviceProviderId) {
         return integrationDetailsService.getIntegrationDetails(serviceProviderId);
     }
