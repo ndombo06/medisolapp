@@ -89,7 +89,6 @@ public class MemberServiceImpl implements MemberService {
         member.setStatus(MemberStatus.ACTIVE);
         member.setJoinDate(LocalDate.now());
         member.setServiceProvider(serviceProvider);
-        member.setMemberNumber(generateMemberNumber());
         val persistedMember = memberRepository.save(member);
 
         createDependents(member, request.getDependents());
@@ -125,7 +124,6 @@ public class MemberServiceImpl implements MemberService {
             dependent.setStatus(MemberStatus.ACTIVE);
             dependent.setJoinDate(LocalDate.now());
             dependent.setServiceProvider(householdHead.getServiceProvider());
-            dependent.setMemberNumber(generateMemberNumber());
             dependent.setPlan(plan);
             dependent.setPhysicalAddress(address);
 
@@ -296,11 +294,5 @@ public class MemberServiceImpl implements MemberService {
                 .stream()
                 .map(MemberWaitingPeriodResponse::fromEntity)
                 .toList();
-    }
-
-    private String generateMemberNumber() {
-        String prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
-        long count = memberRepository.count() + 1;
-        return String.format("%s-%06d", prefix, count);
     }
 }

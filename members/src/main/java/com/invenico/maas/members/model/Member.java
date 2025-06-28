@@ -15,12 +15,11 @@ import lombok.ToString;
 import org.hibernate.Hibernate;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.time.LocalDate;
-import java.util.HashSet;
+import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 import java.util.Set;
-
-import static java.util.Objects.isNull;
 
 @Getter
 @Setter
@@ -33,7 +32,7 @@ public class Member extends AbstractAuditingEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "member_number", unique = true, updatable = false, nullable = false)
     private String memberNumber;
 
     @Column(name = "id_number", length = 16)
@@ -116,11 +115,21 @@ public class Member extends AbstractAuditingEntity {
 
     private String idBackImageFileName;
 
-    public Set<PreviousMembershipScheme> getPreviousMembershipSchemes() {
-        if(isNull(previousMembershipSchemes)){
-            this.previousMembershipSchemes = new HashSet<>();
+    @PersistenceContext
+    @Transient
+    private EntityManager em;
+
+    @PrePersist
+    public void assignMembershipNo() {
+        if (memberNumber == null) {
+            em.createNativeQuery("INSERT INTO member_seq VALUES ()")
+                    .executeUpdate();
+            BigInteger seq = (BigInteger) em
+                    .createNativeQuery("SELECT LAST_INSERT_ID()")
+                    .getSingleResult();
+            String prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
+            memberNumber = String.format("%s%06d", prefix, seq.longValue());
         }
-        return previousMembershipSchemes;
     }
 
     @Override
