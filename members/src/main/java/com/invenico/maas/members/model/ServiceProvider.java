@@ -37,9 +37,6 @@ public class ServiceProvider extends AbstractAuditingEntity {
     @Column(name = "speciality")
     private String speciality;
 
-    @Embedded
-    private BankingDetail bankingDetail;
-
     @AttributeOverrides(value = {
             @AttributeOverride(name = "street", column = @Column(name = "physical_address_street")),
             @AttributeOverride(name = "suburb", column = @Column(name = "physical_address_suburb")),

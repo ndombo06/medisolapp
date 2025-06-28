@@ -6,6 +6,7 @@ import com.invenico.maas.billing.clients.PaymentGatewayResponse;
 import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentRequest;
+import com.invenico.maas.billing.dto.response.ApiCredentials;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.enums.PaymentMethod;
@@ -38,10 +39,12 @@ import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static com.invenico.maas.billing.enums.InvoiceStatus.*;
@@ -251,11 +254,11 @@ public class PaymentServiceImpl implements PaymentService {
         validate(request);
 
         final VendorResponse vendor = vendorService.getVendorById(request.getVendorId());
-
         if (vendor.getVendorStatus() != VendorStatus.PAYMENT_PENDING) {
-            throw new InvalidRequestException("Invalid vendor status");
+            String err = String.format("Vendor %s in status %s cannot make registration payment",
+                    vendor.getId(), vendor.getVendorStatus());
+            throw new InvalidRequestException(err);
         }
-
         Payment payment = new Payment();
         payment.setPaymentDate(LocalDate.now());
         payment.setPaymentMethod(request.getPaymentMethod());
@@ -285,7 +288,7 @@ public class PaymentServiceImpl implements PaymentService {
                     .build();
 
         } catch (Exception e) {
-            log.error("---> Error initiating payment gateway {}", e.getMessage());
+            log.error("Payment gateway error for orderRef {}: {}", paymentGatewayRequest.getOrderReference(), e.getMessage());
             payment.setPaymentStatus(PaymentStatus.FAILED);
             paymentRepository.save(payment);
             return PaymentProcessingResponse.builder()
@@ -345,21 +348,24 @@ public class PaymentServiceImpl implements PaymentService {
         return paymentGatewayRequest;
     }
 
-    private PaymentGatewayResponse initiatePaymentGateway(final PaymentGatewayRequest request,
-                                                          final Long serviceProviderId) {
-        if (nonNull(serviceProviderId)) {
-            final IntegrationDetails integrationDetails =
-                    integrationDetailsRepository.findByServiceProviderId(serviceProviderId);
+    private PaymentGatewayResponse initiatePaymentGateway(final PaymentGatewayRequest request, final Long serviceProviderId) {
 
-            if (integrationDetails == null) {
-                return paymentClient.initiateTransaction(paymentProperties.getApiKey(),
-                        paymentProperties.getApiSecret(), request);
-            }
-            return paymentClient.initiateTransaction(integrationDetails.getApiKey(), integrationDetails.getApiSecret(),
-                    request);
+        final ApiCredentials creds = resolveCredentials(serviceProviderId);
+        return paymentClient.initiateTransaction(creds.getApiKey(), creds.getApiSecret(), request);
+    }
+
+    private ApiCredentials resolveCredentials(final Long serviceProviderId) {
+        if (serviceProviderId == null) {
+            return paymentProperties.toCredentials();
         }
 
-        return paymentClient.initiateTransaction(paymentProperties.getApiKey(),
-                paymentProperties.getApiSecret(), request);
+        return integrationDetailsRepository
+                .findByServiceProviderId(serviceProviderId)
+                .map(d -> new ApiCredentials(d.getApiKey(), d.getApiSecret()))
+                .orElseGet(() -> {
+                    log.warn("No IntegrationDetails for serviceProviderId={}, falling back to default credentials",
+                            serviceProviderId);
+                    return paymentProperties.toCredentials();
+                });
     }
 }

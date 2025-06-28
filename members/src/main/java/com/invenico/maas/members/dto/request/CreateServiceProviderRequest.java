@@ -3,7 +3,6 @@ package com.invenico.maas.members.dto.request;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.invenico.maas.members.enums.ServiceProviderType;
 import com.invenico.maas.members.model.Address;
-import com.invenico.maas.members.model.BankingDetail;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -21,8 +20,6 @@ public class CreateServiceProviderRequest {
 
     @NotBlank(message = "Speciality should be provided")
     private String speciality;
-
-    private BankingDetail bankingDetail;
 
     private Address physicalAddress;
 
