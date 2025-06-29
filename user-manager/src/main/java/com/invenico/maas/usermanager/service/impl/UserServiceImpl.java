@@ -177,11 +177,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         user.setVerified(true);
         user.setEnabled(true);
 
-        val persistedUser = userRepository.save(user);
-
-        applicationEventPublisher.publishEvent(new AccountVerifiedEmailEvent(this, persistedUser));
-
-        return persistedUser;
+        return userRepository.save(user);
     }
 
     @Override
@@ -333,9 +329,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         user.setServiceProviderId(createClientUserRequest.getServiceProviderId());
         user = userRepository.save(user);
 
-        val otp = tokenService.getTokenByUser(user);
-
-        applicationEventPublisher.publishEvent(new AccountVerificationEmailEvent(this, user, otp));
+        applicationEventPublisher.publishEvent(new OnAccountCreationEmailEvent(this, user));
 
         return user;
     }
@@ -361,6 +355,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         createUserCommand.setPassword(createClientUserRequest.getPassword());
         createUserCommand.setConfirmPassword(createClientUserRequest.getConfirmPassword());
         createUserCommand.setGroup(createClientUserRequest.getGroup());
+        createUserCommand.setLastName(createClientUserRequest.getLastName());
         return createUserCommand;
     }
 

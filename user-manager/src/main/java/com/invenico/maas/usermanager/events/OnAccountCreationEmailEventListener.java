@@ -17,17 +17,13 @@ import static com.invenico.maas.notifications.emails.EmailFormatter.bold;
 import static com.invenico.maas.usermanager.model.SystemGroups.MEMBER;
 
 @Component
-public class AccountVerifiedEmailEventListener extends EmailNotifierTemplate implements ApplicationListener<AccountVerifiedEmailEvent> {
+public class OnAccountCreationEmailEventListener extends EmailNotifierTemplate implements ApplicationListener<OnAccountCreationEmailEvent> {
 
-    /*
-    @Value("${client-portal.url}")
-    private String clientPortalLink;
-*/
     private final PasswordEncoder passwordEncoder;
 
     private final UserRepository userRepository;
 
-    protected AccountVerifiedEmailEventListener(EmailService emailService, PasswordEncoder passwordEncoder, UserRepository userRepository) {
+    protected OnAccountCreationEmailEventListener(EmailService emailService, PasswordEncoder passwordEncoder, UserRepository userRepository) {
         super(emailService);
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
@@ -36,47 +32,42 @@ public class AccountVerifiedEmailEventListener extends EmailNotifierTemplate imp
     @SneakyThrows
     @Override
     @Async
-    public void onApplicationEvent(AccountVerifiedEmailEvent event) {
-
+    public void onApplicationEvent(OnAccountCreationEmailEvent event) {
         val user = event.getUser();
 
         recipient.add(user.getEmail());
 
         emailFormatter = new EmailFormatter();
 
-        subject = "Account verified successfully";
+        subject = "Welcome to CBHI – Your Account Is Ready";
 
         name = user.getName();
 
-        emailFormatter.addParagraph("Your account has been verified. ");
-        emailFormatter.addParagraph(String.format("%s: %s", bold("username"), user.getUsername()));
+        emailFormatter.addParagraph(
+                String.format("Congratulations %s! Your CBHI account has been activated.", bold(name)));
+        emailFormatter.addParagraph("Here are your account credentials:");
+        emailFormatter.addParagraph(
+                String.format("%s: %s", bold("Username"), user.getUsername()));
 
         if (user.isPasswordGenerated()) {
-
             val rawPassword = StringUtils.equals(MEMBER.name(), user.getGroup().getName()) ?
                     PasswordGenerator.generateMemberPassword() :
                     PasswordGenerator.generatePassword(8);
 
             val encryptedPassword = passwordEncoder.encode(rawPassword);
-
             user.setPassword(encryptedPassword);
-
             userRepository.save(user);
 
-            emailFormatter.addParagraph("Your Login Password is : ".concat(bold(rawPassword)));
-
-            emailFormatter.addParagraph("You can change this password at any time, once you have logged in.");
+            emailFormatter.addParagraph(
+                    String.format("%s: %s", bold("Temporary Password"), bold(rawPassword)));
+            emailFormatter.addParagraph(
+                    "For your security, please change this password after you log in.");
 
         } else {
-            emailFormatter.addParagraph("The password is the one used to create the account");
+            emailFormatter.addParagraph("Use the password you chose during registration to sign in.");
         }
 
-        emailFormatter.addParagraph("You can use the link below to login to your account.");
-
-//        if (user.getGroup().getName().equals(SystemGroups.CLIENT.name())) {
-//            emailFormatter.addLink(clientPortalLink);
-//        }
-
+        emailFormatter.addParagraph("To get started, click the link below to access your dashboard:");
 
         new Thread(this::sendEmail).start();
     }

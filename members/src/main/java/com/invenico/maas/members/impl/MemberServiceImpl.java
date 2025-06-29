@@ -238,7 +238,7 @@ public class MemberServiceImpl implements MemberService {
         createClientUserRequest.setConfirmPassword(password);
         createClientUserRequest.setPassword(password);
         createClientUserRequest.setName(member.getFirstName());
-        createClientUserRequest.setLastName(member.getName());
+        createClientUserRequest.setLastName(member.getSurname());
         createClientUserRequest.setGroup(group);
 
         userService.createClientUser(createClientUserRequest);

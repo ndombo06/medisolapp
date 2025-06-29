@@ -7,5 +7,5 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import java.util.Optional;
 
 public interface VendorRepository extends JpaRepository<Vendor, String>, JpaSpecificationExecutor<Vendor> {
-    Optional<Vendor> findByAccountDetailsUsername(String username);
+    Optional<Vendor> findByUserUsername(String username);
 }

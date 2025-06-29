@@ -95,11 +95,11 @@ public class UserRestController {
         return userService.unAssignPermissions(assignPermissionsCommand);
     }
 
+    @Deprecated(forRemoval = true)
     @PostMapping("/verify")
     public User verifyUser(@RequestBody VerifyUserRequest request) {
         return userService.verifyUser(request);
     }
-
 
     @PutMapping("/users/reset-password/admin/{userId}")
     public User resetUserPassword(@PathVariable long userId) {

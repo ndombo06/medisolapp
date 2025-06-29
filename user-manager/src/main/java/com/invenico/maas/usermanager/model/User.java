@@ -48,7 +48,7 @@ public class User extends BaseEntity implements UserDetails {
     @Column(name = "enabled")
     private boolean enabled;
 
-    private boolean verified;
+    private boolean verified = true;
 
     @Column(name = "account_non_locked")
     private boolean accountNonLocked;
@@ -93,7 +93,7 @@ public class User extends BaseEntity implements UserDetails {
     }
 
     public String getName() {
-        String name = null;
+        String name = "";
         if (nonNull(getLastName())) {
             name = getLastName();
         }
@@ -110,6 +110,7 @@ public class User extends BaseEntity implements UserDetails {
                 .lastName(createDto.getLastName())
                 .username(createDto.getUsername().trim())
                 .enabled(true)
+                .verified(true)
                 .build();
     }
 

@@ -132,7 +132,7 @@ public class VendorServiceImpl implements VendorService {
     @Override
     public VendorResponse getVendorProfile() {
         final String username = authenticatedUserUtil.getUsername();
-        final Vendor vendor = vendorRepository.findByAccountDetailsUsername(username)
+        final Vendor vendor = vendorRepository.findByUserUsername(username)
                 .orElseThrow(() -> new RecordNotFoundException("Vendor not found"));
         return vendorMapper.map(vendor);
     }
