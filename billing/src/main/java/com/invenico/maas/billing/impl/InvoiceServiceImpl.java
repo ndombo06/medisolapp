@@ -83,7 +83,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .stream()
                 .map(invoiceItem -> {
                     val invoiceItemResponse = mapToEntity(invoiceItem, InvoiceItemResponse.class);
-                    invoiceItemResponse.setPlanName(invoiceItem.getPlan().getName());
+                    invoiceItemResponse.setPlanName(invoiceItem.getPlan().getName().name());
                     return invoiceItemResponse;
                 }).toList();
         invoiceResponse.setInvoiceItems(invoiceItems);
