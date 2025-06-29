@@ -1,11 +1,5 @@
 package com.invenico.maas.members.impl;
 
-import static com.invenico.maas.commons.BeanValidator.validate;
-import static com.invenico.maas.commons.ObjectMap.mapToEntity;
-import static com.invenico.maas.commons.ObjectMap.updateEntity;
-import static java.util.Objects.isNull;
-
-import com.invenico.maas.commons.exceptions.InvalidArgumentException;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
@@ -22,16 +16,18 @@ import com.invenico.maas.members.repository.PlanBenefitRepository;
 import com.invenico.maas.members.repository.PlanRepository;
 import com.invenico.maas.members.service.BenefitService;
 import com.invenico.maas.members.service.PlanService;
-
-import java.util.List;
-import java.util.stream.Collectors;
-
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+import static com.invenico.maas.commons.BeanValidator.validate;
+import static com.invenico.maas.commons.ObjectMap.updateEntity;
+import static java.util.Objects.isNull;
 
 @Slf4j
 @Service
@@ -56,17 +52,11 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     public Plan createPlan(CreatePlanRequest request) {
         validate(request);
 
-        val anyMatch = request.getRates()
-                .stream()
-                .anyMatch(createRateRequest -> createRateRequest.getMinAge() > createRateRequest.getMaxAge());
-
-        if (anyMatch) {
-            throw new InvalidArgumentException("Minimum age should be less than max age");
-        }
-
         final Plan plan = new Plan();
         plan.setName(request.getName());
         plan.setCurrency(request.getCurrency());
+        plan.setPrice(request.getPrice());
+        plan.setVisitLimitPerMonth(request.getVisitLimitPerMonth());
 
         val persistedPlan = planRepository.save(plan);
 

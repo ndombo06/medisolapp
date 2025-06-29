@@ -6,6 +6,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 @Data
 public class UpdatePlanRequest {
 
@@ -18,7 +20,9 @@ public class UpdatePlanRequest {
     @NotNull(message = "Currency should be provided")
     private Currency currency;
 
-    @NotNull(message = "Plan scheme should be provided")
-    private Long planSchemeId;
+    @NotNull(message = "Price should be provided")
+    private BigDecimal price;
+
+    private int visitLimitPerMonth = 6;
 
 }
