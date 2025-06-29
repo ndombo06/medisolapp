@@ -13,6 +13,7 @@ import com.invenico.maas.members.dto.response.BenefitSummary;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
+import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.mappers.MemberMapper;
 import com.invenico.maas.members.model.Address;
@@ -23,12 +24,12 @@ import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
 import com.invenico.maas.members.service.ServiceProviderService;
-import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.UserService;
+import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
@@ -46,6 +47,8 @@ import java.util.Objects;
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
+import static com.invenico.maas.members.enums.Gender.MALE;
+import static com.invenico.maas.members.enums.PlanType.SCHEME_B;
 import static com.invenico.maas.members.enums.Relationship.SELF;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
@@ -88,6 +91,8 @@ public class MemberServiceImpl implements MemberService {
         }
 
         val plan = planService.findById(request.getPlanId());
+
+        validatePlan(plan, request.getGender());
 
         val serviceProvider = serviceProviderService.findById(request.getServiceProviderId());
 
@@ -196,6 +201,8 @@ public class MemberServiceImpl implements MemberService {
         final Plan plan = (request.getPlanId() != null)
                 ? planService.findById(request.getPlanId())
                 : householdHead.getPlan();
+
+        validatePlan(plan, request.getGender());
 
         final Address address = (request.getPhysicalAddress() != null)
                 ? request.getPhysicalAddress()
@@ -327,5 +334,11 @@ public class MemberServiceImpl implements MemberService {
                 .getSingleResult();
         String prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
         return String.format("%s%06d", prefix, seq);
+    }
+
+    private void validatePlan(final Plan plan, final Gender gender) {
+        if (SCHEME_B == plan.getName() && MALE == gender) {
+            throw new InvalidRequestException("The member is ineligible for the selected plan");
+        }
     }
 }
