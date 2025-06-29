@@ -10,7 +10,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @Data
 public class CreateMemberRequest {
@@ -54,6 +53,4 @@ public class CreateMemberRequest {
     private String idFrontImageFileName;
 
     private String idBackImageFileName;
-
-    private List<CreateDependentRequest> dependents;
 }
