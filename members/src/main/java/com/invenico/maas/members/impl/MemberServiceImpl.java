@@ -207,6 +207,7 @@ public class MemberServiceImpl implements MemberService {
         dependent.setJoinDate(LocalDate.now());
         dependent.setServiceProvider(householdHead.getServiceProvider());
         dependent.setPlan(plan);
+        dependent.setIdNumber(request.getNationalId());
         dependent.setPhysicalAddress(address);
         dependent.setHouseholdHead(householdHead);
         dependent.setMemberNumber(generateMemberNumber());
