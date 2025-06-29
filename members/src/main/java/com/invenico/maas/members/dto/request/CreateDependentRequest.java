@@ -1,6 +1,7 @@
 package com.invenico.maas.members.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.Relationship;
 import com.invenico.maas.members.model.Address;
@@ -35,4 +36,8 @@ public class CreateDependentRequest {
     private Relationship relationship;
 
     private Long planId;
+
+    @JsonIgnore
+    @NotNull(message = "Member is required")
+    private Long memberId;
 }

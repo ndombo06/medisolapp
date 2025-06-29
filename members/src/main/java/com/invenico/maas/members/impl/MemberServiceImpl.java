@@ -28,6 +28,9 @@ import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.UserService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Transient;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import org.springframework.data.domain.Page;
@@ -36,7 +39,9 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigInteger;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -44,6 +49,7 @@ import java.util.Objects;
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
+import static com.invenico.maas.members.enums.Relationship.SELF;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 
@@ -68,6 +74,8 @@ public class MemberServiceImpl implements MemberService {
 
     private final MemberMapper memberMapper;
 
+    private final EntityManager em;
+
     @Override
     public Member save(Member member) {
         return memberRepository.save(member);
@@ -88,49 +96,12 @@ public class MemberServiceImpl implements MemberService {
         member.setStatus(MemberStatus.ACTIVE);
         member.setJoinDate(LocalDate.now());
         member.setServiceProvider(serviceProvider);
+        member.setMemberNumber(generateMemberNumber());
         val persistedMember = memberRepository.save(member);
-
-        createDependents(member, request.getDependents());
 
         createUserAccount(persistedMember);
 
         return memberMapper.toResponse(memberRepository.save(persistedMember));
-    }
-
-    private void createDependents(final Member householdHead, final List<CreateDependentRequest> dependentRequests) {
-        if (dependentRequests == null || dependentRequests.isEmpty()) {
-            throw new IllegalArgumentException("Dependent requests cannot be null or empty");
-        }
-
-        final List<Member> dependents = new ArrayList<>();
-
-        for (CreateDependentRequest request : dependentRequests) {
-            BeanValidator.validate(request);
-
-            if (memberRepository.existsByIdNumber(request.getNationalId())) {
-                throw new InvalidRequestException("Member with National ID " + request.getNationalId() + " already exists");
-            }
-            final Plan plan = (request.getPlanId() != null)
-                    ? planService.findById(request.getPlanId())
-                    : householdHead.getPlan();
-
-            final Address address = (request.getPhysicalAddress() != null)
-                    ? request.getPhysicalAddress()
-                    : householdHead.getPhysicalAddress();
-
-            final Member dependent = mapToEntity(request, Member.class);
-
-            dependent.setStatus(MemberStatus.ACTIVE);
-            dependent.setJoinDate(LocalDate.now());
-            dependent.setServiceProvider(householdHead.getServiceProvider());
-            dependent.setPlan(plan);
-            dependent.setPhysicalAddress(address);
-
-            dependent.setHouseholdHead(householdHead);
-            dependents.add(dependent);
-        }
-
-        memberRepository.saveAll(dependents);
     }
 
     @Override
@@ -207,6 +178,42 @@ public class MemberServiceImpl implements MemberService {
         }
     }
 
+    @Override
+    public MemberResponse addDependent(CreateDependentRequest request) {
+        BeanValidator.validate(request);
+
+        final Member householdHead = memberRepository.findById(request.getMemberId())
+                .orElseThrow(() -> new RecordNotFoundException("Member profile not found"));
+
+        if (SELF != householdHead.getRelationship()) {
+            throw new InvalidRequestException("Dependent members are not allowed to add dependents");
+        }
+
+        if (memberRepository.existsByIdNumber(request.getNationalId())) {
+            throw new InvalidRequestException("Member with National ID " + request.getNationalId() + " already exists");
+        }
+        final Plan plan = (request.getPlanId() != null)
+                ? planService.findById(request.getPlanId())
+                : householdHead.getPlan();
+
+        final Address address = (request.getPhysicalAddress() != null)
+                ? request.getPhysicalAddress()
+                : householdHead.getPhysicalAddress();
+
+        final Member dependent = mapToEntity(request, Member.class);
+
+        dependent.setStatus(MemberStatus.ACTIVE);
+        dependent.setJoinDate(LocalDate.now());
+        dependent.setServiceProvider(householdHead.getServiceProvider());
+        dependent.setPlan(plan);
+        dependent.setPhysicalAddress(address);
+        dependent.setHouseholdHead(householdHead);
+        dependent.setMemberNumber(generateMemberNumber());
+        final Member savedDependent = memberRepository.save(dependent);
+
+        return memberMapper.toResponse(savedDependent);
+    }
+
     private void createUserAccount(final Member member) {
         val group = groupService.findByName(SystemGroups.MEMBER.name());
 
@@ -236,7 +243,7 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public MemberResponse updateMember(CreateMemberRequest request) {
+    public MemberResponse updateMember(final CreateMemberRequest request) {
         validate(request);
 
         val member = findById(request.getId());
@@ -254,9 +261,9 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public Page<MemberResponse> findAllMembersByPlanId(PageRequest pageRequest, long planId,
-                                                       String searchQuery) {
-        Specification<Member> memberSpec =
+    public Page<MemberResponse> findAllMembersByPlanId(final PageRequest pageRequest, final long planId,
+                                                       final String searchQuery) {
+        final Specification<Member> memberSpec =
                 (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("plan").get("id"), planId);
 
         if (isNull(searchQuery)) {
@@ -293,5 +300,15 @@ public class MemberServiceImpl implements MemberService {
                 .stream()
                 .map(MemberWaitingPeriodResponse::fromEntity)
                 .toList();
+    }
+
+    private String generateMemberNumber() {
+        em.createNativeQuery("INSERT INTO member_seq VALUES ()")
+                .executeUpdate();
+        final Long seq = (Long) em
+                .createNativeQuery("SELECT LAST_INSERT_ID()")
+                .getSingleResult();
+        String prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
+        return String.format("%s%06d", prefix, seq.longValue());
     }
 }

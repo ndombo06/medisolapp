@@ -115,23 +115,6 @@ public class Member extends AbstractAuditingEntity {
 
     private String idBackImageFileName;
 
-    @PersistenceContext
-    @Transient
-    private EntityManager em;
-
-    @PrePersist
-    public void assignMembershipNo() {
-        if (memberNumber == null) {
-            em.createNativeQuery("INSERT INTO member_seq VALUES ()")
-                    .executeUpdate();
-            BigInteger seq = (BigInteger) em
-                    .createNativeQuery("SELECT LAST_INSERT_ID()")
-                    .getSingleResult();
-            String prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
-            memberNumber = String.format("%s%06d", prefix, seq.longValue());
-        }
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

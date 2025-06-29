@@ -1,5 +1,6 @@
 package com.invenico.maas.members.service;
 
+import com.invenico.maas.members.dto.request.CreateDependentRequest;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
@@ -43,4 +44,6 @@ public interface MemberService {
     Member findById(long memberId);
 
     Page<MemberResponse> findAll(PageRequest pageRequest, String searchQuery);
+
+    MemberResponse addDependent(CreateDependentRequest request);
 }

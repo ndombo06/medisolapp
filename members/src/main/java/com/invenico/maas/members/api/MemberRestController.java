@@ -1,5 +1,6 @@
 package com.invenico.maas.members.api;
 
+import com.invenico.maas.members.dto.request.CreateDependentRequest;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
@@ -35,6 +36,13 @@ public class MemberRestController {
     @PostMapping("/register")
     public MemberResponse registerMember(@RequestBody CreateMemberRequest request) {
         return memberService.createMember(request);
+    }
+
+    @PostMapping("/{memberId}/dependents")
+    public MemberResponse addDependent(@PathVariable Long memberId,
+                                       @RequestBody CreateDependentRequest request) {
+        request.setMemberId(memberId);
+        return memberService.addDependent(request);
     }
 
     @GetMapping("/{memberId}")
