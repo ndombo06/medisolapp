@@ -83,6 +83,10 @@ public class MemberServiceImpl implements MemberService {
     public MemberResponse createMember(final CreateMemberRequest request) {
         validate(request);
 
+        if (memberRepository.existsByIdNumber(request.getIdNumber())) {
+            throw new InvalidRequestException("Member with National ID " + request.getIdNumber() + " already exists");
+        }
+
         val plan = planService.findById(request.getPlanId());
 
         val serviceProvider = serviceProviderService.findById(request.getServiceProviderId());
