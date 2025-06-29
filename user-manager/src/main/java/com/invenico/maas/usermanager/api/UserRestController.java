@@ -1,8 +1,6 @@
 package com.invenico.maas.usermanager.api;
 
 
-import static java.util.Objects.isNull;
-
 import com.invenico.maas.commons.exceptions.AccessDeniedException;
 import com.invenico.maas.usermanager.dto.AssignPermissionsCommand;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
@@ -10,23 +8,17 @@ import com.invenico.maas.usermanager.dto.NewUserCommand;
 import com.invenico.maas.usermanager.dto.VerifyUserRequest;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.UserService;
-import java.security.Principal;
-import java.util.Collection;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.security.Principal;
+import java.util.Collection;
+
+import static java.util.Objects.isNull;
 
 
 @RestController
@@ -120,5 +112,10 @@ public class UserRestController {
             throw new AccessDeniedException("You need to be logged in to perform this action");
         }
         return userService.findByUsername(principal.getName());
+    }
+
+    @GetMapping("/{page}/{size}/service-provider")
+    public Page<User> getServiceProviderUsers(@PathVariable int page, @PathVariable int size) {
+        return userService.findServiceProviderUsers(PageRequest.of(page, size));
     }
 }

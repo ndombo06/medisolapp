@@ -12,7 +12,7 @@ import com.invenico.maas.members.repository.ClinicVisitRepository;
 import com.invenico.maas.members.service.ClinicVisitService;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.ServiceProviderService;
-import com.invenico.maas.members.utils.AuthenticatedUserUtil;
+import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.UserService;
 import lombok.RequiredArgsConstructor;

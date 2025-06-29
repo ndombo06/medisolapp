@@ -15,13 +15,9 @@ import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.members.model.Member;
-import com.invenico.maas.members.model.Plan;
-import com.invenico.maas.members.utils.AuthenticatedUserUtil;
+import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.Period;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;

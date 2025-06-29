@@ -1,4 +1,4 @@
-package com.invenico.maas.members.utils;
+package com.invenico.maas.usermanager.utils;
 
 import com.invenico.maas.commons.exceptions.AccessDeniedException;
 import lombok.val;

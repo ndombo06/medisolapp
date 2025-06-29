@@ -12,7 +12,7 @@ import com.invenico.maas.members.model.Vendor;
 import com.invenico.maas.members.repository.VendorRepository;
 import com.invenico.maas.members.service.VendorRequestDto;
 import com.invenico.maas.members.service.VendorService;
-import com.invenico.maas.members.utils.AuthenticatedUserUtil;
+import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.SystemGroups;

@@ -10,6 +10,7 @@ import com.invenico.maas.usermanager.dto.VerifyUserRequest;
 import com.invenico.maas.usermanager.model.User;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 
 public interface UserService extends BaseService<User, NewUserCommand, NewUserCommand> {
 
@@ -46,4 +47,6 @@ public interface UserService extends BaseService<User, NewUserCommand, NewUserCo
     boolean existsByUsername(String username);
 
     User createServiceProviderUser(CreateClientUserRequest request);
+
+    Page<User> findServiceProviderUsers(PageRequest pageRequest);
 }

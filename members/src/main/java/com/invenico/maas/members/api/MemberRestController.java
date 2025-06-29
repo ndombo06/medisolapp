@@ -1,18 +1,17 @@
 package com.invenico.maas.members.api;
 
 import com.invenico.maas.members.dto.request.CreateDependentRequest;
+import com.invenico.maas.members.dto.request.CreateMemberImagesRequest;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.mappers.MemberMapper;
-import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.service.MemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -45,6 +44,13 @@ public class MemberRestController {
         return memberService.addDependent(request);
     }
 
+    @PutMapping("/{memberId}/images")
+    private MemberResponse addImages(@PathVariable Long memberId,
+                                     @RequestBody CreateMemberImagesRequest request) {
+        request.setMemberId(memberId);
+        return memberService.addImages(request);
+    }
+
     @GetMapping("/{memberId}")
     public MemberResponse getMemberById(@PathVariable long memberId) {
         return memberMapper.toResponse(memberService.findById(memberId));
@@ -52,31 +58,31 @@ public class MemberRestController {
 
     @PutMapping("/{memberId}/update-status")
     public MemberResponse changeMemberStatus(@PathVariable long memberId,
-                                     @RequestBody UpdateStatusRequest request) {
+                                             @RequestBody UpdateStatusRequest request) {
         request.setMemberId(memberId);
         return memberService.updateMemberStatus(request);
     }
 
     @PutMapping("/{memberId}")
     public MemberResponse updateMember(@PathVariable long memberId,
-                               @RequestBody CreateMemberRequest request) {
+                                       @RequestBody CreateMemberRequest request) {
         request.setId(memberId);
         return memberService.updateMember(request);
     }
 
     @GetMapping("/{page}/{size}")
     public Page<MemberResponse> getPaginatedMembers(@PathVariable int page,
-                                            @PathVariable int size,
-                                            @RequestParam(required = false) String searchQuery) {
+                                                    @PathVariable int size,
+                                                    @RequestParam(required = false) String searchQuery) {
         return memberService.findAll(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC,
                 "createdDate")), searchQuery);
     }
 
     @GetMapping("/plan/{planId}/{page}/{size}")
     public Page<MemberResponse> getAllMembersByPlan(@PathVariable long planId,
-                                            @PathVariable int page,
-                                            @PathVariable int size,
-                                            @RequestParam(required = false) String searchQuery) {
+                                                    @PathVariable int page,
+                                                    @PathVariable int size,
+                                                    @RequestParam(required = false) String searchQuery) {
         return memberService.findAllMembersByPlanId(PageRequest.of(page, size), planId, searchQuery);
     }
 
@@ -103,7 +109,7 @@ public class MemberRestController {
 
     @GetMapping("/{memberId}/dependents/{page}/{size}")
     public Page<MemberResponse> getAllDependentsByMemberId(@PathVariable int page, @PathVariable int size,
-                                                                  @PathVariable Long memberId) {
+                                                           @PathVariable Long memberId) {
         return memberService.findAllDependentsByMemberId(PageRequest.of(page, size), memberId);
     }
 

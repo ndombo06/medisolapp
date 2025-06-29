@@ -6,6 +6,7 @@ import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
 import com.invenico.maas.members.dto.request.CreateDependentRequest;
+import com.invenico.maas.members.dto.request.CreateMemberImagesRequest;
 import com.invenico.maas.members.dto.request.CreateMemberRequest;
 import com.invenico.maas.members.dto.request.UpdateStatusRequest;
 import com.invenico.maas.members.dto.response.BenefitSummary;
@@ -22,15 +23,13 @@ import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
 import com.invenico.maas.members.service.ServiceProviderService;
-import com.invenico.maas.members.utils.AuthenticatedUserUtil;
+import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.UserService;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.Transient;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import org.springframework.data.domain.Page;
@@ -39,10 +38,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -214,6 +211,21 @@ public class MemberServiceImpl implements MemberService {
         return memberMapper.toResponse(savedDependent);
     }
 
+    @Override
+    public MemberResponse addImages(final CreateMemberImagesRequest request) {
+        validate(request);
+
+        final Member householdHead = memberRepository.findById(request.getMemberId())
+                .orElseThrow(() -> new RecordNotFoundException("Member profile not found"));
+
+        householdHead.setMemberImageFileName(request.getMemberImageFileName());
+        householdHead.setIdBackImageFileName(request.getIdBackImageFileName());
+        householdHead.setIdFrontImageFileName(request.getIdFrontImageFileName());
+
+        final Member savedMember = memberRepository.save(householdHead);
+        return memberMapper.toResponse(savedMember);
+    }
+
     private void createUserAccount(final Member member) {
         val group = groupService.findByName(SystemGroups.MEMBER.name());
 
@@ -309,6 +321,6 @@ public class MemberServiceImpl implements MemberService {
                 .createNativeQuery("SELECT LAST_INSERT_ID()")
                 .getSingleResult();
         String prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
-        return String.format("%s%06d", prefix, seq.longValue());
+        return String.format("%s%06d", prefix, seq);
     }
 }

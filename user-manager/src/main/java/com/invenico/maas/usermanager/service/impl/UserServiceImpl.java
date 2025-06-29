@@ -15,6 +15,7 @@ import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.TokenService;
 import com.invenico.maas.usermanager.service.UserPermissionService;
 import com.invenico.maas.usermanager.service.UserService;
+import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
@@ -54,10 +55,13 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
 
     private final GroupService groupService;
 
+    private final AuthenticatedUserUtil authenticatedUserUtil;
+
     public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder,
                            GroupRepository groupRepository,
                            ApplicationEventPublisher applicationEventPublisher, TokenService tokenService,
-                           UserPermissionService userPermissionService, GroupService groupService) {
+                           UserPermissionService userPermissionService, GroupService groupService,
+                           AuthenticatedUserUtil authenticatedUserUtil) {
         super(userRepository);
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -66,6 +70,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         this.applicationEventPublisher = applicationEventPublisher;
         this.tokenService = tokenService;
         this.groupService = groupService;
+        this.authenticatedUserUtil = authenticatedUserUtil;
     }
 
 
@@ -378,6 +383,16 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         request.setPassword(password);
 
         return createClientUser(request);
+    }
+
+    @Override
+    public Page<User> findServiceProviderUsers(final PageRequest pageRequest) {
+
+        final String username = authenticatedUserUtil.getUsername();
+
+        final User adminUser = findByUsername(username);
+
+        return userRepository.findAllByServiceProviderId(adminUser.getServiceProviderId(), pageRequest);
     }
 
     public void validateEmail(String email) {
