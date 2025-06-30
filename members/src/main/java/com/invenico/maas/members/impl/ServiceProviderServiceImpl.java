@@ -56,6 +56,10 @@ public class ServiceProviderServiceImpl extends ReadBaseServiceImpl<ServiceProvi
                 throw new InvalidRequestException("Username already in use");
             }
 
+            if (userService.existsByEmail(request.getAdminUser().getEmail())) {
+                throw new InvalidRequestException("User with the same email already exist");
+            }
+
             if (StringUtils.containsWhitespace(request.getAdminUser().getUsername().trim()))
                 throw new InvalidRequestException("Username must not contain any whitespaces");
 

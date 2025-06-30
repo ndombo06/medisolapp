@@ -105,7 +105,8 @@ public class MemberServiceImpl implements MemberService {
         member.setMemberNumber(generateMemberNumber());
         val persistedMember = memberRepository.save(member);
 
-        createUserAccount(persistedMember);
+        final User user = createUserAccount(persistedMember);
+        member.setUser(user);
 
         return memberMapper.toResponse(memberRepository.save(persistedMember));
     }
@@ -238,7 +239,7 @@ public class MemberServiceImpl implements MemberService {
         return memberMapper.toResponse(savedMember);
     }
 
-    private void createUserAccount(final Member member) {
+    private User createUserAccount(final Member member) {
         val group = groupService.findByName(SystemGroups.MEMBER.name());
 
         final String password = PasswordGenerator.generateMemberPassword();
@@ -253,7 +254,7 @@ public class MemberServiceImpl implements MemberService {
         createClientUserRequest.setLastName(member.getSurname());
         createClientUserRequest.setGroup(group);
 
-        userService.createClientUser(createClientUserRequest);
+        return userService.createClientUser(createClientUserRequest);
     }
 
     @Override

@@ -390,6 +390,11 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         return userRepository.findAllByServiceProviderId(adminUser.getServiceProviderId(), pageRequest);
     }
 
+    @Override
+    public boolean existsByEmail(String email) {
+        return userRepository.existsByEmail(email);
+    }
+
     public void validateEmail(String email) {
         if (userRepository.existsByEmail(email)) {
             throw new InvalidRequestException("User with the same email already exist");

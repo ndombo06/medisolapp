@@ -1,12 +1,6 @@
 package com.invenico.maas.usermanager.service;
 
-import com.invenico.maas.usermanager.dto.AssignPermissionsCommand;
-import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
-import com.invenico.maas.usermanager.dto.ForgotPasswordCommand;
-import com.invenico.maas.usermanager.dto.NewUserCommand;
-import com.invenico.maas.usermanager.dto.ResetPasswordCommand;
-import com.invenico.maas.usermanager.dto.UpdatePasswordCommand;
-import com.invenico.maas.usermanager.dto.VerifyUserRequest;
+import com.invenico.maas.usermanager.dto.*;
 import com.invenico.maas.usermanager.model.User;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.domain.Page;
@@ -49,4 +43,6 @@ public interface UserService extends BaseService<User, NewUserCommand, NewUserCo
     User createServiceProviderUser(CreateClientUserRequest request);
 
     Page<User> findServiceProviderUsers(PageRequest pageRequest);
+
+    boolean existsByEmail(String email);
 }
