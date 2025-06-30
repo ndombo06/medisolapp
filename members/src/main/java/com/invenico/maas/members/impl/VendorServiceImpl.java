@@ -136,4 +136,12 @@ public class VendorServiceImpl implements VendorService {
                 .orElseThrow(() -> new RecordNotFoundException("Vendor not found"));
         return vendorMapper.map(vendor);
     }
+
+    @Override
+    public void updateVendorStatus(final String id, final VendorStatus vendorStatus) {
+        final Vendor vendor = vendorRepository.findById(id)
+                .orElseThrow(() -> new RecordNotFoundException("Vendor not found"));
+        vendor.setVendorStatus(vendorStatus);
+        vendorRepository.save(vendor);
+    }
 }

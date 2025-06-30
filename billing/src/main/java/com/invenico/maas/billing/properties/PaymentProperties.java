@@ -11,8 +11,7 @@ import org.springframework.context.annotation.Configuration;
 public class PaymentProperties {
     private String url;
     private String memberReturnUrl;
-    private String invoiceResultUrl;
-    private String registrationResultUrl;
+    private String resultUrl;
     private String apiKey;
     private String apiSecret;
 

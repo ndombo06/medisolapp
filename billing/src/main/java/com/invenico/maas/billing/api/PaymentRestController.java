@@ -1,12 +1,12 @@
 package com.invenico.maas.billing.api;
 
 import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
-import com.invenico.maas.billing.dto.request.MakePaymentRequest;
+import com.invenico.maas.billing.dto.request.MakeVendorInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
+import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
 import com.invenico.maas.billing.service.PaymentService;
-import com.invenico.maas.members.dto.response.ClinicVisitResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
@@ -22,9 +22,9 @@ public class PaymentRestController {
         this.paymentService = paymentService;
     }
 
-    @PostMapping("/subscription-payment")
-    public PaymentResponse makePayment(@RequestBody MakePaymentRequest request) {
-        return paymentService.makePayment(request);
+    @PostMapping("/vendor/invoice")
+    public PaymentProcessingResponse payVendorInvoice(@RequestBody MakeVendorInvoicePaymentRequest request) {
+        return paymentService.payVendorInvoice(request);
     }
 
     @PostMapping("/member/invoice")
@@ -76,5 +76,9 @@ public class PaymentRestController {
         return ResponseEntity.ok(paymentService.findServiceProviderPayments(page, size, memberNumber));
     }
 
+    @PostMapping("/webhook")
+    public void receiveWebhook(@RequestBody PaymentStatusResponse response) {
+        paymentService.processPaymentResponse(response);
+    }
 
 }

@@ -90,7 +90,6 @@ cron:
 
 payment-gateway:
   url: https://zbnet.zb.co.zw/wallet_sandbox_api/payments-gateway
-  memberReturnUrl: https://api.maas.jugaad.co.zw/api
-  invoiceResultUrl: https://api.maas.jugaad.co.zw/api
+  resultUrl: https://api.maas.jugaad.co.zw/api/v1/payments/webhook
   apiKey: 38fc1f96-00f1-4647-b001-b1815fd3823b
   apiSecret: 38f0590b-1f9c-4d4b-bd5b-553f8015afae

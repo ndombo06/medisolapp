@@ -3,6 +3,7 @@ package com.invenico.maas.billing.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.billing.enums.PaymentMethod;
 import com.invenico.maas.billing.enums.PaymentStatus;
+import com.invenico.maas.billing.enums.PaymentType;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.model.Member;
@@ -52,6 +53,10 @@ public class Payment extends AbstractAuditingEntity {
 
     private String gatewayTransactionReference;
 
+    private String gatewayTransactionStatus;
+
+
+
     private String transactionReference;
 
     @Lob
@@ -62,5 +67,8 @@ public class Payment extends AbstractAuditingEntity {
     private String vendorId;
 
     private Long serviceProviderId;
+
+    @Enumerated(EnumType.STRING)
+    private PaymentType paymentType;
 
 }
