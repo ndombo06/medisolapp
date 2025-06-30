@@ -18,6 +18,10 @@ import com.invenico.maas.members.model.Member;
 import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
@@ -125,5 +129,34 @@ public class InvoiceServiceImpl implements InvoiceService {
         final String memberNumber = authenticatedUserUtil.getUsername();
         return invoiceRepository.findAllByMemberMemberNumber(memberNumber, pageRequest)
                 .map(this::getInvoiceResponse);
+    }
+
+    @Override
+    public Invoice createMemberInvoice(final Member member) {
+
+        log.info("---> Process invoice for member id [{}]", member.getId());
+        final List<InvoiceItem> items = new ArrayList<>();
+
+        extractInvoiceItems(items, member);
+
+        final BigDecimal subtotal = items.stream().map(InvoiceItem::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        final Invoice invoice = new Invoice();
+        invoice.setMember(member);
+        invoice.setMonthBilled(YearMonth.now().toString());
+        invoice.setStatus(InvoiceStatus.UNPAID);
+        invoice.setSubTotal(subtotal);
+        invoice.setEmail(member.getEmail());
+        invoice.setItems(items);
+        invoice.setBilledTo(member.getName());
+        invoice.setDueDate(LocalDate.now().plusMonths(1).minusDays(5));
+        invoice.setInvoicingDate(LocalDate.now());
+
+        return invoice;
+    }
+
+    @Override
+    public void saveAll(List<InvoiceItem> invoiceItems) {
+        invoiceItemRepository.saveAll(invoiceItems);
     }
 }

@@ -7,7 +7,10 @@ import com.invenico.maas.members.dto.request.CreateServiceProviderRequest;
 import com.invenico.maas.members.model.ServiceProvider;
 import com.invenico.maas.members.repository.ServiceProviderRepository;
 import com.invenico.maas.members.service.ServiceProviderService;
+import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
+import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.SystemGroups;
+import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.UserService;
 import lombok.extern.slf4j.Slf4j;
@@ -19,7 +22,6 @@ import org.springframework.util.StringUtils;
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
-import static java.util.Objects.nonNull;
 
 @Slf4j
 @Service
@@ -48,39 +50,28 @@ public class ServiceProviderServiceImpl extends ReadBaseServiceImpl<ServiceProvi
         ServiceProvider serviceProvider = mapToEntity(request, ServiceProvider.class);
         serviceProvider.setAdminUser(null);
 
-        serviceProvider = serviceProviderRepository.save(serviceProvider);
-        if (nonNull(request.getAdminUser())) {
-            validate(request.getAdminUser());
+        val adminUserRequest = request.getAdminUser();
+        if (adminUserRequest != null) {
+            validateAdminUserRequest(adminUserRequest);
 
-            if (userService.existsByUsername(request.getAdminUser().getUsername())) {
-                throw new InvalidRequestException("Username already in use");
-            }
+            serviceProvider = serviceProviderRepository.save(serviceProvider); // Save early to get ID
+            adminUserRequest.setServiceProviderId(serviceProvider.getId());
 
-            if (userService.existsByEmail(request.getAdminUser().getEmail())) {
-                throw new InvalidRequestException("User with the same email already exist");
-            }
-
-            if (StringUtils.containsWhitespace(request.getAdminUser().getUsername().trim()))
-                throw new InvalidRequestException("Username must not contain any whitespaces");
-
-            val adminUser = request.getAdminUser();
-
-            adminUser.setServiceProviderId(serviceProvider.getId());
-
-            val group = groupService.findByName(SystemGroups.SERVICE_PROVIDER.name());
+            final Group group = groupService.findByName(SystemGroups.SERVICE_PROVIDER.name());
 
             final String password = PasswordGenerator.generatePassword(6);
-            adminUser.setGroup(group);
-            adminUser.setPassword(password);
-            adminUser.setConfirmPassword(password);
-            adminUser.setPasswordGenerated(true);
-            val user = userService.createClientUser(adminUser);
-            serviceProvider.setAdminUser(user);
+            adminUserRequest.setGroup(group);
+            adminUserRequest.setPassword(password);
+            adminUserRequest.setConfirmPassword(password);
+            adminUserRequest.setPasswordGenerated(true);
 
+            final User adminUser = userService.createClientUser(adminUserRequest);
+            serviceProvider.setAdminUser(adminUser);
         }
 
         return serviceProviderRepository.save(serviceProvider);
     }
+
 
     @Override
     public ServiceProvider updateServiceProvider(CreateServiceProviderRequest request) {
@@ -91,4 +82,22 @@ public class ServiceProviderServiceImpl extends ReadBaseServiceImpl<ServiceProvi
         updateEntity(serviceProvider, request);
         return serviceProviderRepository.save(serviceProvider);
     }
+
+    private void validateAdminUserRequest(CreateClientUserRequest request) {
+        validate(request);
+
+        String username = request.getUsername().trim();
+        if (StringUtils.containsWhitespace(username)) {
+            throw new InvalidRequestException("Username must not contain whitespaces.");
+        }
+
+        if (userService.existsByUsername(username)) {
+            throw new InvalidRequestException("Username already in use.");
+        }
+
+        if (userService.existsByEmail(request.getEmail())) {
+            throw new InvalidRequestException("Email address already in use.");
+        }
+    }
+
 }

@@ -5,13 +5,11 @@ import com.invenico.maas.billing.enums.InvoiceStatus;
 import com.invenico.maas.billing.model.Invoice;
 import com.invenico.maas.billing.model.InvoiceItem;
 import com.invenico.maas.members.model.Member;
-import com.invenico.maas.members.model.Plan;
 import jakarta.servlet.http.HttpServletRequest;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+
+import java.util.List;
 
 public interface InvoiceService {
     InvoiceResponse findInvoiceById(Long invoiceId);
@@ -29,4 +27,8 @@ public interface InvoiceService {
     Invoice save(Invoice invoice);
 
     Page<InvoiceResponse> findAllMemberInvoices(PageRequest pageRequest);
+
+    Invoice createMemberInvoice(Member member);
+
+    void saveAll(List<InvoiceItem> invoiceItems);
 }

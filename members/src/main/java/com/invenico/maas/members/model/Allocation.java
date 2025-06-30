@@ -5,7 +5,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import java.time.YearMonth;
 import lombok.Data;
 
 @Data
@@ -13,7 +12,7 @@ import lombok.Data;
 public class Allocation {
 
     @Column(name = "contribution_id")
-    private YearMonth contributionId;
+    private String contributionId;
 
     @Column(name = "contribution_status")
     @Enumerated(EnumType.STRING)

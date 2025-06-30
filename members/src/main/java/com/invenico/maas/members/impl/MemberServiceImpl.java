@@ -239,6 +239,11 @@ public class MemberServiceImpl implements MemberService {
         return memberMapper.toResponse(savedMember);
     }
 
+    @Override
+    public List<Member> findAll() {
+        return memberRepository.findAll();
+    }
+
     private User createUserAccount(final Member member) {
         val group = groupService.findByName(SystemGroups.MEMBER.name());
 

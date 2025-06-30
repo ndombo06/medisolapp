@@ -49,4 +49,6 @@ public interface MemberService {
     MemberResponse addDependent(CreateDependentRequest request);
 
     MemberResponse addImages(CreateMemberImagesRequest request);
+
+    List<Member> findAll();
 }
