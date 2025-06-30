@@ -1,6 +1,7 @@
 package com.invenico.maas.members.impl;
 
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
+import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.members.dto.request.TerminateMembershipRequest;
 import com.invenico.maas.members.dto.request.TerminatePlanMembershipRequest;
 import com.invenico.maas.members.enums.MemberStatus;
@@ -9,7 +10,6 @@ import com.invenico.maas.members.model.MemberTerminationDetails;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.MembershipTerminationService;
 import lombok.RequiredArgsConstructor;
-import lombok.val;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,48 +27,47 @@ public class MembershipTerminationServiceImpl implements MembershipTerminationSe
     public void terminatePrincipalMembership(TerminateMembershipRequest request) {
         validate(request);
 
-        val member = memberService.findMemberByMemberNumber(request.getMemberNumber());
+        final Member member = memberService.findMemberByMemberNumber(request.getMemberNumber());
 
-        if (member.getStatus() == MemberStatus.TERMINATED) {
-            throw new InvalidRequestException("The member is already terminated");
+        if (member.getStatus() == MemberStatus.TERMINATED || member.getStatus() == MemberStatus.DECEASED) {
+            throw new InvalidRequestException("The member is already " + member.getStatus().name().toLowerCase() + ".");
         }
 
-        if (member.getStatus() == MemberStatus.DECEASED) {
-            throw new InvalidRequestException("The member is already deceased.");
-        }
+        final MemberTerminationDetails terminationDetails = fromRequest(
+                request.getTerminationDate(), request.getDocumentNumber());
 
-        val memberTermination = fromRequest(request.getTerminationDate(),
-                request.getDocumentNumber(), request.getDocumentNumber());
-
-        member.setTerminationDetails(memberTermination);
+        member.setTerminationDetails(terminationDetails);
         member.setStatus(MemberStatus.TERMINATED);
 
         memberService.save(member);
-
     }
 
     @Override
     public void terminateMembershipByPlan(TerminatePlanMembershipRequest request) {
         validate(request);
 
-        val members = memberService.findAllMembersByPlanId(request.getPlanId());
+        final List<Member> members = memberService.findAllMembersByPlanId(request.getPlanId());
+        if (members.isEmpty()) {
+            throw new RecordNotFoundException("No members found for the specified plan.");
+        }
 
-        val memberTermination = fromRequest(request.getTerminationDate(),
-                request.getDocumentNumber(), request.getDocumentNumber());
+        final MemberTerminationDetails terminationDetails = fromRequest(
+                request.getTerminationDate(), request.getReasonForTermination());
 
-        terminateMembership(members, memberTermination);
+        terminateMembership(members, terminationDetails);
     }
 
-    private void terminateMembership(List<Member> members,
-                                     MemberTerminationDetails memberTermination) {
-        val memberList = members.stream()
-                .filter(member -> member.getStatus() != MemberStatus.TERMINATED
-                        && member.getStatus() != MemberStatus.DECEASED)
+    private void terminateMembership(final List<Member> members,
+                                     final MemberTerminationDetails terminationDetails) {
+        final List<Member> updatedMembers = members.stream()
+                .filter(member -> member.getStatus() != MemberStatus.TERMINATED &&
+                        member.getStatus() != MemberStatus.DECEASED)
                 .peek(member -> {
-                    member.setTerminationDetails(memberTermination);
+                    member.setTerminationDetails(terminationDetails);
                     member.setStatus(MemberStatus.TERMINATED);
                 }).toList();
-        memberService.saveAll(memberList);
+
+        memberService.saveAll(updatedMembers);
     }
 
 }

@@ -17,7 +17,6 @@ import com.invenico.maas.members.repository.PlanRepository;
 import com.invenico.maas.members.service.BenefitService;
 import com.invenico.maas.members.service.PlanService;
 import lombok.extern.slf4j.Slf4j;
-import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -27,7 +26,6 @@ import java.util.List;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
-import static java.util.Objects.isNull;
 
 @Slf4j
 @Service
@@ -52,26 +50,38 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     public Plan createPlan(CreatePlanRequest request) {
         validate(request);
 
-        final Plan plan = new Plan();
+        boolean exists = planRepository.existsByNameAndCurrency(request.getName(), request.getCurrency());
+        if (exists) {
+            throw new InvalidRequestException("A plan with the same name and currency already exists.");
+        }
+
+        Plan plan = new Plan();
         plan.setName(request.getName());
         plan.setCurrency(request.getCurrency());
         plan.setPrice(request.getPrice());
         plan.setVisitLimitPerMonth(request.getVisitLimitPerMonth());
 
-        val persistedPlan = planRepository.save(plan);
-
-        return planRepository.save(persistedPlan);
+        return planRepository.save(plan);
     }
 
     @Override
     public Plan updatePlan(UpdatePlanRequest request) {
         validate(request);
 
-        val plan = findById(request.getId());
+        final Plan plan = findById(request.getId());
+
+        boolean isNameChanged = plan.getName() != request.getName();
+        boolean isCurrencyChanged = plan.getCurrency() != request.getCurrency();
+
+        if ((isNameChanged || isCurrencyChanged) &&
+                planRepository.existsByNameAndCurrency(request.getName(), request.getCurrency())) {
+            throw new InvalidRequestException("A plan with the same name and currency already exists.");
+        }
 
         updateEntity(plan, request);
         return planRepository.save(plan);
     }
+
 
     @Override
     public Page<Plan> findAllByCurrency(PageRequest pageRequest, Currency currency) {
@@ -82,38 +92,17 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     public PlanBenefitResponse createBenefit(CreatePlanBenefitRequest request) {
         validate(request);
 
-        if (!request.isUseGlobalLimit() && isNull(request.getBenefitLimit())) {
-            throw new InvalidRequestException("Benefit limit should be provided");
+        final Plan plan = findById(request.getPlanId());
+        final Benefit benefit = benefitService.findById(request.getBenefitId());
+
+        final PlanBenefitId id = new PlanBenefitId(plan, benefit); // use a constructor if supported
+
+        if (planBenefitRepository.existsById(id)) {
+            throw new InvalidRequestException("Benefit already assigned to the plan.");
         }
 
-        val plan = findById(request.getPlanId());
-        val benefit = benefitService.findById(request.getBenefitId());
-        PlanBenefitId id = new PlanBenefitId();
-        id.setBenefit(benefit);
-        id.setPlan(plan);
-
-        PlanBenefit planBenefit = new PlanBenefit();
-        planBenefit.setBenefitLimit(request.getBenefitLimit());
+        final PlanBenefit planBenefit = new PlanBenefit();
         planBenefit.setId(id);
-        planBenefit.setUseGlobalLimit(request.isUseGlobalLimit());
-
-        return PlanBenefitResponse.fromEntity(planBenefitRepository.save(planBenefit));
-    }
-
-    @Override
-    public PlanBenefitResponse updateBenefit(CreatePlanBenefitRequest request) {
-        validate(request);
-
-        if (!request.isUseGlobalLimit() && isNull(request.getBenefitLimit())) {
-            throw new InvalidRequestException("Benefit limit should be provided");
-        }
-
-        PlanBenefit planBenefit = planBenefitRepository.findByIdPlanIdAndIdBenefitId(request.getPlanId(),
-                        request.getBenefitId())
-                .orElseThrow(() -> new RecordNotFoundException("Plane benefit record not found"));
-
-        planBenefit.setBenefitLimit(request.getBenefitLimit());
-        planBenefit.setUseGlobalLimit(request.isUseGlobalLimit());
 
         return PlanBenefitResponse.fromEntity(planBenefitRepository.save(planBenefit));
     }

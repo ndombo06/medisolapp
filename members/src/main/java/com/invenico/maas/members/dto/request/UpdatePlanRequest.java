@@ -2,7 +2,7 @@ package com.invenico.maas.members.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.invenico.maas.members.enums.Currency;
-import jakarta.validation.constraints.NotBlank;
+import com.invenico.maas.members.enums.PlanType;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
@@ -14,8 +14,8 @@ public class UpdatePlanRequest {
     @JsonIgnore
     private Long id;
 
-    @NotBlank(message = "Plan name should be provided")
-    private String name;
+    @NotNull(message = "Plan name should be provided")
+    private PlanType name;
 
     @NotNull(message = "Currency should be provided")
     private Currency currency;

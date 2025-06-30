@@ -68,15 +68,6 @@ public class PlanRestController {
         return planService.createBenefit(request);
     }
 
-    @PutMapping("/{planId}/benefits/{benefitId}")
-    public PlanBenefitResponse updateBenefit(@PathVariable long planId,
-                                             @PathVariable long benefitId,
-                                             @RequestBody CreatePlanBenefitRequest request) {
-        request.setPlanId(planId);
-        request.setBenefitId(benefitId);
-        return planService.updateBenefit(request);
-    }
-
     @DeleteMapping("/{planId}/benefits/{benefitId}")
     public GenericResponse deleteBenefit(@PathVariable long planId,
                                          @PathVariable long benefitId) {

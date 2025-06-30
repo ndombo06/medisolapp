@@ -8,10 +8,10 @@ import com.invenico.maas.members.dto.response.PlanBenefitResponse;
 import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.model.Benefit;
 import com.invenico.maas.members.model.Plan;
-import com.invenico.maas.members.model.PlanBenefit;
-import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+
+import java.util.List;
 
 public interface PlanService extends ReadBaseService<Plan> {
     Plan createPlan(CreatePlanRequest request);
@@ -21,8 +21,6 @@ public interface PlanService extends ReadBaseService<Plan> {
     Page<Plan> findAllByCurrency(PageRequest pageRequest, Currency currency);
 
     PlanBenefitResponse createBenefit(CreatePlanBenefitRequest request);
-
-    PlanBenefitResponse updateBenefit(CreatePlanBenefitRequest request);
 
     void deleteBenefit(long planId, long benefitId);
 

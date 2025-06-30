@@ -19,7 +19,4 @@ public class TerminatePlanMembershipRequest {
   @NotBlank(message = "Reason for termination should be provided")
   private String reasonForTermination;
 
-  @NotBlank(message = "Document number should be provided")
-  private String documentNumber;
-
 }

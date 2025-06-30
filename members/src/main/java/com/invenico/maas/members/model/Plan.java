@@ -13,7 +13,12 @@ import java.util.Objects;
 @Getter
 @Setter
 @Entity
-@Table(name = "plan")
+@Table(
+        name = "plan",
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = {"currency", "name"})
+        }
+)
 public class Plan extends AbstractAuditingEntity {
 
     @Id
@@ -21,11 +26,11 @@ public class Plan extends AbstractAuditingEntity {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "name", length = 32, unique = true, nullable = false)
+    @Column(name = "name", length = 32, nullable = false)
     private PlanType name;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "currency", length = 16)
+    @Column(name = "currency", length = 16, nullable = false)
     private Currency currency;
 
     private BigDecimal price = BigDecimal.ZERO;
