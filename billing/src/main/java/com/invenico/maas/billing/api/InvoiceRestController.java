@@ -49,7 +49,8 @@ public class InvoiceRestController {
 
     @GetMapping("/member-profile/{page}/{size}")
     public Page<InvoiceResponse> getAllMemberInvoices(@PathVariable int page,
-                                                      @PathVariable int size) {
-        return invoiceService.findAllMemberInvoices(PageRequest.of(page, size));
+                                                      @PathVariable int size,
+                                                      @RequestParam(required = false) InvoiceStatus status) {
+        return invoiceService.findAllMemberInvoices(PageRequest.of(page, size), status);
     }
 }

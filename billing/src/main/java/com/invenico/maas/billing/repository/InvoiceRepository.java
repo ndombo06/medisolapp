@@ -15,4 +15,7 @@ public interface InvoiceRepository extends BaseRepository<Invoice> {
     Page<Invoice> findAllByStatus(InvoiceStatus status, Pageable pageRequest);
 
     Page<Invoice> findAllByMemberMemberNumber(String memberNumber, Pageable pageRequest);
+
+    Page<Invoice> findAllByMemberMemberNumberAndStatus(String memberNumber, InvoiceStatus status,
+                                                           Pageable pageRequest);
 }

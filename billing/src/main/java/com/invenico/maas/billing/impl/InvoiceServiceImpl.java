@@ -125,8 +125,12 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     @Override
-    public Page<InvoiceResponse> findAllMemberInvoices(final PageRequest pageRequest) {
+    public Page<InvoiceResponse> findAllMemberInvoices(final PageRequest pageRequest, InvoiceStatus status) {
         final String memberNumber = authenticatedUserUtil.getUsername();
+        if (status != null){
+            return invoiceRepository.findAllByMemberMemberNumberAndStatus(memberNumber, status, pageRequest)
+                    .map(this::getInvoiceResponse);
+        }
         return invoiceRepository.findAllByMemberMemberNumber(memberNumber, pageRequest)
                 .map(this::getInvoiceResponse);
     }

@@ -26,7 +26,7 @@ public interface InvoiceService {
 
     Invoice save(Invoice invoice);
 
-    Page<InvoiceResponse> findAllMemberInvoices(PageRequest pageRequest);
+    Page<InvoiceResponse> findAllMemberInvoices(PageRequest pageRequest, InvoiceStatus status);
 
     Invoice createMemberInvoice(Member member);
 
