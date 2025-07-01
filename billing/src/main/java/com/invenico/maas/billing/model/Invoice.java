@@ -44,6 +44,7 @@ public class Invoice extends AbstractAuditingEntity {
 
     private BigDecimal taxRate;
 
+    @Column(nullable = false)
     private BigDecimal total;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM", locale = "en_ZW", timezone = "Africa/Harare")

@@ -26,7 +26,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 @Service
 public class JwtTokenService {
 
-    private static final Duration JWT_TOKEN_VALIDITY = Duration.ofMinutes(30);
+    private static final Duration JWT_TOKEN_VALIDITY = Duration.ofHours(8);
 
     private final Algorithm hmac512;
     private final JWTVerifier verifier;

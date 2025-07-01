@@ -151,6 +151,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setStatus(InvoiceStatus.UNPAID);
         invoice.setSubTotal(subtotal);
         invoice.setEmail(member.getEmail());
+        invoice.setTotal(subtotal);
         invoice.setItems(items);
         invoice.setBilledTo(member.getName());
         invoice.setDueDate(LocalDate.now().plusMonths(1).minusDays(5));
