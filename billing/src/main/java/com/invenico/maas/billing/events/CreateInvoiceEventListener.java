@@ -31,6 +31,7 @@ public class CreateInvoiceEventListener implements ApplicationListener<CreateInv
                 .peek(invoiceItem -> invoiceItem.setInvoice(persistedInvoice))
                 .toList();
         persistedInvoice.setInvoiceNumber(String.format("%07d", persistedInvoice.getId()));
+        invoiceService.save(persistedInvoice);
         invoiceService.saveAll(invoiceItems);
     }
 }

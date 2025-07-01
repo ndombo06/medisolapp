@@ -55,7 +55,9 @@ public class Payment extends AbstractAuditingEntity {
 
     private String gatewayTransactionStatus;
 
+    private String gatewayResponseMessage;
 
+    private String gatewayResponseCode;
 
     private String transactionReference;
 

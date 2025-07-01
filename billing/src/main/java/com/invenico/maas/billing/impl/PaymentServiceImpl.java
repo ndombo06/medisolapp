@@ -47,6 +47,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static com.invenico.maas.billing.enums.InvoiceStatus.*;
+import static com.invenico.maas.billing.enums.PaymentStatus.PROCESSING;
 import static com.invenico.maas.billing.enums.PaymentStatus.SUCCESS;
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static java.util.Objects.nonNull;
@@ -135,13 +136,12 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setInvoice(invoice);
         payment.setPaymentStatus(PaymentStatus.PROCESSING);
         payment.setPaymentType(PaymentType.MEMBER_SUBSCRIPTION);
+        payment.setTransactionReference(UUID.randomUUID().toString());
+
+        payment = paymentRepository.save(payment);
 
         final PaymentGatewayRequest paymentGatewayRequest =
                 getPaymentGatewayRequest(request, payment, invoice, member);
-
-        payment.setTransactionReference(paymentGatewayRequest.getOrderReference());
-
-        payment = paymentRepository.save(payment);
 
         try {
             final PaymentGatewayResponse response =
@@ -155,6 +155,8 @@ public class PaymentServiceImpl implements PaymentService {
             member.setAllocation(allocation);
             memberService.save(member);
 
+            payment.setGatewayResponseMessage(response.getResponseMessage());
+            payment.setGatewayResponseCode(response.getResponseCode());
             payment.setPaymentUrl(response.getPaymentUrl());
             payment.setGatewayTransactionReference(response.getTransactionReference());
             paymentRepository.save(payment);
@@ -203,17 +205,18 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setCurrency(CURRENCY);
         payment.setPaymentType(PaymentType.VENDOR_REGISTRATION);
         payment.setPaymentStatus(PaymentStatus.PROCESSING);
-
-        final PaymentGatewayRequest paymentGatewayRequest = getPaymentGatewayRequest(payment, vendor);
-
-        payment.setTransactionReference(paymentGatewayRequest.getOrderReference());
+        payment.setTransactionReference(UUID.randomUUID().toString());
 
         payment = paymentRepository.save(payment);
+
+        final PaymentGatewayRequest paymentGatewayRequest = getPaymentGatewayRequest(payment, vendor);
 
         try {
             final PaymentGatewayResponse response = initiatePaymentGateway(paymentGatewayRequest, null);
             payment.setPaymentUrl(response.getPaymentUrl());
             payment.setGatewayTransactionReference(response.getTransactionReference());
+            payment.setGatewayResponseMessage(response.getResponseMessage());
+            payment.setGatewayResponseCode(response.getResponseCode());
             paymentRepository.save(payment);
 
             return PaymentProcessingResponse.builder()
@@ -269,18 +272,19 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setInvoice(invoice);
         payment.setPaymentStatus(PaymentStatus.PROCESSING);
         payment.setPaymentType(PaymentType.VENDOR_SUBSCRIPTION);
-
-        final PaymentGatewayRequest paymentGatewayRequest = getPaymentGatewayRequest(payment, vendor);
-
-        payment.setTransactionReference(paymentGatewayRequest.getOrderReference());
+        payment.setTransactionReference(UUID.randomUUID().toString());
 
         payment = paymentRepository.save(payment);
 
+        final PaymentGatewayRequest paymentGatewayRequest = getPaymentGatewayRequest(payment, vendor);
+
+
         try {
             final PaymentGatewayResponse response = initiatePaymentGateway(paymentGatewayRequest, null);
-
             payment.setPaymentUrl(response.getPaymentUrl());
             payment.setGatewayTransactionReference(response.getTransactionReference());
+            payment.setGatewayResponseMessage(response.getResponseMessage());
+            payment.setGatewayResponseCode(response.getResponseCode());
             paymentRepository.save(payment);
 
             return PaymentProcessingResponse.builder()
@@ -343,8 +347,9 @@ public class PaymentServiceImpl implements PaymentService {
     private PaymentGatewayRequest getPaymentGatewayRequest(final MakeInvoicePaymentRequest request,
                                                            final Payment payment, final Invoice invoice,
                                                            final Member member) {
+        log.info("---> Result url: {}", paymentProperties.getResultUrl());
         final PaymentGatewayRequest paymentGatewayRequest = new PaymentGatewayRequest();
-        paymentGatewayRequest.setOrderReference(payment.getId() + "-" + invoice.getInvoiceNumber());
+        paymentGatewayRequest.setOrderReference(payment.getTransactionReference());
         paymentGatewayRequest.setAmount(request.getAmount());
         paymentGatewayRequest.setReturnUrl(paymentProperties.getMemberReturnUrl());
         paymentGatewayRequest.setResultUrl(paymentProperties.getResultUrl());
@@ -361,7 +366,7 @@ public class PaymentServiceImpl implements PaymentService {
     private PaymentGatewayRequest getPaymentGatewayRequest(final Payment payment,
                                                            final VendorResponse vendor) {
         final PaymentGatewayRequest paymentGatewayRequest = new PaymentGatewayRequest();
-        paymentGatewayRequest.setOrderReference(payment.getId() + "-" + UUID.randomUUID());
+        paymentGatewayRequest.setOrderReference(payment.getTransactionReference());
         paymentGatewayRequest.setAmount(payment.getAmount());
         paymentGatewayRequest.setReturnUrl(paymentProperties.getMemberReturnUrl());
         paymentGatewayRequest.setResultUrl(paymentProperties.getResultUrl());
@@ -407,9 +412,19 @@ public class PaymentServiceImpl implements PaymentService {
 
         //TODO handle differences in currencies
         BigDecimal totalPaidAmount = BigDecimal.ZERO;
+
         val payments = findAllPaymentsByInvoiceId(invoice.getId());
+
+        final boolean anyProcessingPayment = payments.stream()
+                .anyMatch(paymentResponse -> paymentResponse.getPaymentStatus() == PROCESSING);
+
+        if (anyProcessingPayment) {
+            throw new InvalidRequestException("Another payment transaction is still in progress");
+        }
+
         if (!isEmpty(payments)) {
             totalPaidAmount = payments.stream()
+                    .filter(paymentResponse -> paymentResponse.getPaymentStatus() == SUCCESS)
                     .map(PaymentResponse::getAmount)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
