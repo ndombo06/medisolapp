@@ -17,7 +17,7 @@ public class PaymentStatusResponse {
     private String currency;
     private String paymentOption;
     private String status;
-    private String createdDate;
+    //private String createdDate;
     private String returnUrl;
     private String resultUrl;
     private BigDecimal clientFee;
