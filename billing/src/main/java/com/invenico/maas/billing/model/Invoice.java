@@ -65,6 +65,7 @@ public class Invoice extends AbstractAuditingEntity {
 
     private String email;
 
+    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private Currency currency;
 

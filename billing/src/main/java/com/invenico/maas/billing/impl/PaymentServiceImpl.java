@@ -83,38 +83,6 @@ public class PaymentServiceImpl implements PaymentService {
 
     private static final String REG_DESCRIPTION = "Registration fee";
 
-    private void validateInvoice(Invoice invoice, BigDecimal amount) {
-        if (CANCELLED == invoice.getStatus()) {
-            throw new InvalidRequestException("The invoice has been cancelled");
-        }
-
-        if (PAID == invoice.getStatus()) {
-            throw new InvalidRequestException("The invoice has been payment");
-        }
-
-        //TODO handle differences in currencies
-        BigDecimal totalPaidAmount = BigDecimal.ZERO;
-        val payments = findAllPaymentsByInvoiceId(invoice.getId());
-        if (!isEmpty(payments)) {
-            totalPaidAmount = payments.stream()
-                    .map(PaymentResponse::getAmount)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-        }
-
-        val newTotalAmount = totalPaidAmount.add(amount);
-        if (newTotalAmount.compareTo(invoice.getTotal()) > 0) {
-            throw new InvalidRequestException("Total paid amount exceed expected amount of : " + invoice.getTotal());
-        }
-
-        if (newTotalAmount.compareTo(invoice.getTotal()) == 0) {
-            invoice.setStatus(PAID);
-        }
-
-        if (newTotalAmount.compareTo(invoice.getTotal()) < 0) {
-            invoice.setStatus(PARTIALLY_PAID);
-        }
-    }
-
     private List<PaymentResponse> findAllPaymentsByInvoiceId(Long invoiceId) {
         return paymentRepository.findAllByInvoiceId(invoiceId)
                 .stream()
@@ -154,9 +122,7 @@ public class PaymentServiceImpl implements PaymentService {
         Invoice invoice = invoiceService.findInvoice(request.getInvoiceId());
         validateInvoice(invoice, request.getAmount());
 
-        final String memberNumber = authenticatedUserUtil.getUsername();
-
-        val member = memberService.findMemberByMemberNumber(memberNumber);
+        val member = invoice.getMember();
 
         invoice = invoiceService.save(invoice);
 
@@ -428,5 +394,37 @@ public class PaymentServiceImpl implements PaymentService {
                             serviceProviderId);
                     return paymentProperties.toCredentials();
                 });
+    }
+
+    private void validateInvoice(Invoice invoice, BigDecimal amount) {
+        if (CANCELLED == invoice.getStatus()) {
+            throw new InvalidRequestException("The invoice has been cancelled");
+        }
+
+        if (PAID == invoice.getStatus()) {
+            throw new InvalidRequestException("The invoice has been payment");
+        }
+
+        //TODO handle differences in currencies
+        BigDecimal totalPaidAmount = BigDecimal.ZERO;
+        val payments = findAllPaymentsByInvoiceId(invoice.getId());
+        if (!isEmpty(payments)) {
+            totalPaidAmount = payments.stream()
+                    .map(PaymentResponse::getAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+        }
+
+        val newTotalAmount = totalPaidAmount.add(amount);
+        if (newTotalAmount.compareTo(invoice.getTotal()) > 0) {
+            throw new InvalidRequestException("Total paid amount exceed expected amount of : " + invoice.getTotal());
+        }
+
+        if (newTotalAmount.compareTo(invoice.getTotal()) == 0) {
+            invoice.setStatus(PAID);
+        }
+
+        if (newTotalAmount.compareTo(invoice.getTotal()) < 0) {
+            invoice.setStatus(PARTIALLY_PAID);
+        }
     }
 }

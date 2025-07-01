@@ -127,7 +127,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Override
     public Page<InvoiceResponse> findAllMemberInvoices(final PageRequest pageRequest, InvoiceStatus status) {
         final String memberNumber = authenticatedUserUtil.getUsername();
-        if (status != null){
+        if (status != null) {
             return invoiceRepository.findAllByMemberMemberNumberAndStatus(memberNumber, status, pageRequest)
                     .map(this::getInvoiceResponse);
         }
@@ -156,6 +156,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setBilledTo(member.getName());
         invoice.setDueDate(LocalDate.now().plusMonths(1).minusDays(5));
         invoice.setInvoicingDate(LocalDate.now());
+        invoice.setCurrency(member.getPlan().getCurrency());
 
         return invoice;
     }
