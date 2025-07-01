@@ -330,12 +330,14 @@ public class PaymentServiceImpl implements PaymentService {
                 }
             }
 
-            final VendorResponse vendor = vendorService.getVendorById(payment.getVendorId());
-            if (vendor != null) {
-                final VendorStatus vendorStatus = (paymentStatus == SUCCESS)
-                        ? VendorStatus.PENDING_APPROVAL
-                        : VendorStatus.PAYMENT_PENDING;
-                vendorService.updateVendorStatus(vendor.getId(), vendorStatus);
+            if (payment.getVendorId() != null) {
+                final VendorResponse vendor = vendorService.getVendorById(payment.getVendorId());
+                if (vendor != null) {
+                    final VendorStatus vendorStatus = (paymentStatus == SUCCESS)
+                            ? VendorStatus.PENDING_APPROVAL
+                            : VendorStatus.PAYMENT_PENDING;
+                    vendorService.updateVendorStatus(vendor.getId(), vendorStatus);
+                }
             }
 
         } catch (Exception e) {
