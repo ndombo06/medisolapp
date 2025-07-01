@@ -5,7 +5,6 @@ import lombok.Data;
 import lombok.ToString;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @ToString
 @Data
@@ -18,7 +17,7 @@ public class PaymentStatusResponse {
     private String currency;
     private String paymentOption;
     private String status;
-    private LocalDateTime createdDate;
+    private String createdDate;
     private String returnUrl;
     private String resultUrl;
     private BigDecimal clientFee;
