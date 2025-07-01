@@ -21,7 +21,7 @@ public class ObjectMap {
         try {
             return objectMapper.convertValue(input, mappedClass);
         } catch (Exception e) {
-            log.error("---> Failed to read request due to : {}", e.getMessage());
+            log.error("---> Failed to read request due to : {}", e.getMessage(), e);
             throw new InvalidRequestException("Failed to read request");
         }
     }

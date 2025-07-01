@@ -5,13 +5,14 @@ import com.invenico.maas.billing.dto.request.MakeVendorInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
-import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
 import com.invenico.maas.billing.service.PaymentService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+@Slf4j
 @RestController
 @RequestMapping("/v1/payments")
 public class PaymentRestController {
@@ -77,8 +78,9 @@ public class PaymentRestController {
     }
 
     @PostMapping("/webhook")
-    public void receiveWebhook(@RequestBody PaymentStatusResponse response) {
-        paymentService.processPaymentResponse(response);
+    public void receiveWebhook(@RequestBody Object response) {
+        log.info("--> Webhook received: {}", response);
+      // paymentService.processPaymentResponse(response);
     }
 
 }

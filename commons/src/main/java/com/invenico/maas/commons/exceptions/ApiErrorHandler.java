@@ -65,7 +65,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(apiResponse, new HttpHeaders(), HttpStatus.BAD_REQUEST);
     }
 
-    @ExceptionHandler({IllegalStateException.class})
+    /*@ExceptionHandler({IllegalStateException.class})
     public ResponseEntity<ApiResponse> handleRecordMissingRecordsException(IllegalStateException ex) {
 
         log.error(MESSAGE, ex.getLocalizedMessage());
@@ -73,7 +73,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
                 ApiResponse.with(HttpStatus.UNAUTHORIZED.value(), ex.getLocalizedMessage());
         return new ResponseEntity<>(apiResponse, new HttpHeaders(), HttpStatus.BAD_REQUEST);
     }
-
+*/
     @ExceptionHandler({ConstraintViolationException.class})
     public ResponseEntity<Object> handleConstraintViolation(ConstraintViolationException ex) {
 
