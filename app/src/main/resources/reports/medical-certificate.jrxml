@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.17.0-6d93193241dd8cc42629e188b94f9e0bc5722efd  -->
+<!-- Created with Jaspersoft Studio version 6.21.3.final using JasperReports Library version 6.21.3-4a3078d20785ebe464f18037d738d12fc98c13cf  -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="medical-certificate" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="3d4f02d6-81c5-4e7e-9b73-14661b8251e5">
 	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Maas"/>
 	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
@@ -62,24 +62,20 @@
 		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Maas"/>
 		<parameter name="memberId" class="java.lang.Long"/>
 		<queryString language="SQL">
-			<![CDATA[select b.name                                                        as benefitName,
-       IF(m.member_number is null, d.member_number, m.member_number) as dependent,
-       IF(mwp.end_date < now(), concat_ws(' ', 'O months left of',
-                                          period_diff(date_format(mwp.end_date, '%Y%m'),
-                                                      date_format(mwp.start_date, '%Y%m')),
-                                          'months waiting period'),
-          concat_ws(' ', period_diff(date_format(mwp.end_date, '%Y%m'), date_format(now(), '%Y%m')),
-                    'months left of',
-                    period_diff(date_format(mwp.end_date, '%Y%m'), date_format(mwp.start_date, '%Y%m')),
-                    'months waiting period'))                        as waitingPeriod
-
-from member_waiting_period mwp
-         left join benefit b on b.id = mwp.benefit_id
-         left join dependent d on d.id = mwp.dependent_id
-         left join member m on m.id = mwp.member_id
-         
-         WHERE  (mwp.member_id = $P{memberId} ) OR  (mwp.dependent_id in (select d1.id  from dependent d1 where d1.member_id = $P{memberId}))
-]]>
+			<![CDATA[SELECT m.member_number AS dependent,
+       b.name          AS benefitName,
+       ''              as waitingPeriod
+FROM member m
+         JOIN
+     member primary_member
+     ON primary_member.id = $P{memberId} AND primary_member.relationship = 'SELF'
+         JOIN
+     plan_benefit pb ON pb.plan_id = primary_member.plan_id
+         JOIN
+     benefit b ON b.id = pb.benefit_id
+WHERE m.id = primary_member.id                -- primary member
+   OR m.household_head_id = primary_member.id -- dependents
+ORDER BY m.member_number]]>
 		</queryString>
 		<field name="benefitName" class="java.lang.String">
 			<property name="com.jaspersoft.studio.field.name" value="name"/>
@@ -106,13 +102,13 @@ from member_waiting_period mwp
 			<![CDATA[select d.id_number     as beneficiaryIdNumber,
        d.member_number as beneficiaryNo,
        d.first_name    as beneficiaryFirstName,
-       d.last_name     as beneficiaryLastName,
+       d.surname       as beneficiaryLastName,
        d.relationship  as beneficiaryRelationship,
        dp.name         as beneficiaryPlanName
-from dependent d
+from member d
          left join plan dp on d.plan_id = dp.id
-         
-         where d.member_id = $P{memberId}]]>
+
+where d.household_head_id = $P{memberId}]]>
 		</queryString>
 		<field name="beneficiaryNo" class="java.lang.String">
 			<property name="com.jaspersoft.studio.field.name" value="member_number"/>
@@ -149,7 +145,7 @@ from dependent d
 	<parameter name="memberId" class="java.lang.String"/>
 	<queryString>
 		<![CDATA[select m.member_number                                   as membershipNumber,
-       concat_ws(' ', m.title, m.surname, m.first_name)  as memberHeaderName,
+       concat_ws(' ', m.surname, m.first_name)           as memberHeaderName,
        m.first_name                                      as firstName,
        m.surname                                         as lastName,
        m.physical_address_city                           as city,
@@ -159,15 +155,16 @@ from dependent d
        mp.name                                           as planName,
        m.join_date                                       as registrationDate,
        concat_ws('', date_format(now(), '%Y%m%d'), m.id) as certificateReference,
-       0                                                 as monthlyContribution,
-       IF(e.name is null, 'SELF', e.name)                as payer,
+       concat_ws(' ', p.currency,p.price)                                                as monthlyContribution,
+       'SELF'                                            as payer,
        m.id                                              as id
 
 
 from member m
          left join plan mp on m.plan_id = mp.id
-         left join employer e on m.employer_id = e.id
-where m.id = $P{memberId};]]>
+         left join plan p on m.plan_id = p.id
+where m.relationship = 'SELF'
+  and m.id = $P{memberId};]]>
 	</queryString>
 	<field name="membershipNumber" class="java.lang.String"/>
 	<field name="memberHeaderName" class="java.lang.String"/>
@@ -181,7 +178,7 @@ where m.id = $P{memberId};]]>
 	<field name="IdentityNumber" class="java.lang.String"/>
 	<field name="planName" class="java.lang.String"/>
 	<field name="payer" class="java.lang.String"/>
-	<field name="monthlyContribution" class="java.math.BigDecimal"/>
+	<field name="monthlyContribution" class="java.lang.String"/>
 	<field name="id" class="java.lang.Long"/>
 	<background>
 		<band splitType="Stretch"/>
@@ -193,7 +190,7 @@ where m.id = $P{memberId};]]>
 				<imageExpression><![CDATA[$P{logo}]]></imageExpression>
 			</image>
 			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
-				<reportElement x="30" y="69" width="250" height="20" uuid="b9205b9f-017b-406d-bb2a-e3c069d06f6e">
+				<reportElement x="0" y="69" width="253" height="20" uuid="b9205b9f-017b-406d-bb2a-e3c069d06f6e">
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
 				</reportElement>
 				<textElement>
@@ -202,7 +199,7 @@ where m.id = $P{memberId};]]>
 				<textFieldExpression><![CDATA[$F{membershipNumber}]]></textFieldExpression>
 			</textField>
 			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
-				<reportElement x="30" y="89" width="250" height="20" uuid="72d0b561-379f-4444-a7e0-2f41a7bee958">
+				<reportElement x="0" y="89" width="253" height="20" uuid="72d0b561-379f-4444-a7e0-2f41a7bee958">
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
 				</reportElement>
 				<textElement>
@@ -211,7 +208,7 @@ where m.id = $P{memberId};]]>
 				<textFieldExpression><![CDATA[$F{memberHeaderName}]]></textFieldExpression>
 			</textField>
 			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
-				<reportElement x="30" y="109" width="250" height="20" uuid="d8fb33fd-df88-425c-98ec-fadfbc7c630c">
+				<reportElement x="0" y="109" width="253" height="20" uuid="d8fb33fd-df88-425c-98ec-fadfbc7c630c">
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
 				</reportElement>
 				<textElement>
@@ -220,7 +217,7 @@ where m.id = $P{memberId};]]>
 				<textFieldExpression><![CDATA[$F{street}]]></textFieldExpression>
 			</textField>
 			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
-				<reportElement x="30" y="129" width="250" height="20" uuid="1e065872-5aa6-443c-946d-4d08599d3d9b">
+				<reportElement x="0" y="129" width="253" height="20" uuid="1e065872-5aa6-443c-946d-4d08599d3d9b">
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
 				</reportElement>
 				<textElement>
@@ -229,7 +226,7 @@ where m.id = $P{memberId};]]>
 				<textFieldExpression><![CDATA[$F{suburb}]]></textFieldExpression>
 			</textField>
 			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
-				<reportElement x="30" y="149" width="250" height="20" uuid="64dbedb9-841d-47f4-9a2e-b326e84e2c08">
+				<reportElement x="0" y="149" width="253" height="20" uuid="64dbedb9-841d-47f4-9a2e-b326e84e2c08">
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
 				</reportElement>
 				<textElement>
@@ -451,7 +448,7 @@ where m.id = $P{memberId};]]>
 		</band>
 	</title>
 	<detail>
-		<band height="361" splitType="Stretch">
+		<band height="267" splitType="Stretch">
 			<componentElement>
 				<reportElement x="0" y="37" width="555" height="58" uuid="6c57111a-354f-436d-a541-501198709535">
 					<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
@@ -794,20 +791,6 @@ where m.id = $P{memberId};]]>
 				</jr:table>
 			</componentElement>
 			<staticText>
-				<reportElement positionType="Float" x="0" y="286" width="555" height="17" uuid="ac18165d-34c9-455a-be59-2bfcceed93d0"/>
-				<textElement>
-					<font size="14"/>
-				</textElement>
-				<text><![CDATA[Yours sincerely]]></text>
-			</staticText>
-			<staticText>
-				<reportElement positionType="Float" x="0" y="333" width="555" height="20" uuid="19d615e2-5642-467a-82cb-4445f53cde5c"/>
-				<textElement>
-					<font size="14"/>
-				</textElement>
-				<text><![CDATA[MEMBERSHIP DEPARTMENT]]></text>
-			</staticText>
-			<staticText>
 				<reportElement x="0" y="1" width="555" height="20" uuid="276c41c8-4af3-4ab8-ab44-410a7d21d8c4">
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
 				</reportElement>
@@ -819,9 +802,6 @@ where m.id = $P{memberId};]]>
 			</staticText>
 		</band>
 	</detail>
-	<pageFooter>
-		<band height="54" splitType="Stretch"/>
-	</pageFooter>
 	<summary>
 		<band height="42" splitType="Stretch"/>
 	</summary>

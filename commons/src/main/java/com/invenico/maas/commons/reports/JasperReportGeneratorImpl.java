@@ -43,7 +43,7 @@ public class JasperReportGeneratorImpl implements JasperReportGenerator {
 
     @Override
     public InputStream getLogo() throws IOException {
-        ClassPathResource resource = new ClassPathResource("reports/logo.png");
+        ClassPathResource resource = new ClassPathResource("reports/logofile.jpeg");
         return resource.getInputStream();
     }
 
