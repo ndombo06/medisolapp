@@ -88,7 +88,7 @@ email3:
   signature: "https://my.jugaad.co.zw"
 
 cron:
-  member-billing-job: "0 0 1 10 * *"
+
 
 payment-gateway:
   url: https://zbnet.zb.co.zw/wallet_sandbox_api/payments-gateway

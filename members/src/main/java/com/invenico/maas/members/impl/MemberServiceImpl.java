@@ -249,6 +249,11 @@ public class MemberServiceImpl implements MemberService {
         return memberRepository.findAllByHouseholdHeadId(memberId);
     }
 
+    @Override
+    public Page<Member> findAllPrimaryMembers(final PageRequest pageRequest) {
+        return memberRepository.findAllByHouseholdHeadIdIsNull(pageRequest);
+    }
+
     private User createUserAccount(final Member member) {
         val group = groupService.findByName(SystemGroups.MEMBER.name());
 

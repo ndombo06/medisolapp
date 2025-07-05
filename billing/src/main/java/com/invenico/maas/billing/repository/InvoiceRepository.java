@@ -18,4 +18,6 @@ public interface InvoiceRepository extends BaseRepository<Invoice> {
 
     Page<Invoice> findAllByMemberMemberNumberAndStatus(String memberNumber, InvoiceStatus status,
                                                            Pageable pageRequest);
+
+    boolean existsByMemberIdAndPeriodBilled(Long memberId, String billingPeriodKey);
 }

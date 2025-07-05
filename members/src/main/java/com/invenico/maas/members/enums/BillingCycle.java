@@ -1,6 +1,6 @@
 package com.invenico.maas.members.enums;
 
-public enum PlanCycle {
+public enum BillingCycle {
     MONTHLY,
     QUARTERLY,
     HALF_YEARLY,

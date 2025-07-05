@@ -53,4 +53,6 @@ public interface MemberService {
     List<Member> findAll();
 
     List<Member> findAllDependentsByMemberId(Long memberId);
+
+    Page<Member> findAllPrimaryMembers(PageRequest pageRequest);
 }

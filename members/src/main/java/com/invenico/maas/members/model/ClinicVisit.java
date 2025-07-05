@@ -1,24 +1,27 @@
 package com.invenico.maas.members.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.Currency;
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@EqualsAndHashCode(callSuper = true)
 @Entity
 @Data
-public class ClinicVisit {
+public class ClinicVisit extends AbstractAuditingEntity {
 
     @Id
     private String id;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
-    private LocalDate visitDate;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy HH:mm:ss", locale = "en_ZW", timezone = "Africa/Harare")
+    private LocalDateTime visitDate;
 
     private BigDecimal totalCost;
 
@@ -36,4 +39,6 @@ public class ClinicVisit {
 
     @Enumerated(EnumType.STRING)
     private Currency currencyCode;
+
+    private int visitNumber;
 }

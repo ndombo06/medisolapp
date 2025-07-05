@@ -1,5 +1,6 @@
 package com.invenico.maas.members.impl;
 
+import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.members.dto.request.ClinicVisitRequest;
 import com.invenico.maas.members.dto.response.ClinicVisitResponse;
@@ -12,6 +13,7 @@ import com.invenico.maas.members.repository.ClinicVisitRepository;
 import com.invenico.maas.members.service.ClinicVisitService;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.ServiceProviderService;
+import com.invenico.maas.members.utils.BillingCycleUtil;
 import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.UserService;
@@ -21,6 +23,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -47,13 +51,33 @@ public class ClinicVisitServiceImpl implements ClinicVisitService {
     @Override
     public ClinicVisitResponse createVisit(final ClinicVisitRequest request) {
         validate(request);
-        final ClinicVisit visit = new ClinicVisit();
-        visit.setVisitDate(request.getVisitDate());
-        visit.setId(UUID.randomUUID().toString());
 
         final Member member = memberService.findById(request.getMemberId());
 
         final ServiceProvider serviceProvider = serviceProviderService.findById(request.getServiceProviderId());
+
+        // deduct a credit
+        if (member.getRemainingVisits() > 0) {
+            member.setRemainingVisits(member.getRemainingVisits() - 1);
+        } else {
+            throw new InvalidRequestException(
+                    "No visits remaining. Please pay membership subscription.");
+        }
+
+        final LocalDate today = LocalDate.now();
+        final LocalDate start = BillingCycleUtil.cycleStart(today, member.getPlan().getBillingCycle());
+        final LocalDate next = BillingCycleUtil.nextCycleStart(start, member.getPlan().getBillingCycle());
+
+        final long count = clinicVisitRepository.countByMemberAndVisitDateTimeBetween(
+                member,
+                start.atStartOfDay(),
+                next.atStartOfDay()
+        );
+
+        final ClinicVisit visit = new ClinicVisit();
+        visit.setVisitDate(request.getVisitDate().atTime(LocalTime.now()));
+        visit.setId(UUID.randomUUID().toString());
+        visit.setVisitNumber((int) count + 1);
 
         visit.setMember(member);
         visit.setServiceProvider(serviceProvider);

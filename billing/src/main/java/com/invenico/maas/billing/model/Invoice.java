@@ -47,8 +47,7 @@ public class Invoice extends AbstractAuditingEntity {
     @Column(nullable = false)
     private BigDecimal total;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM", locale = "en_ZW", timezone = "Africa/Harare")
-    private String monthBilled;
+    private String periodBilled;
 
     @Transient
     private List<InvoiceItem> items;

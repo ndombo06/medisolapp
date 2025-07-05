@@ -25,7 +25,6 @@ import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -96,30 +95,6 @@ public class InvoiceServiceImpl implements InvoiceService {
         return invoiceResponse;
     }
 
-    private List<InvoiceItem> extractInvoiceItems(final Member member) {
-        final List<InvoiceItem> items = new ArrayList<>();
-
-        final List<Member> dependents = memberService.findAllDependentsByMemberId(member.getId());
-        if (!CollectionUtils.isEmpty(dependents)) {
-            dependents.stream()
-                    .map(this::createInvoiceItem)
-                    .forEach(items::add);
-        }
-
-        items.add(createInvoiceItem(member));
-
-        return items;
-    }
-
-    private InvoiceItem createInvoiceItem(final Member member) {
-        final BigDecimal amount = member.getPlan().getPrice();
-        return InvoiceItem.with(
-                member.getMemberNumber(),
-                member.getName(),
-                member.getPlan(),
-                amount);
-    }
-
     @Override
     public InvoiceResponse resendInvoice(Long invoiceId, HttpServletRequest servletRequest) {
         val invoice = invoiceRepository.findById(invoiceId)
@@ -156,7 +131,6 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         final Invoice invoice = new Invoice();
         invoice.setMember(member);
-        invoice.setMonthBilled(YearMonth.now().toString());
         invoice.setStatus(InvoiceStatus.UNPAID);
         invoice.setSubTotal(subtotal);
         invoice.setEmail(member.getEmail());
@@ -168,6 +142,30 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setCurrency(member.getPlan().getCurrency());
 
         return invoice;
+    }
+
+    private List<InvoiceItem> extractInvoiceItems(final Member member) {
+        final List<InvoiceItem> items = new ArrayList<>();
+
+        final List<Member> dependents = memberService.findAllDependentsByMemberId(member.getId());
+        if (!CollectionUtils.isEmpty(dependents)) {
+            dependents.stream()
+                    .map(this::createInvoiceItem)
+                    .forEach(items::add);
+        }
+
+        items.add(createInvoiceItem(member));
+
+        return items;
+    }
+
+    private InvoiceItem createInvoiceItem(final Member member) {
+        final BigDecimal amount = member.getPlan().getPrice();
+        return InvoiceItem.with(
+                member.getMemberNumber(),
+                member.getName(),
+                member.getPlan(),
+                amount);
     }
 
     @Override

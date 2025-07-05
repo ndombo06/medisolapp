@@ -7,17 +7,13 @@ import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.enums.Relationship;
 import com.invenico.maas.usermanager.model.User;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.DecimalMin;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import org.hibernate.Hibernate;
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 import java.util.Set;
 
@@ -80,11 +76,13 @@ public class Member extends AbstractAuditingEntity {
     @EqualsAndHashCode.Exclude
     private Plan plan;
 
-    @DecimalMin("0.00")
-    private BigDecimal balance;
+    private int remainingVisits;
 
-    @Embedded
-    private Allocation allocation;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
+    private LocalDate lastResetDate;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
+    private LocalDate nextBillingDate;
 
     @Enumerated(EnumType.STRING)
     private MemberStatus status;

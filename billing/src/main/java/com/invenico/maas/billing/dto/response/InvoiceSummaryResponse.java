@@ -16,7 +16,7 @@ public class InvoiceSummaryResponse {
 
     private BigDecimal total;
 
-    private String monthBilled;
+    private String periodBilled;
 
     private Currency currency;
 

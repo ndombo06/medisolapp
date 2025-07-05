@@ -1,5 +1,6 @@
 package com.invenico.maas.members.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.enums.Relationship;
@@ -7,7 +8,6 @@ import com.invenico.maas.members.model.Address;
 import com.invenico.maas.members.model.MemberTerminationDetails;
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
@@ -24,6 +24,7 @@ public class MemberResponse {
 
     private Gender gender;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDate dob;
 
     private Address physicalAddress;
@@ -40,8 +41,6 @@ public class MemberResponse {
 
     private PlanSummary plan;
 
-    private BigDecimal balance;
-
     private MemberStatus status;
 
     private MemberTerminationDetails terminationDetails;
@@ -53,4 +52,9 @@ public class MemberResponse {
     private String idFrontImageFileName;
 
     private String idBackImageFileName;
+
+    private int remainingVisits;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
+    private LocalDate nextBillingDate;
 }

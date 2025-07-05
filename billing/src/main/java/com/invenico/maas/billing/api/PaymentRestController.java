@@ -81,7 +81,11 @@ public class PaymentRestController {
     @PostMapping("/webhook")
     public void receiveWebhook(@RequestBody PaymentStatusResponse response) {
         log.info("--> Webhook received: {}", response);
-        paymentService.processPaymentResponse(response);
+        try {
+            paymentService.processPaymentResponse(response);
+        } catch (final Exception e) {
+            log.error("---> Webhook processing failed {}", e.getMessage());
+        }
     }
 
 }

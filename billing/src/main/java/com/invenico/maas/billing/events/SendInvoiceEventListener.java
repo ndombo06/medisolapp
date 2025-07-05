@@ -35,7 +35,7 @@ public class SendInvoiceEventListener extends EmailNotifierTemplate implements A
     @Override
     public void onApplicationEvent(SendInvoiceEvent event) {
 
-        Invoice invoice = event.getInvoice();
+        final Invoice invoice = event.getInvoice();
 
         try {
             Map<String, Object> parameters = new HashMap<>();
@@ -53,7 +53,7 @@ public class SendInvoiceEventListener extends EmailNotifierTemplate implements A
 
             subject = "New Invoice";
             emailFormatter.addParagraph("Please find attached your invoice");
-            attachments.add(new Attachment(invoice.getMonthBilled() + " invoice.pdf", file));
+            attachments.add(new Attachment(invoice.getPeriodBilled() + " invoice.pdf", file));
             name = invoice.getBilledTo();
             recipient.add(invoice.getEmail());
 

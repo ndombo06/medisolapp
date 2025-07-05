@@ -2,7 +2,7 @@ package com.invenico.maas.members.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.invenico.maas.members.enums.Currency;
-import com.invenico.maas.members.enums.PlanCycle;
+import com.invenico.maas.members.enums.BillingCycle;
 import com.invenico.maas.members.enums.PlanType;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -27,6 +27,6 @@ public class CreatePlanRequest {
     private int visitLimit = 6;
 
     @NotNull(message = "Billy cycle should be provided")
-    private PlanCycle billingCycle;
+    private BillingCycle billingCycle;
 
 }
