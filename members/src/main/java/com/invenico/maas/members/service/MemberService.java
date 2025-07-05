@@ -51,4 +51,6 @@ public interface MemberService {
     MemberResponse addImages(CreateMemberImagesRequest request);
 
     List<Member> findAll();
+
+    List<Member> findAllDependentsByMemberId(Long memberId);
 }

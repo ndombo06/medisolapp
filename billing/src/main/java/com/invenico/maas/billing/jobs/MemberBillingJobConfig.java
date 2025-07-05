@@ -70,7 +70,7 @@ public class MemberBillingJobConfig {
         return new JpaPagingItemReaderBuilder<Member>()
                 .name("Member")
                 .entityManagerFactory(entityManagerFactory)
-                .queryString("select i from Member i")
+                .queryString("select i from Member i where household_head_id is null")
                 .pageSize(1000)
                 .build();
     }

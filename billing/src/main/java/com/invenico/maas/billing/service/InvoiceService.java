@@ -20,8 +20,6 @@ public interface InvoiceService {
 
     Page<InvoiceResponse> findAll(InvoiceStatus status, PageRequest of);
 
-    void extractInvoiceItems(List<InvoiceItem> items, Member member);
-
     InvoiceResponse resendInvoice(Long invoiceId, HttpServletRequest servletRequest);
 
     Invoice save(Invoice invoice);

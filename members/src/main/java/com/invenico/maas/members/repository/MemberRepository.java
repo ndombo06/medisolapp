@@ -27,4 +27,6 @@ public interface MemberRepository extends BaseRepository<Member> {
     Page<Member> findAllByHouseholdHeadMemberNumber(String memberNumber, Pageable pageRequest);
 
     boolean existsByIdAndRelationship(Long idNumber, Relationship relationship);
+
+    List<Member> findAllByHouseholdHeadId(Long memberId);
 }

@@ -244,6 +244,11 @@ public class MemberServiceImpl implements MemberService {
         return memberRepository.findAll();
     }
 
+    @Override
+    public List<Member> findAllDependentsByMemberId(final Long memberId) {
+        return memberRepository.findAllByHouseholdHeadId(memberId);
+    }
+
     private User createUserAccount(final Member member) {
         val group = groupService.findByName(SystemGroups.MEMBER.name());
 

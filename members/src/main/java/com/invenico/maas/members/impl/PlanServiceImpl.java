@@ -55,11 +55,12 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
             throw new InvalidRequestException("A plan with the same name and currency already exists.");
         }
 
-        Plan plan = new Plan();
+        final Plan plan = new Plan();
         plan.setName(request.getName());
         plan.setCurrency(request.getCurrency());
         plan.setPrice(request.getPrice());
-        plan.setVisitLimitPerMonth(request.getVisitLimitPerMonth());
+        plan.setVisitLimit(request.getVisitLimit());
+        plan.setBillingCycle(request.getBillingCycle());
 
         return planRepository.save(plan);
     }

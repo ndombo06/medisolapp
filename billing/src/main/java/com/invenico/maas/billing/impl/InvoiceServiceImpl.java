@@ -1,8 +1,5 @@
 package com.invenico.maas.billing.impl;
 
-import static com.invenico.maas.commons.ObjectMap.mapToEntity;
-import static java.util.Objects.nonNull;
-
 import com.invenico.maas.billing.dto.response.InvoiceItemResponse;
 import com.invenico.maas.billing.dto.response.InvoiceResponse;
 import com.invenico.maas.billing.enums.InvoiceStatus;
@@ -12,18 +9,11 @@ import com.invenico.maas.billing.model.InvoiceItem;
 import com.invenico.maas.billing.repository.InvoiceItemRepository;
 import com.invenico.maas.billing.repository.InvoiceRepository;
 import com.invenico.maas.billing.service.InvoiceService;
-import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.members.model.Member;
+import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import jakarta.servlet.http.HttpServletRequest;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.YearMonth;
-import java.util.ArrayList;
-import java.util.List;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
@@ -31,6 +21,16 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.invenico.maas.commons.ObjectMap.mapToEntity;
+import static java.util.Objects.nonNull;
 
 @Slf4j
 @Service
@@ -44,6 +44,8 @@ public class InvoiceServiceImpl implements InvoiceService {
     private final ApplicationEventPublisher applicationEventPublisher;
 
     private final AuthenticatedUserUtil authenticatedUserUtil;
+
+    private final MemberService memberService;
 
     @Override
     public InvoiceResponse findInvoiceById(Long invoiceId) {
@@ -94,19 +96,28 @@ public class InvoiceServiceImpl implements InvoiceService {
         return invoiceResponse;
     }
 
-    @Override
-    public void extractInvoiceItems(List<InvoiceItem> items, Member member) {
+    private List<InvoiceItem> extractInvoiceItems(final Member member) {
+        final List<InvoiceItem> items = new ArrayList<>();
 
-        try {
-            val amount = member.getPlan().getPrice();
-
-            val invoiceItem = InvoiceItem.with(member.getMemberNumber(), member.getName(), member.getPlan(), amount);
-            items.add(invoiceItem);
-
-        } catch (InvalidRequestException e) {
-            log.info("---> Failed to generate invoice item for member number : [{}] due to : [{}] ",
-                    member.getMemberNumber(), e.getMessage());
+        final List<Member> dependents = memberService.findAllDependentsByMemberId(member.getId());
+        if (!CollectionUtils.isEmpty(dependents)) {
+            dependents.stream()
+                    .map(this::createInvoiceItem)
+                    .forEach(items::add);
         }
+
+        items.add(createInvoiceItem(member));
+
+        return items;
+    }
+
+    private InvoiceItem createInvoiceItem(final Member member) {
+        final BigDecimal amount = member.getPlan().getPrice();
+        return InvoiceItem.with(
+                member.getMemberNumber(),
+                member.getName(),
+                member.getPlan(),
+                amount);
     }
 
     @Override
@@ -139,11 +150,9 @@ public class InvoiceServiceImpl implements InvoiceService {
     public Invoice createMemberInvoice(final Member member) {
 
         log.info("---> Process invoice for member id [{}]", member.getId());
-        final List<InvoiceItem> items = new ArrayList<>();
+        final List<InvoiceItem> invoiceItems = extractInvoiceItems(member);
 
-        extractInvoiceItems(items, member);
-
-        final BigDecimal subtotal = items.stream().map(InvoiceItem::getAmount)
+        final BigDecimal subtotal = invoiceItems.stream().map(InvoiceItem::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         final Invoice invoice = new Invoice();
         invoice.setMember(member);
@@ -152,7 +161,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setSubTotal(subtotal);
         invoice.setEmail(member.getEmail());
         invoice.setTotal(subtotal);
-        invoice.setItems(items);
+        invoice.setItems(invoiceItems);
         invoice.setBilledTo(member.getName());
         invoice.setDueDate(LocalDate.now().plusMonths(1).minusDays(5));
         invoice.setInvoicingDate(LocalDate.now());

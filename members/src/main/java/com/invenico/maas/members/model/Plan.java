@@ -2,6 +2,7 @@ package com.invenico.maas.members.model;
 
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.Currency;
+import com.invenico.maas.members.enums.PlanCycle;
 import com.invenico.maas.members.enums.PlanType;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -35,7 +36,10 @@ public class Plan extends AbstractAuditingEntity {
 
     private BigDecimal price = BigDecimal.ZERO;
 
-    private int visitLimitPerMonth;
+    private int visitLimit;
+
+    @Enumerated(EnumType.STRING)
+    private PlanCycle billingCycle;
 
     @Override
     public boolean equals(Object o) {
