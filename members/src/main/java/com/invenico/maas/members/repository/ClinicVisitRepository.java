@@ -20,9 +20,5 @@ public interface ClinicVisitRepository extends JpaRepository<ClinicVisit, String
     Page<ClinicVisit> findAllByServiceProviderIdAndMemberMemberNumber(Long serviceProviderId,
                                                                       String memberNumber, Pageable pageable);
 
-    long countByMemberAndVisitDateTimeBetween(
-            Member member,
-            LocalDateTime start,
-            LocalDateTime end
-    );
+    long countByMemberAndVisitDateBetween(Member member, LocalDateTime start, LocalDateTime end);
 }

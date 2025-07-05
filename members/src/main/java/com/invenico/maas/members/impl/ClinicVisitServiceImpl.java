@@ -68,7 +68,7 @@ public class ClinicVisitServiceImpl implements ClinicVisitService {
         final LocalDate start = BillingCycleUtil.cycleStart(today, member.getPlan().getBillingCycle());
         final LocalDate next = BillingCycleUtil.nextCycleStart(start, member.getPlan().getBillingCycle());
 
-        final long count = clinicVisitRepository.countByMemberAndVisitDateTimeBetween(
+        final long count = clinicVisitRepository.countByMemberAndVisitDateBetween(
                 member,
                 start.atStartOfDay(),
                 next.atStartOfDay()
