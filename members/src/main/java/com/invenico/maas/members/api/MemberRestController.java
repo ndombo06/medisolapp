@@ -1,9 +1,6 @@
 package com.invenico.maas.members.api;
 
-import com.invenico.maas.members.dto.request.CreateDependentRequest;
-import com.invenico.maas.members.dto.request.CreateMemberImagesRequest;
-import com.invenico.maas.members.dto.request.CreateMemberRequest;
-import com.invenico.maas.members.dto.request.UpdateStatusRequest;
+import com.invenico.maas.members.dto.request.*;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
@@ -49,6 +46,13 @@ public class MemberRestController {
                                      @RequestBody CreateMemberImagesRequest request) {
         request.setMemberId(memberId);
         return memberService.addImages(request);
+    }
+
+    @PutMapping("/{memberId}/images/upload")
+    private MemberResponse uploadImage(@PathVariable Long memberId,
+                                       @RequestBody UploadMemberImagesRequest request) {
+        request.setMemberId(memberId);
+        return memberService.uploadImage(request);
     }
 
     @GetMapping("/{memberId}")

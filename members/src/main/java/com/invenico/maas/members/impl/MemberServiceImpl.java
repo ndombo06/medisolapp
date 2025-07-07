@@ -5,14 +5,12 @@ import com.invenico.maas.commons.PasswordGenerator;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
-import com.invenico.maas.members.dto.request.CreateDependentRequest;
-import com.invenico.maas.members.dto.request.CreateMemberImagesRequest;
-import com.invenico.maas.members.dto.request.CreateMemberRequest;
-import com.invenico.maas.members.dto.request.UpdateStatusRequest;
+import com.invenico.maas.members.dto.request.*;
 import com.invenico.maas.members.dto.response.BenefitSummary;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
+import com.invenico.maas.members.enums.FileTypes;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.mappers.MemberMapper;
@@ -103,6 +101,7 @@ public class MemberServiceImpl implements MemberService {
         member.setJoinDate(LocalDate.now());
         member.setServiceProvider(serviceProvider);
         member.setMemberNumber(generateMemberNumber());
+        member.setRelationship(SELF);
         val persistedMember = memberRepository.save(member);
 
         final User user = createUserAccount(persistedMember);
@@ -219,6 +218,7 @@ public class MemberServiceImpl implements MemberService {
         dependent.setPhysicalAddress(address);
         dependent.setHouseholdHead(householdHead);
         dependent.setMemberNumber(generateMemberNumber());
+        dependent.setRelationship(request.getRelationship());
         final Member savedDependent = memberRepository.save(dependent);
 
         return memberMapper.toResponse(savedDependent);
@@ -253,6 +253,28 @@ public class MemberServiceImpl implements MemberService {
     public Page<Member> findAllPrimaryMembers(final PageRequest pageRequest) {
         return memberRepository.findAllByHouseholdHeadIdIsNull(pageRequest);
     }
+
+    @Override
+    public MemberResponse uploadImage(final UploadMemberImagesRequest request) {
+        validate(request);
+
+        final Member member = memberRepository.findById(request.getMemberId())
+                .orElseThrow(() -> new RecordNotFoundException("Member profile not found"));
+
+        final String fileName = request.getFileName();
+        final FileTypes fileType = request.getFileType();
+
+        switch (fileType) {
+            case SELF_IMAGE -> member.setMemberImageFileName(fileName);
+            case ID_BACK_IMAGE -> member.setIdBackImageFileName(fileName);
+            case ID_FRONT_IMAGE -> member.setIdFrontImageFileName(fileName);
+            default -> throw new InvalidRequestException("Unsupported file type: " + fileType);
+        }
+
+        final Member updatedMember = memberRepository.save(member);
+        return memberMapper.toResponse(updatedMember);
+    }
+
 
     private User createUserAccount(final Member member) {
         val group = groupService.findByName(SystemGroups.MEMBER.name());

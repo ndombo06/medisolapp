@@ -1,9 +1,6 @@
 package com.invenico.maas.members.service;
 
-import com.invenico.maas.members.dto.request.CreateDependentRequest;
-import com.invenico.maas.members.dto.request.CreateMemberImagesRequest;
-import com.invenico.maas.members.dto.request.CreateMemberRequest;
-import com.invenico.maas.members.dto.request.UpdateStatusRequest;
+import com.invenico.maas.members.dto.request.*;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
@@ -55,4 +52,6 @@ public interface MemberService {
     List<Member> findAllDependentsByMemberId(Long memberId);
 
     Page<Member> findAllPrimaryMembers(PageRequest pageRequest);
+
+    MemberResponse uploadImage(UploadMemberImagesRequest request);
 }

@@ -56,6 +56,7 @@ public class Member extends AbstractAuditingEntity {
 
     private String mobileNumber;
 
+    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private Relationship relationship;
 
