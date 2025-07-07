@@ -1,5 +1,6 @@
 package com.invenico.maas.members.api;
 
+import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.*;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
@@ -42,14 +43,14 @@ public class MemberRestController {
     }
 
     @PutMapping("/{memberId}/images")
-    private MemberResponse addImages(@PathVariable Long memberId,
-                                     @RequestBody CreateMemberImagesRequest request) {
+    private GenericResponse addImages(@PathVariable Long memberId,
+                                      @RequestBody CreateMemberImagesRequest request) {
         request.setMemberId(memberId);
         return memberService.addImages(request);
     }
 
     @PutMapping("/{memberId}/images/upload")
-    private MemberResponse uploadImage(@PathVariable Long memberId,
+    private GenericResponse uploadImage(@PathVariable Long memberId,
                                        @RequestBody UploadMemberImagesRequest request) {
         request.setMemberId(memberId);
         return memberService.uploadImage(request);

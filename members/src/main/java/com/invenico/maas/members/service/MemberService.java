@@ -1,5 +1,6 @@
 package com.invenico.maas.members.service;
 
+import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.*;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
@@ -45,7 +46,7 @@ public interface MemberService {
 
     MemberResponse addDependent(CreateDependentRequest request);
 
-    MemberResponse addImages(CreateMemberImagesRequest request);
+    GenericResponse addImages(CreateMemberImagesRequest request);
 
     List<Member> findAll();
 
@@ -53,5 +54,5 @@ public interface MemberService {
 
     Page<Member> findAllPrimaryMembers(PageRequest pageRequest);
 
-    MemberResponse uploadImage(UploadMemberImagesRequest request);
+    GenericResponse uploadImage(UploadMemberImagesRequest request);
 }

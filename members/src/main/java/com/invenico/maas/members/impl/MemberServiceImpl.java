@@ -1,6 +1,7 @@
 package com.invenico.maas.members.impl;
 
 import com.invenico.maas.commons.BeanValidator;
+import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.commons.PasswordGenerator;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
@@ -225,7 +226,7 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public MemberResponse addImages(final CreateMemberImagesRequest request) {
+    public GenericResponse addImages(final CreateMemberImagesRequest request) {
         validate(request);
 
         final Member householdHead = memberRepository.findById(request.getMemberId())
@@ -235,8 +236,8 @@ public class MemberServiceImpl implements MemberService {
         householdHead.setIdBackImageFileName(request.getIdBackImageFileName());
         householdHead.setIdFrontImageFileName(request.getIdFrontImageFileName());
 
-        final Member savedMember = memberRepository.save(householdHead);
-        return memberMapper.toResponse(savedMember);
+        memberRepository.save(householdHead);
+        return new GenericResponse("Image successfully uploaded");
     }
 
     @Override
@@ -255,7 +256,7 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public MemberResponse uploadImage(final UploadMemberImagesRequest request) {
+    public GenericResponse uploadImage(final UploadMemberImagesRequest request) {
         validate(request);
 
         final Member member = memberRepository.findById(request.getMemberId())
@@ -271,8 +272,8 @@ public class MemberServiceImpl implements MemberService {
             default -> throw new InvalidRequestException("Unsupported file type: " + fileType);
         }
 
-        final Member updatedMember = memberRepository.save(member);
-        return memberMapper.toResponse(updatedMember);
+        memberRepository.save(member);
+        return new GenericResponse("Image successfully uploaded");
     }
 
 
