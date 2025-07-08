@@ -5,12 +5,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.Arrays;
-import java.util.List;
-
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpMethod;
 import org.springframework.lang.Nullable;
@@ -19,6 +13,11 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.ContentCachingRequestWrapper;
 import org.springframework.web.util.WebUtils;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.Arrays;
+import java.util.List;
 
 @Slf4j
 @Component
@@ -29,22 +28,21 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
 
     private static final List<String> IGNORED_METHOD = Arrays.asList(HttpMethod.OPTIONS.name(), HttpMethod.GET.name());
 
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
 
         if (IGNORED_METHOD.contains(request.getMethod())) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        HttpServletRequest requestToUse = request;
-        if (request instanceof ContentCachingRequestWrapper) {
-            requestToUse = new ContentCachingRequestWrapper(request, DEFAULT_MAX_PAYLOAD_LENGTH);
-        }
+        ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(request, DEFAULT_MAX_PAYLOAD_LENGTH);
 
-        String message = this.createMessage(requestToUse);
+        filterChain.doFilter(wrappedRequest, response);
+
+        String message = this.createMessage(wrappedRequest);
         log.info(message);
-
-        filterChain.doFilter(requestToUse, response);
     }
 
 
