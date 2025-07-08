@@ -58,6 +58,7 @@ public class User extends BaseEntity implements UserDetails {
     @JoinColumn(foreignKey = @ForeignKey(name = "FK_user_group"))
     private Group group;
 
+    @JsonIgnore
     private boolean passwordGenerated;
 
     @Column(name = "service_provider_id")
