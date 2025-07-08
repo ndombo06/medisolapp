@@ -1,0 +1,17 @@
+<configuration>
+    <!-- Your existing Logback configuration -->
+    <property name="LOG_FILE" value="./logs/maas-backend.log"/>
+
+    <conversionRule conversionWord="msg" converterClass="com.invenico.maas.commons.utils.MessageMaskingConverter" />
+    <conversionRule conversionWord="m" converterClass="com.invenico.maas.commons.utils.MessageMaskingConverter" />
+    <conversionRule conversionWord="message" converterClass="com.invenico.maas.commons.utils.MessageMaskingConverter" />
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml" />
+    <include resource="org/springframework/boot/logging/logback/file-appender.xml" />
+
+    <!-- Appenders, loggers, etc. -->
+    <root level="INFO">
+        <appender-ref ref="FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>
