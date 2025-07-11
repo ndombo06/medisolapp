@@ -192,7 +192,8 @@ public class InvoiceServiceImpl implements InvoiceService {
                 primaryMember.getId(), billingPeriodKey);
 
         final Optional<Invoice> unpaidInvoiceOpt = invoices.stream()
-                .filter(inv -> InvoiceStatus.UNPAID.equals(inv.getStatus()))
+                .filter(inv -> InvoiceStatus.UNPAID.equals(inv.getStatus()) ||
+                        InvoiceStatus.PAYMENT_FAILED.equals(inv.getStatus()))
                 .findFirst();
 
         final InvoiceItem dependentItem = createInvoiceItem(dependent);
