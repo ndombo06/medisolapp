@@ -4,6 +4,7 @@ import com.invenico.maas.billing.dto.response.InvoiceItemResponse;
 import com.invenico.maas.billing.dto.response.InvoiceResponse;
 import com.invenico.maas.billing.enums.InvoiceStatus;
 import com.invenico.maas.billing.events.SendInvoiceEvent;
+import com.invenico.maas.billing.mappers.InvoiceMapper;
 import com.invenico.maas.billing.model.Invoice;
 import com.invenico.maas.billing.model.InvoiceItem;
 import com.invenico.maas.billing.repository.InvoiceItemRepository;
@@ -49,6 +50,8 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     private final MemberService memberService;
 
+    private final InvoiceMapper invoiceMapper;
+
     @Override
     public InvoiceResponse findInvoiceById(Long invoiceId) {
 
@@ -85,7 +88,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     private InvoiceResponse getInvoiceResponse(Invoice invoice) {
-        val invoiceResponse = mapToEntity(invoice, InvoiceResponse.class);
+        val invoiceResponse = invoiceMapper.map(invoice);
 
         val invoiceItems = invoiceItemRepository.findAllByInvoice(invoice)
                 .stream()
