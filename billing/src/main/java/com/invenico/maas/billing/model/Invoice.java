@@ -13,6 +13,7 @@ import lombok.ToString;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -67,6 +68,13 @@ public class Invoice extends AbstractAuditingEntity {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private Currency currency;
+
+    public List<InvoiceItem> getItems() {
+        if (items == null) {
+            items = new ArrayList<>();
+        }
+        return items;
+    }
 
     @Override
     public boolean equals(Object o) {
