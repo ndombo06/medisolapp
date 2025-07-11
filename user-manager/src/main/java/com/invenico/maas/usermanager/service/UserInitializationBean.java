@@ -19,7 +19,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class UserInitializationBean implements InitializingBean {
 
     private final UserRepository userRepository;
-    private final UserPermissionRepository userPermissionRepository;
 
     private final GroupRepository groupRepository;
 
@@ -27,6 +26,9 @@ public class UserInitializationBean implements InitializingBean {
 
     @Override
     public void afterPropertiesSet() {
+
+        log.info("Initializing UserInitializationBean : {}", passwordEncoder.encode("1234"));
+
         val group = groupRepository.findByName(SystemGroups.SUPER_ADMIN.name())
                 .orElseGet(() -> {
                     log.info("##### Creating ADMIN group");

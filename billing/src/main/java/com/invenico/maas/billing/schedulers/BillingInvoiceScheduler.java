@@ -9,7 +9,6 @@ import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.utils.BillingCycleUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -54,14 +53,7 @@ public class BillingInvoiceScheduler {
                     try {
                         final Invoice invoice = invoiceService.createMemberInvoice(member);
                         invoice.setPeriodBilled(billingPeriodKey);
-                        final Invoice persistedInvoice = invoiceService.save(invoice);
-                        val invoiceItems = invoice.getItems()
-                                .stream()
-                                .peek(invoiceItem -> invoiceItem.setInvoice(persistedInvoice))
-                                .toList();
-                        persistedInvoice.setInvoiceNumber(String.format("%07d", persistedInvoice.getId()));
-                        invoiceService.save(persistedInvoice);
-                        invoiceService.saveAll(invoiceItems);
+                        invoiceService.saveInvoice(invoice);
 
                         log.info("✅ Invoice created for member [{}] for [{}]", member.getId(), billingPeriodKey);
                     } catch (Exception e) {

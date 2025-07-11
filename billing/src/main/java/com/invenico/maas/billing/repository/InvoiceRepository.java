@@ -6,6 +6,8 @@ import com.invenico.maas.commons.jpa.BaseRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
+
 public interface InvoiceRepository extends BaseRepository<Invoice> {
 
     Page<Invoice> findAllByMemberIdAndStatus(Long memberId, InvoiceStatus status, Pageable pageRequest);
@@ -20,4 +22,6 @@ public interface InvoiceRepository extends BaseRepository<Invoice> {
                                                            Pageable pageRequest);
 
     boolean existsByMemberIdAndPeriodBilled(Long memberId, String billingPeriodKey);
+
+    List<Invoice> findByMemberIdAndPeriodBilled(Long memberId, String billingPeriodKey);
 }

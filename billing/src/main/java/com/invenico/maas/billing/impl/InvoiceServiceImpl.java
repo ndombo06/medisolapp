@@ -10,8 +10,10 @@ import com.invenico.maas.billing.repository.InvoiceItemRepository;
 import com.invenico.maas.billing.repository.InvoiceRepository;
 import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
+import com.invenico.maas.members.enums.BillingCycle;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.service.MemberService;
+import com.invenico.maas.members.utils.BillingCycleUtil;
 import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static java.util.Objects.nonNull;
@@ -141,6 +144,11 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setInvoicingDate(LocalDate.now());
         invoice.setCurrency(member.getPlan().getCurrency());
 
+        final LocalDate today = LocalDate.now();
+        final BillingCycle cycle = member.getPlan().getBillingCycle();
+        final String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(cycle, today);
+        invoice.setPeriodBilled(billingPeriodKey);
+
         return invoice;
     }
 
@@ -169,7 +177,63 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     @Override
-    public void saveAll(List<InvoiceItem> invoiceItems) {
+    public Invoice processDependentBilling(final Member dependent, final Member primaryMember) {
+        log.info("---> Processing billing for new dependent [{}] under primary member [{}]",
+                dependent.getId(), primaryMember.getId());
+
+        final LocalDate today = LocalDate.now();
+        final BillingCycle cycle = primaryMember.getPlan().getBillingCycle();
+        final String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(cycle, today);
+
+        final List<Invoice> invoices = invoiceRepository.findByMemberIdAndPeriodBilled(
+                primaryMember.getId(), billingPeriodKey);
+
+        final Optional<Invoice> unpaidInvoiceOpt = invoices.stream()
+                .filter(inv -> InvoiceStatus.UNPAID.equals(inv.getStatus()))
+                .findFirst();
+
+        final InvoiceItem dependentItem = createInvoiceItem(dependent);
+
+        if (unpaidInvoiceOpt.isPresent()) {
+            final Invoice unpaidInvoice = unpaidInvoiceOpt.get();
+            unpaidInvoice.getItems().add(dependentItem);
+
+            final BigDecimal updatedTotal = unpaidInvoice.getItems().stream()
+                    .map(InvoiceItem::getAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            unpaidInvoice.setSubTotal(updatedTotal);
+            unpaidInvoice.setTotal(updatedTotal);
+
+            return invoiceRepository.save(unpaidInvoice);
+
+        } else {
+            final Invoice newInvoice = new Invoice();
+            newInvoice.setMember(primaryMember);
+            newInvoice.setStatus(InvoiceStatus.UNPAID);
+            newInvoice.setItems(List.of(dependentItem));
+            newInvoice.setSubTotal(dependentItem.getAmount());
+            newInvoice.setTotal(dependentItem.getAmount());
+            newInvoice.setEmail(primaryMember.getEmail());
+            newInvoice.setBilledTo(primaryMember.getName());
+            newInvoice.setDueDate(LocalDate.now().plusMonths(1).minusDays(5));
+            newInvoice.setInvoicingDate(today);
+            newInvoice.setCurrency(primaryMember.getPlan().getCurrency());
+            newInvoice.setPeriodBilled(billingPeriodKey);
+
+            return invoiceRepository.save(newInvoice);
+        }
+    }
+
+    @Override
+    public void saveInvoice(final Invoice invoice) {
+        final Invoice persistedInvoice = invoiceRepository.save(invoice);
+        val invoiceItems = invoice.getItems()
+                .stream()
+                .peek(invoiceItem -> invoiceItem.setInvoice(persistedInvoice))
+                .toList();
+        persistedInvoice.setInvoiceNumber(String.format("%07d", persistedInvoice.getId()));
+        invoiceRepository.save(persistedInvoice);
         invoiceItemRepository.saveAll(invoiceItems);
     }
 }

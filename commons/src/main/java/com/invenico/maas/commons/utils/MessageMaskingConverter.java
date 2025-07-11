@@ -27,8 +27,10 @@ public class MessageMaskingConverter extends ClassicConverter {
     private static Map<String, String> getSensitiveData() {
         Map<String, String> data = new HashMap<>();
         data.put("(\"password\"\\s*:\\s*\")[^\"]+(\")", "$1********$2");
+        data.put("(\"confirmPassword\"\\s*:\\s*\")[^\"]+(\")", "$1********$2");
 
         data.put("(password\\s*=\\s*')[^']+(')", "$1********$2");
+        data.put("(confirmPassword\\s*=\\s*')[^']+(')", "$1********$2");
         return data;
     }
 }

@@ -14,6 +14,8 @@ import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.enums.FileTypes;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.MemberStatus;
+import com.invenico.maas.members.events.CreateDependentInvoiceRequest;
+import com.invenico.maas.members.events.CreateInvoiceEvent;
 import com.invenico.maas.members.mappers.MemberMapper;
 import com.invenico.maas.members.model.Address;
 import com.invenico.maas.members.model.Member;
@@ -32,6 +34,7 @@ import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
@@ -75,6 +78,8 @@ public class MemberServiceImpl implements MemberService {
 
     private final EntityManager em;
 
+    private final ApplicationEventPublisher applicationEventPublisher;
+
     @Override
     public Member save(Member member) {
         return memberRepository.save(member);
@@ -108,7 +113,9 @@ public class MemberServiceImpl implements MemberService {
         final User user = createUserAccount(persistedMember);
         member.setUser(user);
 
-        return memberMapper.toResponse(memberRepository.save(persistedMember));
+        applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, persistedMember));
+
+        return memberMapper.toResponse(persistedMember);
     }
 
     @Override
@@ -221,6 +228,8 @@ public class MemberServiceImpl implements MemberService {
         dependent.setMemberNumber(generateMemberNumber());
         dependent.setRelationship(request.getRelationship());
         final Member savedDependent = memberRepository.save(dependent);
+
+        applicationEventPublisher.publishEvent(new CreateDependentInvoiceRequest(this, savedDependent));
 
         return memberMapper.toResponse(savedDependent);
     }
