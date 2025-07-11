@@ -8,6 +8,6 @@ import org.mapstruct.ReportingPolicy;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface PaymentMapper {
-    @Mapping(source = "payment.member.surname", target = "member.lastName")
+    @Mapping(source = "payment.member.surname", target = "member.surname")
     PaymentResponse map(Payment payment);
 }

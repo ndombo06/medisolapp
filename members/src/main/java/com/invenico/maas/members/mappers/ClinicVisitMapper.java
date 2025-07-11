@@ -15,7 +15,7 @@ public interface ClinicVisitMapper {
 
     @Mapping(source = "visit.member.memberNumber", target = "member.memberNumber")
     @Mapping(source = "visit.member.firstName", target = "member.firstName")
-    @Mapping(source = "visit.member.surname", target = "member.lastName")
+    @Mapping(source = "visit.member.surname", target = "member.surname")
     @Mapping(source = "visit.serviceProvider.name", target = "serviceProvider.name")
     @Mapping(source = "visit.serviceProvider.physicalAddress", target = "serviceProvider.physicalAddress")
     ClinicVisitResponse toResponse(ClinicVisit visit);
