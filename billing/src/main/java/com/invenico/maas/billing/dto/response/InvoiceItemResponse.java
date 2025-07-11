@@ -20,6 +20,8 @@ public class InvoiceItemResponse {
 
     private String memberName;
 
+    private Long id;
+
     @JsonProperty(value = "itemDescription")
     private String getItemDescription() {
         if (nonNull(memberNumber)) {
