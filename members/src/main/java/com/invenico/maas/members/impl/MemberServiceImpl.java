@@ -14,6 +14,7 @@ import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.enums.FileTypes;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.MemberStatus;
+import com.invenico.maas.members.enums.Relationship;
 import com.invenico.maas.members.events.CreateDependentInvoiceRequest;
 import com.invenico.maas.members.events.CreateInvoiceEvent;
 import com.invenico.maas.members.mappers.MemberMapper;
@@ -182,11 +183,13 @@ public class MemberServiceImpl implements MemberService {
     @Override
     public Page<MemberResponse> findAll(PageRequest pageRequest, String search) {
         if (Objects.isNull(search)) {
-            return this.memberRepository.findAll(pageRequest)
+            final Specification<Member> spec = hasRelationshipSelf();
+            return this.memberRepository.findAll(spec, pageRequest)
                     .map(memberMapper::toResponse);
         } else {
             final Specification<Member> spec = (new CustomSpecificationTemplateImplBuilder<Member>())
-                    .buildSpecification(search);
+                    .buildSpecification(search)
+                    .and(hasRelationshipSelf());
             return this.memberRepository.findAll(spec, pageRequest)
                     .map(memberMapper::toResponse);
         }
@@ -344,7 +347,8 @@ public class MemberServiceImpl implements MemberService {
         } else {
             Specification<Member> spec = (new CustomSpecificationTemplateImplBuilder<Member>())
                     .buildSpecification(searchQuery)
-                    .and(memberSpec);
+                    .and(memberSpec)
+                    .and(hasRelationshipSelf());
             return this.memberRepository.findAll(spec, pageRequest)
                     .map(memberMapper::toResponse);
         }
@@ -389,4 +393,10 @@ public class MemberServiceImpl implements MemberService {
             throw new InvalidRequestException("The member is ineligible for the selected plan");
         }
     }
+
+    public static Specification<Member> hasRelationshipSelf() {
+        return (root, query, criteriaBuilder) ->
+                criteriaBuilder.equal(root.get("relationship"), Relationship.SELF);
+    }
+
 }
