@@ -35,6 +35,11 @@ public class MemberRestController {
         return memberService.createMember(request);
     }
 
+    @PostMapping("/agent/register")
+    public MemberResponse registerAgentMember(@RequestBody RegisterMemberRequest request) {
+        return memberService.registerAgentMember(request);
+    }
+
     @PostMapping("/{memberId}/dependents")
     public MemberResponse addDependent(@PathVariable Long memberId,
                                        @RequestBody CreateDependentRequest request) {
@@ -51,7 +56,7 @@ public class MemberRestController {
 
     @PutMapping("/{memberId}/images/upload")
     private GenericResponse uploadImage(@PathVariable Long memberId,
-                                       @RequestBody UploadMemberImagesRequest request) {
+                                        @RequestBody UploadMemberImagesRequest request) {
         request.setMemberId(memberId);
         return memberService.uploadImage(request);
     }
@@ -110,6 +115,12 @@ public class MemberRestController {
     public ResponseEntity<Page<MemberResponse>> getMembersByServiceProvider(
             @PathVariable int page, @PathVariable int size, @RequestParam(required = false) String memberNumber) {
         return ResponseEntity.ok(memberService.findMembersByServiceProvider(PageRequest.of(page, size), memberNumber));
+    }
+
+    @GetMapping("/agents/{page}/{size}")
+    public ResponseEntity<Page<MemberResponse>> getMembersByAgent(
+            @PathVariable int page, @PathVariable int size, @RequestParam(required = false) String memberNumber) {
+        return ResponseEntity.ok(memberService.findMembersByAgent(PageRequest.of(page, size), memberNumber));
     }
 
     @GetMapping("/{memberId}/dependents/{page}/{size}")

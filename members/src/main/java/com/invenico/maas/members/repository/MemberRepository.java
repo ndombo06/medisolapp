@@ -3,6 +3,7 @@ package com.invenico.maas.members.repository;
 import com.invenico.maas.commons.jpa.BaseRepository;
 import com.invenico.maas.members.enums.Relationship;
 import com.invenico.maas.members.model.Member;
+import com.invenico.maas.usermanager.model.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -31,4 +32,8 @@ public interface MemberRepository extends BaseRepository<Member> {
     List<Member> findAllByHouseholdHeadId(Long memberId);
 
     Page<Member> findAllByHouseholdHeadIdIsNull(Pageable pageRequest);
+
+    Page<Member> findAllByAgentUserAndMemberNumber(User user, String memberNumber, Pageable pageRequest);
+
+    Page<Member> findAllByAgentUser(User user, Pageable pageRequest);
 }

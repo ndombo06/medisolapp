@@ -19,8 +19,10 @@ import com.invenico.maas.members.events.CreateDependentInvoiceRequest;
 import com.invenico.maas.members.events.CreateInvoiceEvent;
 import com.invenico.maas.members.mappers.MemberMapper;
 import com.invenico.maas.members.model.Address;
+import com.invenico.maas.members.model.Agent;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.Plan;
+import com.invenico.maas.members.repository.AgentRepository;
 import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.service.MemberService;
@@ -80,6 +82,8 @@ public class MemberServiceImpl implements MemberService {
     private final EntityManager em;
 
     private final ApplicationEventPublisher applicationEventPublisher;
+
+    private final AgentRepository agentRepository;
 
     @Override
     public Member save(Member member) {
@@ -286,6 +290,58 @@ public class MemberServiceImpl implements MemberService {
 
         memberRepository.save(member);
         return new GenericResponse("Image successfully uploaded");
+    }
+
+    @Override
+    public MemberResponse registerAgentMember(final RegisterMemberRequest request) {
+        validate(request);
+
+        final String username = authenticatedUserUtil.getUsername();
+
+        if (memberRepository.existsByIdNumber(request.getIdNumber())) {
+            throw new InvalidRequestException("Member with National ID " + request.getIdNumber() + " already exists");
+        }
+
+        val plan = planService.findById(request.getPlanId());
+
+        validatePlan(plan, request.getGender());
+
+        val serviceProvider = serviceProviderService.findById(request.getServiceProviderId());
+
+        final Agent agent = agentRepository.findByUserUsername(username)
+                .orElseThrow(() -> new RecordNotFoundException("Agent profile not found"));
+
+        final Member member = mapToEntity(request, Member.class);
+
+        member.setPlan(plan);
+        member.setAgent(agent);
+        member.setStatus(MemberStatus.ACTIVE);
+        member.setJoinDate(LocalDate.now());
+        member.setServiceProvider(serviceProvider);
+        member.setMemberNumber(generateMemberNumber());
+        member.setRelationship(SELF);
+        val persistedMember = memberRepository.save(member);
+
+        final User user = createUserAccount(persistedMember);
+        member.setUser(user);
+
+        applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, persistedMember));
+
+        return memberMapper.toResponse(persistedMember);
+    }
+
+    @Override
+    public Page<MemberResponse> findMembersByAgent(PageRequest pageRequest, String memberNumber) {
+        final String username = authenticatedUserUtil.getUsername();
+        final User user = userService.findByUsername(username);
+
+        if (nonNull(memberNumber)) {
+            return memberRepository.findAllByAgentUserAndMemberNumber(user, memberNumber, pageRequest)
+                    .map(memberMapper::toResponse);
+        }
+
+        return memberRepository.findAllByAgentUser(user, pageRequest)
+                .map(memberMapper::toResponse);
     }
 
 

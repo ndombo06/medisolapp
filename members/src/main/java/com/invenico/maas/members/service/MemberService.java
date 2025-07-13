@@ -55,4 +55,8 @@ public interface MemberService {
     Page<Member> findAllPrimaryMembers(PageRequest pageRequest);
 
     GenericResponse uploadImage(UploadMemberImagesRequest request);
+
+    MemberResponse registerAgentMember(RegisterMemberRequest request);
+
+    Page<MemberResponse> findMembersByAgent(PageRequest pageRequest, String memberNumber);
 }

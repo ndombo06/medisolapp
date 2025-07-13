@@ -77,6 +77,12 @@ public class Member extends AbstractAuditingEntity {
     @EqualsAndHashCode.Exclude
     private Plan plan;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "agent_id")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Agent agent;
+
     private int remainingVisits;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
