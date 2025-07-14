@@ -57,7 +57,7 @@ public class AgentServiceImpl implements AgentService {
 
         final CreateClientUserRequest createClientUserRequest = getCreateClientUserRequest(request, group);
 
-        val user = userService.createVendorUser(createClientUserRequest);
+        val user = userService.createClientUser(createClientUserRequest);
 
         agent.setUser(user);
         agent.setStatus(AgentStatus.ACTIVE);
@@ -106,7 +106,7 @@ public class AgentServiceImpl implements AgentService {
         createClientUserRequest.setUsername(request.getEmail());
         createClientUserRequest.setPassword(password);
         createClientUserRequest.setEmail(request.getEmail());
-        createClientUserRequest.setPasswordGenerated(false);
+        createClientUserRequest.setPasswordGenerated(true);
         createClientUserRequest.setConfirmPassword(password);
         createClientUserRequest.setGroup(group);
         createClientUserRequest.setName(request.getFirstName());
