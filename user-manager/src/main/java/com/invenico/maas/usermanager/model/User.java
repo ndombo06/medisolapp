@@ -3,6 +3,7 @@ package com.invenico.maas.usermanager.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.invenico.maas.commons.model.BaseEntity;
+import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.dto.CreateUserCommand;
 import jakarta.persistence.*;
 import lombok.*;
@@ -110,6 +111,19 @@ public class User extends BaseEntity implements UserDetails {
                 .firstName(createDto.getFirstName())
                 .lastName(createDto.getLastName())
                 .username(createDto.getUsername().trim())
+                .enabled(true)
+                .verified(true)
+                .build();
+    }
+
+    public static User fromCommand(final CreateClientUserRequest request) {
+        return User.builder()
+                .email(request.getEmail())
+                .firstName(request.getName())
+                .lastName(request.getLastName())
+                .username(request.getUsername().trim())
+                .passwordGenerated(request.isPasswordGenerated())
+                .serviceProviderId(request.getServiceProviderId())
                 .enabled(true)
                 .verified(true)
                 .build();

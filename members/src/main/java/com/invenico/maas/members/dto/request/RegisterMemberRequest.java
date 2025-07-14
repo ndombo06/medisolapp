@@ -26,7 +26,6 @@ public class RegisterMemberRequest {
     private String idNumber;
 
     @Email(message = "Invalid email format")
-    @NotNull(message = "Email is required")
     private String email;
 
     @NotBlank(message = "Mobile number is required")

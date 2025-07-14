@@ -42,4 +42,7 @@ public class CreateClientUserRequest {
 
     @JsonIgnore
     private Long serviceProviderId;
+
+    @JsonIgnore
+    private String mobileNumber;
 }

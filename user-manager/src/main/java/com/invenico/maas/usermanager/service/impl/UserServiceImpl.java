@@ -335,6 +335,35 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     }
 
     @Override
+    public User createMemberUser(final CreateClientUserRequest request) {
+        validate(request);
+
+        final String username = request.getUsername().trim();
+        if (StringUtils.containsWhitespace(username)) {
+            throw new InvalidRequestException("Username must not contain any whitespaces");
+        }
+
+        if (userRepository.existsByUsername(username)) {
+            throw new InvalidRequestException("Username already in use");
+        }
+
+        if (!request.getPassword().equals(request.getConfirmPassword())) {
+            throw new InvalidRequestException("Password do not match");
+        }
+
+        User user = User.fromCommand(request);
+
+        val password = passwordEncoder.encode(request.getPassword());
+        user.setPassword(password);
+        user.setGroup(request.getGroup());
+        user = userRepository.save(user);
+
+        applicationEventPublisher.publishEvent(new OnAccountCreationSmsEvent(this, user, request.getMobileNumber()));
+
+        return user;
+    }
+
+    @Override
     public User createVendorUser(CreateClientUserRequest createClientUserRequest) {
         validate(createClientUserRequest);
 

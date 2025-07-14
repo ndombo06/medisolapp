@@ -359,8 +359,9 @@ public class MemberServiceImpl implements MemberService {
         createClientUserRequest.setName(member.getFirstName());
         createClientUserRequest.setLastName(member.getSurname());
         createClientUserRequest.setGroup(group);
+        createClientUserRequest.setMobileNumber(member.getMobileNumber());
 
-        return userService.createClientUser(createClientUserRequest);
+        return userService.createMemberUser(createClientUserRequest);
     }
 
     @Override

@@ -87,6 +87,10 @@ email3:
   password: "Info?1986"
   signature: "https://my.jugaad.co.zw"
 
+sms:
+  api-key: "KZ0qttSbSk-HxrTndkTM_A=="
+  url: "https://platform.clickatell.com/messages/http/send"
+
 cron:
 
 
