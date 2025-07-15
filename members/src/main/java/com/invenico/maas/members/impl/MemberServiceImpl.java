@@ -116,11 +116,12 @@ public class MemberServiceImpl implements MemberService {
         val persistedMember = memberRepository.save(member);
 
         final User user = createUserAccount(persistedMember);
-        member.setUser(user);
+        persistedMember.setUser(user);
+        final Member updateMember = memberRepository.save(persistedMember);
 
-        applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, persistedMember));
+        applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, updateMember));
 
-        return memberMapper.toResponse(persistedMember);
+        return memberMapper.toResponse(updateMember);
     }
 
     @Override
@@ -323,11 +324,12 @@ public class MemberServiceImpl implements MemberService {
         val persistedMember = memberRepository.save(member);
 
         final User user = createUserAccount(persistedMember);
-        member.setUser(user);
+        persistedMember.setUser(user);
+        final Member updatedMember = memberRepository.save(persistedMember);
 
-        applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, persistedMember));
+        applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, updatedMember));
 
-        return memberMapper.toResponse(persistedMember);
+        return memberMapper.toResponse(updatedMember);
     }
 
     @Override

@@ -19,7 +19,6 @@ public class CreateClientUserRequest {
     @NotBlank(message = "Username should be provided")
     private String username;
 
-    @NotBlank(message = "Email should be provided")
     @Email(message = "A valid email should be provided")
     private String email;
 
