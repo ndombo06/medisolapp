@@ -1,6 +1,7 @@
 package com.invenico.maas.members.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.PlaceOfTradeType;
 import com.invenico.maas.members.enums.SpecialQuota;
@@ -16,7 +17,7 @@ import java.time.LocalDateTime;
 @Setter
 @Entity
 @Table(name = "vendor")
-public class Vendor {
+public class Vendor extends AbstractAuditingEntity {
 
     @Id
     private String id;

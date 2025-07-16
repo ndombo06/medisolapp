@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
+import java.util.UUID;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
 
@@ -37,6 +37,7 @@ public class IntegrationDetailsServiceImpl implements IntegrationDetailsService 
                     return d;
                 });
 
+        integrationDetails.setId(UUID.randomUUID().toString());
         integrationDetails.setApiKey(request.getApiKey());
         integrationDetails.setApiSecret(request.getApiSecret());
 

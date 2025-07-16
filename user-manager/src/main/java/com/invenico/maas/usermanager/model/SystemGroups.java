@@ -5,5 +5,6 @@ public enum SystemGroups {
     SUPER_ADMIN,
     MEMBER,
     SERVICE_PROVIDER,
+    VENDOR,
     AGENT
 }

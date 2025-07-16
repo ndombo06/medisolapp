@@ -17,7 +17,12 @@ public interface VendorMapper {
     @Mapping(target = "user", ignore = true)
     @Mapping(target = "vendorStatus", ignore = true)
     @Mapping(target = "subscription", ignore = true)
-    Vendor map(VendorRequestDto vendorRequestDto, User user);
+    @Mapping(target = "createdBy", ignore = true)
+    @Mapping(target = "lastModifiedBy", ignore = true)
+    @Mapping(target = "lastModifiedDate", ignore = true)
+    @Mapping(target = "createdDate", ignore = true)
+    @Mapping(target = "version", ignore = true)
+    Vendor map(VendorRequestDto vendorRequestDto);
 
     @Mapping(target = "firstName", source = "user.firstName")
     @Mapping(target = "lastName", source = "user.lastName")

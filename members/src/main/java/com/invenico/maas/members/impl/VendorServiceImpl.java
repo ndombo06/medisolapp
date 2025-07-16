@@ -46,14 +46,15 @@ public class VendorServiceImpl implements VendorService {
     public VendorResponse registerVendor(VendorRequestDto request) {
         validate(request);
 
-        final Group group = groupService.findByName(SystemGroups.SERVICE_PROVIDER.name());
+        final Group group = groupService.findByName(SystemGroups.VENDOR.name());
 
         final CreateClientUserRequest createClientUserRequest = getCreateClientUserRequest(request, group);
 
         val user = userService.createVendorUser(createClientUserRequest);
 
-        final Vendor vendor = vendorMapper.map(request, user);
+        final Vendor vendor = vendorMapper.map(request);
 
+        vendor.setUser(user);
         vendor.setId(UUID.randomUUID().toString());
         vendor.setVendorStatus(VendorStatus.PAYMENT_PENDING);
 
