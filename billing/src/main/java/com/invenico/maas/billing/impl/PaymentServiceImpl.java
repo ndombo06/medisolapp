@@ -39,7 +39,6 @@ import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -299,7 +298,6 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    @Transactional
     public void processPaymentResponse(final PaymentStatusResponse response) {
         log.info("→ Processing payment response: {}", response);
 
@@ -308,6 +306,11 @@ public class PaymentServiceImpl implements PaymentService {
                         "Payment not found for reference: " + response.getOrderReference()
                 ));
 
+        processPaymentResponse(response, payment);
+    }
+
+    @Override
+    public void processPaymentResponse(PaymentStatusResponse response, Payment payment) {
         final PaymentStatus newStatus = "SUCCESS".equalsIgnoreCase(response.getStatus())
                 ? PaymentStatus.SUCCESS : PaymentStatus.FAILED;
 
@@ -325,6 +328,11 @@ public class PaymentServiceImpl implements PaymentService {
         Optional.ofNullable(payment.getVendorId())
                 .map(vendorService::getVendorById)
                 .ifPresent(vendor -> updateVendorStatus(vendor, newStatus));
+    }
+
+    @Override
+    public Page<Payment> findAllPendingPayments(PageRequest pageRequest) {
+        return paymentRepository.findAllByPaymentStatusIsIn(List.of(PROCESSING), pageRequest);
     }
 
     private void updateInvoice(final Invoice invoice, final PaymentStatus status) {

@@ -1,5 +1,6 @@
 package com.invenico.maas.billing.repository;
 
+import com.invenico.maas.billing.enums.PaymentStatus;
 import com.invenico.maas.billing.model.Payment;
 import com.invenico.maas.commons.jpa.BaseRepository;
 import org.springframework.data.domain.Page;
@@ -23,4 +24,6 @@ public interface PaymentRepository extends BaseRepository<Payment> {
     Page<Payment> findAllByServiceProviderId(Long serviceProviderId, Pageable pageable);
 
     Optional<Payment> findByTransactionReference(String reference);
+
+    Page<Payment> findAllByPaymentStatusIsIn(List<PaymentStatus> processing, Pageable pageRequest);
 }

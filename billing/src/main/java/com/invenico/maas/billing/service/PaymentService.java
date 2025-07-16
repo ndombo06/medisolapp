@@ -6,6 +6,7 @@ import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentReques
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
+import com.invenico.maas.billing.model.Payment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
@@ -30,4 +31,8 @@ public interface PaymentService {
     PaymentProcessingResponse payVendorInvoice(MakeVendorInvoicePaymentRequest request);
 
     void processPaymentResponse(PaymentStatusResponse response);
+
+    void processPaymentResponse(PaymentStatusResponse response, Payment payment);
+
+    Page<Payment> findAllPendingPayments(PageRequest pageRequest);
 }
