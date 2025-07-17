@@ -2,6 +2,7 @@ package com.invenico.maas.security.api;
 
 import static com.invenico.maas.usermanager.model.SystemGroups.MEMBER;
 import static com.invenico.maas.usermanager.model.SystemGroups.SERVICE_PROVIDER;
+import static com.invenico.maas.usermanager.model.SystemGroups.VENDOR;
 
 import com.invenico.maas.commons.exceptions.AccessDeniedException;
 import com.invenico.maas.security.jwt.AuthenticationRequest;
@@ -22,6 +23,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 
 @RestController
@@ -99,9 +102,12 @@ public class AuthenticationRestController {
         try {
             final User userDetails = (User) jwtUserDetailsService.loadUserByUsername(authenticationRequest.getLogin());
 
-            if (!MEMBER.name().equals(userDetails.getGroup().getName())) {
+            if (!List.of(MEMBER.name(),VENDOR.name()).contains(userDetails.getGroup().getName()))
                 throw new AccessDeniedException("Access is denied");
-            }
+
+//            if (!MEMBER.name().equals(userDetails.getGroup().getName()) || (!VENDOR.name().equals(userDetails.getGroup().getName()))) {
+//                throw new AccessDeniedException("Access is denied");
+//            }
 
             authenticate(authenticationRequest.getLogin(), authenticationRequest.getPassword());
 
