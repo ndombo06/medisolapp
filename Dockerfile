@@ -1,4 +1,5 @@
-FROM openjdk:17-slim-buster as builder
+FROM openjdk:17-slim-bookworm as builder
+
 
 RUN apt-get update && apt-get install -y \
 curl
