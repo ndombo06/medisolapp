@@ -311,7 +311,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public void processPaymentResponse(PaymentStatusResponse response, Payment payment) {
-        final PaymentStatus newStatus = "SUCCESS".equalsIgnoreCase(response.getStatus())
+        final PaymentStatus newStatus = "PAID".equalsIgnoreCase(response.getStatus())
                 ? PaymentStatus.SUCCESS : PaymentStatus.FAILED;
 
         payment.setGatewayTransactionStatus(response.getStatus());
