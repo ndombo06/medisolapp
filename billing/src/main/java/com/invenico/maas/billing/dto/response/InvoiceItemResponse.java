@@ -1,6 +1,5 @@
 package com.invenico.maas.billing.dto.response;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
@@ -11,7 +10,6 @@ import static java.util.Objects.nonNull;
 @Data
 public class InvoiceItemResponse {
 
-    @JsonIgnore
     private String memberNumber;
 
     private String planName;

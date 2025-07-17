@@ -1,6 +1,5 @@
 package com.invenico.maas.billing.impl;
 
-import com.invenico.maas.billing.dto.response.InvoiceItemResponse;
 import com.invenico.maas.billing.dto.response.InvoiceResponse;
 import com.invenico.maas.billing.enums.InvoiceStatus;
 import com.invenico.maas.billing.events.SendInvoiceEvent;
@@ -32,7 +31,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static com.invenico.maas.commons.ObjectMap.mapToEntity;
 import static java.util.Objects.nonNull;
 
 @Slf4j
@@ -92,11 +90,7 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         val invoiceItems = invoiceItemRepository.findAllByInvoice(invoice)
                 .stream()
-                .map(invoiceItem -> {
-                    val invoiceItemResponse = mapToEntity(invoiceItem, InvoiceItemResponse.class);
-                    invoiceItemResponse.setPlanName(invoiceItem.getPlan().getName().name());
-                    return invoiceItemResponse;
-                }).toList();
+                .map(invoiceMapper::map).toList();
         invoiceResponse.setInvoiceItems(invoiceItems);
         return invoiceResponse;
     }
