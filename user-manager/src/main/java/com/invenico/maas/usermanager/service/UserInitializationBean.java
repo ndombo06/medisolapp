@@ -4,7 +4,6 @@ import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.repository.GroupRepository;
-import com.invenico.maas.usermanager.repository.UserPermissionRepository;
 import com.invenico.maas.usermanager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,8 +25,6 @@ public class UserInitializationBean implements InitializingBean {
 
     @Override
     public void afterPropertiesSet() {
-
-        log.info("Initializing UserInitializationBean : {}", passwordEncoder.encode("1234"));
 
         val group = groupRepository.findByName(SystemGroups.SUPER_ADMIN.name())
                 .orElseGet(() -> {

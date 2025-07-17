@@ -10,7 +10,6 @@ import com.invenico.maas.billing.dto.response.ApiCredentials;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
-import com.invenico.maas.billing.enums.InvoiceStatus;
 import com.invenico.maas.billing.enums.PaymentMethod;
 import com.invenico.maas.billing.enums.PaymentStatus;
 import com.invenico.maas.billing.enums.PaymentType;
@@ -321,8 +320,13 @@ public class PaymentServiceImpl implements PaymentService {
 
         final Invoice invoice = payment.getInvoice();
         if (invoice != null) {
-            updateInvoice(invoice, newStatus);
-            resetVisitsForMemberAndDependents(payment.getMember());
+            if (newStatus == SUCCESS) {
+                invoice.setStatus(PAID);
+                resetVisitsForMemberAndDependents(payment.getMember());
+            } else {
+                invoice.setStatus(PAYMENT_FAILED);
+            }
+            invoiceService.save(invoice);
         }
 
         Optional.ofNullable(payment.getVendorId())
@@ -333,13 +337,6 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public Page<Payment> findAllPendingPayments(PageRequest pageRequest) {
         return paymentRepository.findAllByPaymentStatusIsIn(List.of(PROCESSING), pageRequest);
-    }
-
-    private void updateInvoice(final Invoice invoice, final PaymentStatus status) {
-        if (status == PaymentStatus.FAILED) {
-            invoice.setStatus(InvoiceStatus.PAYMENT_FAILED);
-            invoiceService.save(invoice);
-        }
     }
 
     private void resetVisitsForMemberAndDependents(final Member member) {
