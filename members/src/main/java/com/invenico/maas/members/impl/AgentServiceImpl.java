@@ -20,6 +20,7 @@ import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -103,7 +104,7 @@ public class AgentServiceImpl implements AgentService {
                                                                final Group group) {
         final String password = PasswordGenerator.generatePassword(6);
         final CreateClientUserRequest createClientUserRequest = new CreateClientUserRequest();
-        createClientUserRequest.setUsername(request.getEmail());
+        createClientUserRequest.setUsername(StringUtils.isBlank(request.getEmail())? request.getMobileNumber() : request.getEmail());
         createClientUserRequest.setPassword(password);
         createClientUserRequest.setEmail(request.getEmail());
         createClientUserRequest.setPasswordGenerated(true);
