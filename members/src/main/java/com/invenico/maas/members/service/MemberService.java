@@ -59,4 +59,6 @@ public interface MemberService {
     MemberResponse registerAgentMember(RegisterMemberRequest request);
 
     Page<MemberResponse> findMembersByAgent(PageRequest pageRequest, String memberNumber);
+
+    Member createVendorMember(VendorRequestDto request);
 }

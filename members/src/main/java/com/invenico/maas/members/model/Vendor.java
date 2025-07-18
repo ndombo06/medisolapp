@@ -2,11 +2,9 @@ package com.invenico.maas.members.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
-import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.PlaceOfTradeType;
 import com.invenico.maas.members.enums.SpecialQuota;
 import com.invenico.maas.members.enums.VendorStatus;
-import com.invenico.maas.usermanager.model.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,27 +20,11 @@ public class Vendor extends AbstractAuditingEntity {
     @Id
     private String id;
 
-    @OneToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "user_id")
-    private User user;
-
     @Enumerated(EnumType.STRING)
     private VendorStatus vendorStatus;
 
     @Embedded
     private SubscriptionDetails subscription;
-
-    private String title;
-
-    private String middleName;
-
-    private Gender gender;
-
-    private String nationalRegNo;
-
-    private String mobileNumber;
-
-    private String address;
 
     private String placeOfTrade;
 
@@ -59,5 +41,9 @@ public class Vendor extends AbstractAuditingEntity {
 
     @Lob
     private String remarks;
+
+    @OneToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "member_id", nullable = false)
+    private Member member;
 
 }

@@ -4,28 +4,27 @@ import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
 import com.invenico.maas.members.dto.request.ApproveVendorRequest;
+import com.invenico.maas.members.dto.request.UpgradeMemberToVendorRequest;
 import com.invenico.maas.members.dto.response.VendorResponse;
 import com.invenico.maas.members.enums.VendorStatus;
 import com.invenico.maas.members.mappers.VendorMapper;
-import com.invenico.maas.members.model.SubscriptionDetails;
+import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.Vendor;
 import com.invenico.maas.members.repository.VendorRepository;
+import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.VendorRequestDto;
 import com.invenico.maas.members.service.VendorService;
-import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
-import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.UserService;
+import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import lombok.RequiredArgsConstructor;
-import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
@@ -41,50 +40,18 @@ public class VendorServiceImpl implements VendorService {
     private final UserService userService;
     private final AuthenticatedUserUtil authenticatedUserUtil;
     private final VendorMapper vendorMapper;
+    private final MemberService memberService;
 
     @Override
     public VendorResponse registerVendor(VendorRequestDto request) {
         validate(request);
 
-        final Group group = groupService.findByName(SystemGroups.VENDOR.name());
-
-        final CreateClientUserRequest createClientUserRequest = getCreateClientUserRequest(request, group);
-
-        val user = userService.createVendorUser(createClientUserRequest);
+        final Member member = memberService.createVendorMember(request);
 
         final Vendor vendor = vendorMapper.map(request);
-
-        vendor.setUser(user);
         vendor.setId(UUID.randomUUID().toString());
         vendor.setVendorStatus(VendorStatus.PAYMENT_PENDING);
-
-        return vendorMapper.map(vendorRepository.save(vendor));
-    }
-
-    private static CreateClientUserRequest getCreateClientUserRequest(VendorRequestDto request, Group group) {
-        final CreateClientUserRequest createClientUserRequest = new CreateClientUserRequest();
-        createClientUserRequest.setUsername(request.getUsername());
-        createClientUserRequest.setPassword(request.getPassword());
-        createClientUserRequest.setEmail(request.getEmail());
-        createClientUserRequest.setPasswordGenerated(false);
-        createClientUserRequest.setConfirmPassword(request.getPassword());
-        createClientUserRequest.setGroup(group);
-        createClientUserRequest.setName(request.getFirstName());
-        createClientUserRequest.setLastName(request.getLastName());
-        return createClientUserRequest;
-    }
-
-    @Override
-    public VendorResponse makePayment(String vendorId) {
-        final Vendor vendor = vendorRepository.findById(vendorId)
-                .orElseThrow(() -> new RecordNotFoundException("Vendor not found"));
-
-        final SubscriptionDetails subscription = new SubscriptionDetails();
-        subscription.setStartDate(LocalDate.now());
-        subscription.setEndDate(LocalDate.now().plusMonths(1));
-
-        vendor.setSubscription(subscription);
-        vendor.setVendorStatus(VendorStatus.PENDING_APPROVAL);
+        vendor.setMember(member);
 
         return vendorMapper.map(vendorRepository.save(vendor));
     }
@@ -131,18 +98,38 @@ public class VendorServiceImpl implements VendorService {
     }
 
     @Override
-    public VendorResponse getVendorProfile() {
-        final String username = authenticatedUserUtil.getUsername();
-        final Vendor vendor = vendorRepository.findByUserUsername(username)
-                .orElseThrow(() -> new RecordNotFoundException("Vendor not found"));
-        return vendorMapper.map(vendor);
-    }
-
-    @Override
     public void updateVendorStatus(final String id, final VendorStatus vendorStatus) {
         final Vendor vendor = vendorRepository.findById(id)
                 .orElseThrow(() -> new RecordNotFoundException("Vendor not found"));
         vendor.setVendorStatus(vendorStatus);
         vendorRepository.save(vendor);
+    }
+
+    @Override
+    public VendorResponse upgradeToVendor(final UpgradeMemberToVendorRequest request) {
+        validate(request);
+
+        final String username = authenticatedUserUtil.getUsername();
+        final Member member = memberService.findMemberByMemberNumber(username);
+
+        final boolean memberExists = vendorRepository.existsByMember(member);
+
+        if (memberExists) {
+            throw new InvalidRequestException("Member already upgraded to a vendor");
+        }
+
+        // Assign vendor group to user
+        final Group vendorGroup = groupService.findByName(SystemGroups.VENDOR.name());
+        userService.addUserToGroup(member.getUser().getId(), vendorGroup);
+
+        // Create vendor entity
+        final Vendor vendor = vendorMapper.map(request);
+        vendor.setMember(member);
+        vendor.setId(UUID.randomUUID().toString());
+        vendor.setVendorStatus(VendorStatus.PAYMENT_PENDING);
+
+        final Vendor updatedVendor = vendorRepository.save(vendor);
+
+        return vendorMapper.map(updatedVendor);
     }
 }

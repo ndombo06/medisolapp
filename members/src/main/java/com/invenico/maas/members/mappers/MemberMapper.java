@@ -3,6 +3,7 @@ package com.invenico.maas.members.mappers;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
 import com.invenico.maas.members.model.Member;
+import com.invenico.maas.members.service.VendorRequestDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
@@ -14,4 +15,32 @@ public interface MemberMapper {
     MemberProfileResponse map(final Member member);
 
     MemberResponse toResponse(Member member);
+
+    @Mapping(target = "createdBy", ignore = true)
+    @Mapping(target = "lastModifiedBy", ignore = true)
+    @Mapping(target = "lastModifiedDate", ignore = true)
+    @Mapping(target = "createdDate", ignore = true)
+    @Mapping(target = "version", ignore = true)
+    @Mapping(target = "serviceProvider", ignore = true)
+    @Mapping(target = "user", ignore = true)
+    @Mapping(target = "preExistingCondition", ignore = true)
+    @Mapping(target = "idFrontImageFileName", ignore = true)
+    @Mapping(target = "idBackImageFileName", ignore = true)
+    @Mapping(target = "memberImageFileName", ignore = true)
+    @Mapping(target = "previousMembershipSchemes", ignore = true)
+    @Mapping(target = "nextBillingDate", ignore = true)
+    @Mapping(target = "status", ignore = true)
+    @Mapping(target = "plan", ignore = true)
+    @Mapping(target = "terminationDetails", ignore = true)
+    @Mapping(target = "agent", ignore = true)
+    @Mapping(target = "remainingVisits", ignore = true)
+    @Mapping(target = "lastResetDate", ignore = true)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "memberNumber", ignore = true)
+    @Mapping(target = "surname", source = "lastName")
+    @Mapping(target = "physicalAddress", source = "address")
+    @Mapping(target = "relationship", constant = "SELF")
+    @Mapping(target = "householdHead", ignore = true)
+    @Mapping(target = "joinDate", ignore = true)
+    Member map(VendorRequestDto request);
 }

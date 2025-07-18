@@ -129,7 +129,7 @@ public class MemberRestController {
         return memberService.findAllDependentsByMemberId(PageRequest.of(page, size), memberId);
     }
 
-    @GetMapping("/profile/{page}/{size}")
+    @GetMapping("/profile/dependents/{page}/{size}")
     public Page<MemberResponse> getAllDependentsByMemberProfile(@PathVariable int page, @PathVariable int size) {
         return memberService.findAllDependentsByMemberProfile(PageRequest.of(page, size));
     }

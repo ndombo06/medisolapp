@@ -4,6 +4,7 @@ import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.PlaceOfTradeType;
 import com.invenico.maas.members.enums.SpecialQuota;
 import com.invenico.maas.members.enums.VendorStatus;
+import com.invenico.maas.members.model.Address;
 import com.invenico.maas.members.model.SubscriptionDetails;
 import lombok.Data;
 
@@ -16,8 +17,6 @@ public class VendorResponse {
 
     private SubscriptionDetails subscription;
 
-    private String title;
-
     private String firstName;
 
     private String lastName;
@@ -26,11 +25,11 @@ public class VendorResponse {
 
     private Gender gender;
 
-    private String nationalRegNo;
+    private String idNumber;
 
     private String mobileNumber;
 
-    private String address;
+    private Address address;
 
     private String email;
 
@@ -43,5 +42,7 @@ public class VendorResponse {
     private SpecialQuota specialQuota;
 
     private String username;
+
+    private String memberNumber;
 
 }

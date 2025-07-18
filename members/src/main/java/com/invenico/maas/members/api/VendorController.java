@@ -1,6 +1,7 @@
 package com.invenico.maas.members.api;
 
 import com.invenico.maas.members.dto.request.ApproveVendorRequest;
+import com.invenico.maas.members.dto.request.UpgradeMemberToVendorRequest;
 import com.invenico.maas.members.dto.response.VendorResponse;
 import com.invenico.maas.members.service.VendorRequestDto;
 import com.invenico.maas.members.service.VendorService;
@@ -24,11 +25,6 @@ public class VendorController {
         return ResponseEntity.status(HttpStatus.CREATED).body(vendorService.registerVendor(dto));
     }
 
-   // @PostMapping("/{id}/payment")
-    public ResponseEntity<VendorResponse> makePayment(@PathVariable String id) {
-        return ResponseEntity.ok(vendorService.makePayment(id));
-    }
-
     @PostMapping("/{vendorId}/approve")
     public ResponseEntity<VendorResponse> approve(@PathVariable String vendorId,
                                                   @RequestBody ApproveVendorRequest approveVendorRequest) {
@@ -47,8 +43,9 @@ public class VendorController {
         return ResponseEntity.ok(vendorService.getAllVendors(PageRequest.of(page, size), search));
     }
 
-    @GetMapping("/profile")
-    public ResponseEntity<VendorResponse> getProfile() {
-        return ResponseEntity.ok(vendorService.getVendorProfile());
+    @PostMapping("/member-upgrade")
+    public VendorResponse upgradeToVendor(@RequestBody UpgradeMemberToVendorRequest request) {
+        return vendorService.upgradeToVendor(request);
     }
+
 }

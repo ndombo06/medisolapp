@@ -28,6 +28,7 @@ import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
 import com.invenico.maas.members.service.ServiceProviderService;
+import com.invenico.maas.members.service.VendorRequestDto;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
@@ -187,17 +188,16 @@ public class MemberServiceImpl implements MemberService {
 
     @Override
     public Page<MemberResponse> findAll(PageRequest pageRequest, String search) {
+        final Specification<Member> spec;
         if (Objects.isNull(search)) {
-            final Specification<Member> spec = hasRelationshipSelf();
-            return this.memberRepository.findAll(spec, pageRequest)
-                    .map(memberMapper::toResponse);
+            spec = hasRelationshipSelf();
         } else {
-            final Specification<Member> spec = (new CustomSpecificationTemplateImplBuilder<Member>())
+            spec = (new CustomSpecificationTemplateImplBuilder<Member>())
                     .buildSpecification(search)
                     .and(hasRelationshipSelf());
-            return this.memberRepository.findAll(spec, pageRequest)
-                    .map(memberMapper::toResponse);
         }
+        return this.memberRepository.findAll(spec, pageRequest)
+                .map(memberMapper::toResponse);
     }
 
     @Override
@@ -451,6 +451,39 @@ public class MemberServiceImpl implements MemberService {
         if (SCHEME_B == plan.getName() && MALE == gender) {
             throw new InvalidRequestException("The member is ineligible for the selected plan");
         }
+    }
+
+    @Override
+    public Member createVendorMember(final VendorRequestDto request) {
+        validate(request);
+
+        if (memberRepository.existsByIdNumber(request.getIdNumber())) {
+            throw new InvalidRequestException("Member with National ID " + request.getIdNumber() + " already exists");
+        }
+
+        val plan = planService.findById(request.getPlanId());
+
+        validatePlan(plan, request.getGender());
+
+        val serviceProvider = serviceProviderService.findById(request.getServiceProviderId());
+
+        final Member member = memberMapper.map(request);
+
+        member.setPlan(plan);
+        member.setStatus(MemberStatus.ACTIVE);
+        member.setJoinDate(LocalDate.now());
+        member.setServiceProvider(serviceProvider);
+        member.setMemberNumber(generateMemberNumber());
+        member.setRelationship(SELF);
+
+        final User user = createUserAccount(member);
+        member.setUser(user);
+
+        final Member updateMember = memberRepository.save(member);
+
+        applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, updateMember));
+
+        return updateMember;
     }
 
     public static Specification<Member> hasRelationshipSelf() {

@@ -1,6 +1,7 @@
 package com.invenico.maas.usermanager.service;
 
 import com.invenico.maas.usermanager.dto.*;
+import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.User;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.domain.Page;
@@ -38,8 +39,6 @@ public interface UserService extends BaseService<User, NewUserCommand, NewUserCo
 
     User createMemberUser(CreateClientUserRequest createClientUserRequest);
 
-    User createVendorUser(CreateClientUserRequest createClientUserRequest);
-
     boolean existsByUsername(String username);
 
     User createServiceProviderUser(CreateClientUserRequest request);
@@ -47,4 +46,6 @@ public interface UserService extends BaseService<User, NewUserCommand, NewUserCo
     Page<User> findServiceProviderUsers(PageRequest pageRequest);
 
     boolean existsByEmail(String email);
+
+    void addUserToGroup(long userId, Group vendorGroup);
 }

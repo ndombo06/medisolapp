@@ -6,6 +6,7 @@ import com.invenico.maas.commons.exceptions.RecordExistsException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.usermanager.dto.*;
 import com.invenico.maas.usermanager.events.*;
+import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.model.UserPermission;
@@ -363,19 +364,6 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         return user;
     }
 
-    @Override
-    public User createVendorUser(CreateClientUserRequest createClientUserRequest) {
-        validate(createClientUserRequest);
-
-        if (userRepository.existsByUsername(createClientUserRequest.getUsername())) {
-            throw new InvalidRequestException("Username already in use");
-        }
-
-        final var createUserCommand = getCreateUserCommand(createClientUserRequest);
-
-        return createUser(createUserCommand);
-    }
-
     private static CreateUserCommand getCreateUserCommand(CreateClientUserRequest createClientUserRequest) {
         val createUserCommand = new CreateUserCommand();
         createUserCommand.setFirstName(createClientUserRequest.getName());
@@ -422,6 +410,13 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     @Override
     public boolean existsByEmail(String email) {
         return userRepository.existsByEmail(email);
+    }
+
+    @Override
+    public void addUserToGroup(long userId, Group vendorGroup) {
+        final User user = userRepository.findById(userId)
+                .orElseThrow(() -> new InvalidRequestException("User not found"));
+        user.setGroup(vendorGroup);
     }
 
     public void validateEmail(String email) {

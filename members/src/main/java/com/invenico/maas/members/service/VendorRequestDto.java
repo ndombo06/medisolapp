@@ -1,14 +1,22 @@
 package com.invenico.maas.members.service;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.PlaceOfTradeType;
 import com.invenico.maas.members.enums.SpecialQuota;
+import com.invenico.maas.members.model.Address;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.time.LocalDate;
+
 @Data
 public class VendorRequestDto {
+
+    @NotNull(message = "Date of birth is required")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
+    private LocalDate dob;
 
     @NotBlank(message = "title is required")
     private String title;
@@ -25,13 +33,13 @@ public class VendorRequestDto {
     private Gender gender;
 
     @NotBlank(message = "National registration number is required")
-    private String nationalRegNo;
+    private String idNumber;
 
     @NotBlank(message = "mobile number should be provided")
     private String mobileNumber;
 
     @NotNull(message = "address is required")
-    private String address;
+    private Address address;
 
     private String email;
 
@@ -46,10 +54,10 @@ public class VendorRequestDto {
     @NotNull(message = "Special quota is required")
     private SpecialQuota specialQuota;
 
-    @NotBlank(message = "username should be provided")
-    private String username;
+    @NotNull(message = "Plan should be selected")
+    private Long planId;
 
-    @NotBlank(message = "password should be provided")
-    private String password;
+    @NotNull(message = "Clinic is required")
+    private Long serviceProviderId;
 
 }
