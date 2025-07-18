@@ -57,4 +57,6 @@ public class MemberResponse {
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDate nextBillingDate;
+
+    private VendorSummaryResponse vendorDetails;
 }

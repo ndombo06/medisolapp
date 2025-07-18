@@ -47,6 +47,13 @@ public class MemberRestController {
         return memberService.addDependent(request);
     }
 
+    @PostMapping("/{memberId}/dependents/upgrade")
+    public MemberResponse upgradeToIndividualMember(@PathVariable Long memberId,
+                                                    @RequestBody DependentUpgradeRequest request) {
+        request.setMemberId(memberId);
+        return memberService.upgradeToIndividualMember(request);
+    }
+
     @PutMapping("/{memberId}/images")
     private GenericResponse addImages(@PathVariable Long memberId,
                                       @RequestBody CreateMemberImagesRequest request) {

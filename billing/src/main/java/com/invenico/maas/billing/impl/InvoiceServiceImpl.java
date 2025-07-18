@@ -234,4 +234,24 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoiceRepository.save(persistedInvoice);
         invoiceItemRepository.saveAll(invoiceItems);
     }
+
+    @Override
+    public Invoice processUpgradedMemberBilling(final Member primaryMember, final Member previousPrimaryMember) {
+        log.info("---> Processing billing for upgraded member [{}]", primaryMember.getId());
+
+        final LocalDate today = LocalDate.now();
+        final BillingCycle cycle = primaryMember.getPlan().getBillingCycle();
+        final String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(cycle, today);
+
+        final List<Invoice> invoices = invoiceRepository.findByMemberIdAndPeriodBilled(
+                previousPrimaryMember.getId(), billingPeriodKey);
+
+        final boolean anyPaid = invoices.stream().anyMatch(invoice -> InvoiceStatus.PAID.equals(invoice.getStatus()));
+
+        if (anyPaid) {
+            return null;
+        }
+
+        return createMemberInvoice(primaryMember);
+    }
 }

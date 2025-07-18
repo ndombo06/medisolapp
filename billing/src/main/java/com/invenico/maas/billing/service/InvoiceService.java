@@ -28,4 +28,6 @@ public interface InvoiceService {
     Invoice processDependentBilling(Member dependent, Member primaryMember);
 
     void saveInvoice(Invoice invoice);
+
+    Invoice processUpgradedMemberBilling(Member primaryMember, Member previousPrimaryMember);
 }

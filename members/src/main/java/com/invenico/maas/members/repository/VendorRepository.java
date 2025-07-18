@@ -8,4 +8,6 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 public interface VendorRepository extends JpaRepository<Vendor, String>, JpaSpecificationExecutor<Vendor> {
 
     boolean existsByMember(Member member);
+
+    Vendor findByMemberId(Long memberId);
 }

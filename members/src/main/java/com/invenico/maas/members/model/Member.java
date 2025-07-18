@@ -120,6 +120,14 @@ public class Member extends AbstractAuditingEntity {
 
     private String idBackImageFileName;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
+    private LocalDate deceasedDate;
+
+    private boolean upgradedFromDependent;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
+    private LocalDate upgradeDate;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

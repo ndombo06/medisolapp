@@ -15,16 +15,15 @@ import com.invenico.maas.members.enums.FileTypes;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.enums.Relationship;
-import com.invenico.maas.members.events.CreateDependentInvoiceRequest;
+import com.invenico.maas.members.events.CreateDependentInvoiceEvent;
 import com.invenico.maas.members.events.CreateInvoiceEvent;
+import com.invenico.maas.members.events.CreateUpgradedMemberInvoiceEvent;
 import com.invenico.maas.members.mappers.MemberMapper;
-import com.invenico.maas.members.model.Address;
-import com.invenico.maas.members.model.Agent;
-import com.invenico.maas.members.model.Member;
-import com.invenico.maas.members.model.Plan;
+import com.invenico.maas.members.model.*;
 import com.invenico.maas.members.repository.AgentRepository;
 import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
+import com.invenico.maas.members.repository.VendorRepository;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
 import com.invenico.maas.members.service.ServiceProviderService;
@@ -44,11 +43,13 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.commons.ObjectMap.mapToEntity;
@@ -85,6 +86,8 @@ public class MemberServiceImpl implements MemberService {
     private final ApplicationEventPublisher applicationEventPublisher;
 
     private final AgentRepository agentRepository;
+
+    private final VendorRepository vendorRepository;
 
     @Override
     public Member save(Member member) {
@@ -131,6 +134,12 @@ public class MemberServiceImpl implements MemberService {
 
         final Member member = memberRepository.findByMemberNumber(memberNumber)
                 .orElseThrow(() -> new RecordNotFoundException("Member profile not found"));
+
+        final Vendor vendor = vendorRepository.findByMemberId(member.getId());
+
+        if (vendor != null) {
+            return memberMapper.toResponse(member, vendor);
+        }
 
         return memberMapper.toResponse(member);
     }
@@ -237,7 +246,7 @@ public class MemberServiceImpl implements MemberService {
         dependent.setRelationship(request.getRelationship());
         final Member savedDependent = memberRepository.save(dependent);
 
-        applicationEventPublisher.publishEvent(new CreateDependentInvoiceRequest(this, savedDependent));
+        applicationEventPublisher.publishEvent(new CreateDependentInvoiceEvent(this, savedDependent));
 
         return memberMapper.toResponse(savedDependent);
     }
@@ -484,6 +493,73 @@ public class MemberServiceImpl implements MemberService {
         applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, updateMember));
 
         return updateMember;
+    }
+
+    @Override
+    @Transactional
+    public MemberResponse upgradeToIndividualMember(final DependentUpgradeRequest request) {
+        validate(request);
+
+        final Member member = memberRepository.findById(request.getMemberId())
+                .orElseThrow(() -> new RecordNotFoundException("Member profile not found"));
+
+        if (SELF == member.getRelationship()) {
+            throw new InvalidRequestException("The member is already a primary member");
+        }
+
+        applyUpgradeFields(member, request);
+
+        final Member primaryMember = member.getHouseholdHead();
+        if (primaryMember == null) {
+            throw new RecordNotFoundException("Primary member profile not found");
+        }
+
+        if (request.isPrimaryMemberDeceased()) {
+            handleDeceasedPrimaryMember(primaryMember, member);
+        }
+
+        final User user = createUserAccount(member);
+        member.setUser(user);
+        member.setHouseholdHead(null);
+        member.setRelationship(SELF);
+        member.setUpgradedFromDependent(true);
+        member.setUpgradeDate(LocalDate.now());
+
+        final Member updatedMember = memberRepository.save(member);
+
+        applicationEventPublisher.publishEvent(new CreateUpgradedMemberInvoiceEvent(this, updatedMember,
+                primaryMember));
+
+        return memberMapper.toResponse(updatedMember);
+    }
+
+    private void handleDeceasedPrimaryMember(final Member primaryMember, final Member newHead) {
+        primaryMember.setStatus(MemberStatus.DECEASED);
+        primaryMember.setDeceasedDate(LocalDate.now()); // or get from request
+
+        final List<Member> dependents = memberRepository.findAllByHouseholdHeadId(primaryMember.getId());
+        if (!CollectionUtils.isEmpty(dependents)) {
+            List<Member> updatedDependents = dependents.stream()
+                    .filter(dep -> dep.getStatus() == MemberStatus.ACTIVE)
+                    .peek(dep -> dep.setHouseholdHead(newHead))
+                    .collect(Collectors.toList());
+
+            memberRepository.saveAll(updatedDependents);
+        }
+    }
+
+    private void applyUpgradeFields(final Member member, final DependentUpgradeRequest request) {
+        if (request.getServiceProviderId() != null) {
+            member.setServiceProvider(
+                    serviceProviderService.findById(request.getServiceProviderId())
+            );
+        }
+        if (request.getPlanId() != null) {
+            member.setPlan(planService.findById(request.getPlanId()));
+        }
+        if (request.getAddress() != null) {
+            member.setPhysicalAddress(request.getAddress());
+        }
     }
 
     public static Specification<Member> hasRelationshipSelf() {

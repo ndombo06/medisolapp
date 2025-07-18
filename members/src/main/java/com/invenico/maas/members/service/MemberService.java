@@ -61,4 +61,6 @@ public interface MemberService {
     Page<MemberResponse> findMembersByAgent(PageRequest pageRequest, String memberNumber);
 
     Member createVendorMember(VendorRequestDto request);
+
+    MemberResponse upgradeToIndividualMember(DependentUpgradeRequest request);
 }

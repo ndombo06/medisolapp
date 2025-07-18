@@ -5,10 +5,10 @@ import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
 
 @Getter
-public class CreateDependentInvoiceRequest extends ApplicationEvent {
+public class CreateDependentInvoiceEvent extends ApplicationEvent {
     private final Member dependent;
 
-    public CreateDependentInvoiceRequest(Object source, Member dependent) {
+    public CreateDependentInvoiceEvent(Object source, Member dependent) {
         super(source);
         this.dependent = dependent;
     }
