@@ -1,0 +1,21 @@
+package com.invenico.maas.members.dto.request;
+
+import com.invenico.maas.members.enums.BiometricDataIndicator;
+import com.invenico.maas.members.enums.BiometricDataType;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class BiometricData {
+
+    @NotNull(message = "Biometric data type is required")
+    private BiometricDataType type;
+
+    @NotNull(message = "Biometric data indicator is required")
+    private BiometricDataIndicator indicator;
+
+    @NotNull(message = "Biometric data is required")
+    private String data;
+
+    private int sequenceNumber;
+}
