@@ -1,6 +1,8 @@
 package com.invenico.maas.usermanager.api;
 
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.commons.exceptions.AccessDeniedException;
 import com.invenico.maas.usermanager.dto.AssignPermissionsCommand;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
@@ -29,11 +31,13 @@ public class UserRestController {
     private final UserService userService;
 
     @PostMapping
+    @Audit(resource = "User Manager", action = "Create User", actionType = ActionType.CREATE)
     public User createUser(@RequestBody NewUserCommand request) {
         return userService.create(request);
     }
 
     @PostMapping("/service-provider/{serviceProviderId}")
+    @Audit(resource = "User Manager", action = "Create Clinic User", actionType = ActionType.CREATE)
     public User createServiceProviderUser(@PathVariable Long serviceProviderId,
                                           @RequestBody CreateClientUserRequest request) {
         request.setServiceProviderId(serviceProviderId);
@@ -57,6 +61,7 @@ public class UserRestController {
     }
 
     @PutMapping("/{userId}")
+    @Audit(resource = "User Manager", action = "Update User", actionType = ActionType.UPDATE)
     @PreAuthorize("hasAuthority(T(com.invenico.maas.usermanager.model.SystemPermissions).UPDATE_USER)")
     public User updateUser(@PathVariable Long userId, @RequestBody NewUserCommand request) {
         request.setUserId(userId);
@@ -64,6 +69,7 @@ public class UserRestController {
     }
 
     @DeleteMapping("/{userId}")
+    @Audit(resource = "User Manager", action = "Delete User", actionType = ActionType.DELETE)
     @PreAuthorize("hasAuthority(T(com.invenico.maas.usermanager.model.SystemPermissions).DELETE_USER)")
     public void deleteUser(@PathVariable Long userId) {
         userService.delete(userId);
@@ -76,12 +82,14 @@ public class UserRestController {
     }
 
     @PatchMapping("/{userId}")
+    @Audit(resource = "User Manager", action = "Enable User", actionType = ActionType.UPDATE)
     @PreAuthorize("hasAuthority(T(com.invenico.maas.usermanager.model.SystemPermissions).ENABLE_USER)")
     public User enableUser(@RequestParam boolean enable, @PathVariable Long userId) {
         return userService.enableUser(userId, enable);
     }
 
     @PatchMapping("/{userId}/assign-permissions")
+    @Audit(resource = "User Manager", action = "Assign User Permissions", actionType = ActionType.UPDATE)
     public User assignPermissions(@PathVariable Long userId,
                                   @RequestBody AssignPermissionsCommand assignPermissionsCommand) {
         assignPermissionsCommand.setUserId(userId);
@@ -89,6 +97,7 @@ public class UserRestController {
     }
 
     @PatchMapping("/{userId}/un-assign-permissions")
+    @Audit(resource = "User Manager", action = "UnAssign User Permissions", actionType = ActionType.UPDATE)
     public User unAssignPermissions(@PathVariable Long userId,
                                     @RequestBody AssignPermissionsCommand assignPermissionsCommand) {
         assignPermissionsCommand.setUserId(userId);
@@ -97,11 +106,13 @@ public class UserRestController {
 
     @Deprecated(forRemoval = true)
     @PostMapping("/verify")
+    @Audit(resource = "User Manager", action = "Verify User Account", actionType = ActionType.UPDATE)
     public User verifyUser(@RequestBody VerifyUserRequest request) {
         return userService.verifyUser(request);
     }
 
     @PutMapping("/users/reset-password/admin/{userId}")
+    @Audit(resource = "User Manager", action = "Admin Reset Password", actionType = ActionType.UPDATE)
     public User resetUserPassword(@PathVariable long userId) {
         return userService.resetPassword(userId);
     }

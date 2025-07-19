@@ -1,5 +1,7 @@
 package com.invenico.maas.members.api;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.CreatePlanBenefitRequest;
 import com.invenico.maas.members.dto.request.CreatePlanRequest;
@@ -24,11 +26,13 @@ public class PlanRestController {
     private final PlanService planService;
 
     @PostMapping
+    @Audit(resource = "Member Plans", action = "Create Plan", actionType = ActionType.CREATE)
     public Plan createPlan(@RequestBody CreatePlanRequest request) {
         return planService.createPlan(request);
     }
 
     @PutMapping("/{planId}")
+    @Audit(resource = "Member Plans", action = "Update Plan", actionType = ActionType.UPDATE)
     public Plan updatePlan(@PathVariable long planId,
                            @RequestBody UpdatePlanRequest request) {
         request.setId(planId);
@@ -62,6 +66,7 @@ public class PlanRestController {
     }
 
     @PostMapping("/{planId}/benefits")
+    @Audit(resource = "Member Plans", action = "Create Plan Benefit", actionType = ActionType.CREATE)
     public PlanBenefitResponse createBenefit(@PathVariable long planId,
                                              @RequestBody CreatePlanBenefitRequest request) {
         request.setPlanId(planId);
@@ -69,6 +74,7 @@ public class PlanRestController {
     }
 
     @DeleteMapping("/{planId}/benefits/{benefitId}")
+    @Audit(resource = "Member Plans", action = "Delete Plan Benefit", actionType = ActionType.DELETE)
     public GenericResponse deleteBenefit(@PathVariable long planId,
                                          @PathVariable long benefitId) {
         planService.deleteBenefit(planId, benefitId);

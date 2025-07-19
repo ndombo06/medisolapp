@@ -1,5 +1,7 @@
 package com.invenico.maas.billing.api;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakeVendorInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentRequest;
@@ -25,16 +27,19 @@ public class PaymentRestController {
     }
 
     @PostMapping("/vendor/invoice")
+    @Audit(resource = "Payments", action = "Pay Vendor Invoice", actionType = ActionType.CREATE)
     public PaymentProcessingResponse payVendorInvoice(@RequestBody MakeVendorInvoicePaymentRequest request) {
         return paymentService.payVendorInvoice(request);
     }
 
     @PostMapping("/member/invoice")
+    @Audit(resource = "Payments", action = "Pay Member Invoice", actionType = ActionType.CREATE)
     public PaymentProcessingResponse makeInvoicePayment(@RequestBody MakeInvoicePaymentRequest request) {
         return paymentService.makeInvoicePayment(request);
     }
 
     @PostMapping("/vendor/{vendorId}/registration-fee")
+    @Audit(resource = "Payments", action = "Pay Vendor Registration Fee", actionType = ActionType.CREATE)
     public PaymentProcessingResponse makeRegistrationPayment(@PathVariable String vendorId,
                                                              @RequestBody MakeVendorRegistrationPaymentRequest request) {
         request.setVendorId(vendorId);
@@ -79,6 +84,7 @@ public class PaymentRestController {
     }
 
     @PostMapping("/webhook")
+    @Audit(resource = "Payments", action = "Receive Payment Response", actionType = ActionType.UPDATE)
     public void receiveWebhook(@RequestBody PaymentStatusResponse response) {
         log.info("--> Webhook received: {}", response);
         try {

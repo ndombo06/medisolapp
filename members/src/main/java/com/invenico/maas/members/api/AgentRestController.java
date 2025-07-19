@@ -1,5 +1,7 @@
 package com.invenico.maas.members.api;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.ChangeAgentStatusRequest;
 import com.invenico.maas.members.dto.request.CreateAgentRequest;
@@ -18,6 +20,7 @@ public class AgentRestController {
     private final AgentService agentService;
 
     @PostMapping
+    @Audit(resource = "Agents", action = "Create New Agent", actionType = ActionType.CREATE)
     public AgentResponse createAgent(@RequestBody CreateAgentRequest request) {
         return agentService.createAgent(request);
     }
@@ -39,6 +42,7 @@ public class AgentRestController {
     }
 
     @PutMapping("/{agentId}/status")
+    @Audit(resource = "Agents", action = "Change Agent Status", actionType = ActionType.UPDATE)
     public GenericResponse changeAgentStatus(@PathVariable String agentId,
                                              @RequestBody ChangeAgentStatusRequest request) {
         request.setAgentId(agentId);

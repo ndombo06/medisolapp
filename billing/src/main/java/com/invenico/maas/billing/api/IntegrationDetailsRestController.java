@@ -1,5 +1,7 @@
 package com.invenico.maas.billing.api;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.billing.clients.CreateIntegrationDetailsRequest;
 import com.invenico.maas.billing.model.IntegrationDetails;
 import com.invenico.maas.billing.service.IntegrationDetailsService;
@@ -14,6 +16,7 @@ public class IntegrationDetailsRestController {
     private final IntegrationDetailsService integrationDetailsService;
 
     @PostMapping("/integration-details")
+    @Audit(resource = "Payments", action = "Upsert Integration Credentials", actionType = ActionType.UPDATE)
     public IntegrationDetails upsertIntegrationDetails(@RequestBody CreateIntegrationDetailsRequest request) {
         return integrationDetailsService.upsertIntegrationDetails(request);
     }

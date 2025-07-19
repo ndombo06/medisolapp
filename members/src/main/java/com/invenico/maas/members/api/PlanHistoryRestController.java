@@ -1,5 +1,7 @@
 package com.invenico.maas.members.api;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.members.dto.request.ChangePrincipalMemberPlanRequest;
 import com.invenico.maas.members.model.PlanHistory;
 import com.invenico.maas.members.service.PlanHistoryService;
@@ -19,6 +21,7 @@ public class PlanHistoryRestController {
     }
 
     @PutMapping("/change-principal-member-plan")
+    @Audit(resource = "Member Plans", action = "Change Member Plan", actionType = ActionType.UPDATE)
     public PlanHistory changeMemberPlan(@RequestBody ChangePrincipalMemberPlanRequest request) {
         return planHistoryService.changeMemberPlan(request);
     }

@@ -1,6 +1,8 @@
 package com.invenico.maas.members.api;
 
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.TerminateMembershipRequest;
 import com.invenico.maas.members.dto.request.TerminatePlanMembershipRequest;
@@ -22,6 +24,7 @@ public class MembershipTerminationRestController {
     }
 
     @PutMapping("/principal-member")
+    @Audit(resource = "Member Termination", action = "Terminate Principal Membership", actionType = ActionType.UPDATE)
     public GenericResponse terminatePrincipalMembership(
             @RequestBody TerminateMembershipRequest request) {
         membershipTerminationService.terminatePrincipalMembership(request);
@@ -29,6 +32,7 @@ public class MembershipTerminationRestController {
     }
 
     @PutMapping("/plan")
+    @Audit(resource = "Member Termination", action = "Terminate Membership", actionType = ActionType.UPDATE)
     public GenericResponse terminateMembershipByPlan(
             @RequestBody TerminatePlanMembershipRequest request) {
         membershipTerminationService.terminateMembershipByPlan(request);

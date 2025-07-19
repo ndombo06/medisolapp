@@ -1,5 +1,7 @@
 package com.invenico.maas.members.api;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.*;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
@@ -26,21 +28,25 @@ public class MemberRestController {
     private final MemberMapper memberMapper;
 
     @PostMapping("/create")
+    @Audit(resource = "Member Registration", action = "Create Member", actionType = ActionType.CREATE)
     public MemberResponse createMember(@RequestBody CreateMemberRequest request) {
         return memberService.createMember(request);
     }
 
     @PostMapping("/register")
+    @Audit(resource = "Member Registration", action = "Create Membership", actionType = ActionType.CREATE)
     public MemberResponse registerMember(@RequestBody CreateMemberRequest request) {
         return memberService.createMember(request);
     }
 
     @PostMapping("/agent/register")
+    @Audit(resource = "Member Registration", action = "Register Member", actionType = ActionType.CREATE)
     public MemberResponse registerAgentMember(@RequestBody RegisterMemberRequest request) {
         return memberService.registerAgentMember(request);
     }
 
     @PostMapping("/{memberId}/dependents")
+    @Audit(resource = "Member Registration", action = "Add Dependent", actionType = ActionType.CREATE)
     public MemberResponse addDependent(@PathVariable Long memberId,
                                        @RequestBody CreateDependentRequest request) {
         request.setMemberId(memberId);
@@ -48,6 +54,7 @@ public class MemberRestController {
     }
 
     @PostMapping("/{memberId}/dependents/upgrade")
+    @Audit(resource = "Member Registration", action = "Upgrade To Individual Member", actionType = ActionType.UPDATE)
     public MemberResponse upgradeToIndividualMember(@PathVariable Long memberId,
                                                     @RequestBody DependentUpgradeRequest request) {
         request.setMemberId(memberId);
@@ -55,6 +62,7 @@ public class MemberRestController {
     }
 
     @PutMapping("/{memberId}/images")
+    @Audit(resource = "Member Registration", action = "Add Images", actionType = ActionType.UPDATE)
     private GenericResponse addImages(@PathVariable Long memberId,
                                       @RequestBody CreateMemberImagesRequest request) {
         request.setMemberId(memberId);
@@ -62,6 +70,7 @@ public class MemberRestController {
     }
 
     @PutMapping("/{memberId}/images/upload")
+    @Audit(resource = "Member Registration", action = "Upload Images", actionType = ActionType.UPDATE)
     private GenericResponse uploadImage(@PathVariable Long memberId,
                                         @RequestBody UploadMemberImagesRequest request) {
         request.setMemberId(memberId);
@@ -74,6 +83,7 @@ public class MemberRestController {
     }
 
     @PutMapping("/{memberId}/update-status")
+    @Audit(resource = "Member Registration", action = "Change Member Status", actionType = ActionType.CREATE)
     public MemberResponse changeMemberStatus(@PathVariable long memberId,
                                              @RequestBody UpdateStatusRequest request) {
         request.setMemberId(memberId);
@@ -81,6 +91,7 @@ public class MemberRestController {
     }
 
     @PutMapping("/{memberId}")
+    @Audit(resource = "Member Registration", action = "Update Member", actionType = ActionType.UPDATE)
     public MemberResponse updateMember(@PathVariable long memberId,
                                        @RequestBody CreateMemberRequest request) {
         request.setId(memberId);
@@ -114,6 +125,7 @@ public class MemberRestController {
     }
 
     @GetMapping("/search")
+    @Audit(resource = "Member Registration", action = "Search Member", actionType = ActionType.READ)
     public MemberProfileResponse searchMember(@RequestParam String memberNumber) {
         return memberService.searchMember(memberNumber);
     }

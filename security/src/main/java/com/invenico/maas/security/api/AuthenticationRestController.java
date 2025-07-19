@@ -4,6 +4,8 @@ import static com.invenico.maas.usermanager.model.SystemGroups.MEMBER;
 import static com.invenico.maas.usermanager.model.SystemGroups.SERVICE_PROVIDER;
 import static com.invenico.maas.usermanager.model.SystemGroups.VENDOR;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.commons.exceptions.AccessDeniedException;
 import com.invenico.maas.security.jwt.AuthenticationRequest;
 import com.invenico.maas.security.jwt.AuthenticationResponse;
@@ -39,9 +41,8 @@ public class AuthenticationRestController {
 
     private final AuthenticationManager authenticationManager;
 
-    private final UserService userService;
-
     @PostMapping("/authenticate")
+    @Audit(resource = "Authentication", action = "User Login", actionType = ActionType.UPDATE)
     public AuthenticationResponse authenticate(@RequestBody @Valid final AuthenticationRequest authenticationRequest) {
 
         try {
@@ -69,6 +70,7 @@ public class AuthenticationRestController {
     }
 
     @PostMapping("/authenticate/service-providers")
+    @Audit(resource = "Authentication", action = "User Login", actionType = ActionType.UPDATE)
     public AuthenticationResponse serviceProviderAuthenticate(@RequestBody @Valid final AuthenticationRequest authenticationRequest) {
 
         try {
@@ -97,12 +99,13 @@ public class AuthenticationRestController {
     }
 
     @PostMapping("/authenticate/member")
+    @Audit(resource = "Authentication", action = "Member Login", actionType = ActionType.UPDATE)
     public AuthenticationResponse memberAuthenticate(@RequestBody @Valid final AuthenticationRequest authenticationRequest) {
 
         try {
             final User userDetails = (User) jwtUserDetailsService.loadUserByUsername(authenticationRequest.getLogin());
 
-            if (!List.of(MEMBER.name(),VENDOR.name()).contains(userDetails.getGroup().getName()))
+            if (!List.of(MEMBER.name(), VENDOR.name()).contains(userDetails.getGroup().getName()))
                 throw new AccessDeniedException("Access is denied");
 
 //            if (!MEMBER.name().equals(userDetails.getGroup().getName()) || (!VENDOR.name().equals(userDetails.getGroup().getName()))) {
@@ -126,7 +129,6 @@ public class AuthenticationRestController {
         }
 
     }
-
 
 
     private void authenticate(String username, String password) throws Exception {

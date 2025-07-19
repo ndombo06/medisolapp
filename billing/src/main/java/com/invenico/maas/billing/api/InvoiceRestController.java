@@ -1,5 +1,7 @@
 package com.invenico.maas.billing.api;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.billing.dto.response.InvoiceResponse;
 import com.invenico.maas.billing.enums.InvoiceStatus;
 import com.invenico.maas.billing.service.InvoiceService;
@@ -42,6 +44,7 @@ public class InvoiceRestController {
     }
 
     @PostMapping("/{invoiceId}/resend")
+    @Audit(resource = "Invoicing", action = "Resend Invoice", actionType = ActionType.READ)
     public InvoiceResponse resendInvoice(@PathVariable Long invoiceId,
                                          HttpServletRequest servletRequest) {
         return invoiceService.resendInvoice(invoiceId, servletRequest);

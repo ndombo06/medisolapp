@@ -1,5 +1,7 @@
 package com.invenico.maas.members.api;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.CreateMemberBiometricDataRequest;
 import com.invenico.maas.members.dto.request.VerifyMemberBiometricRequest;
@@ -19,11 +21,13 @@ public class MemberBiometricsRestController {
     private final MemberBiometricsService memberBiometricsService;
 
     @PostMapping("/enrol")
+    @Audit(resource = "Member Biometrics", action = "Enrol Biometric Data", actionType = ActionType.CREATE)
     public MemberBiometricsResponse addBiometricData(@RequestBody CreateMemberBiometricDataRequest request) {
         return memberBiometricsService.addBiometricData(request);
     }
 
     @PostMapping("/verify")
+    @Audit(resource = "Member Biometrics", action = "Verify Biometric Data", actionType = ActionType.READ)
     public GenericResponse verifyBiometricData(@RequestBody VerifyMemberBiometricRequest request) {
         return memberBiometricsService.verifyBiometricData(request);
     }

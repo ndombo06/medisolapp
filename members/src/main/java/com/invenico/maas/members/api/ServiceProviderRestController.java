@@ -1,5 +1,7 @@
 package com.invenico.maas.members.api;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.CreateServiceProviderRequest;
 import com.invenico.maas.members.model.ServiceProvider;
@@ -20,11 +22,13 @@ public class ServiceProviderRestController {
     private final ServiceProviderService serviceProviderService;
 
     @PostMapping
+    @Audit(resource = "Clinics", action = "Create Clinic", actionType = ActionType.CREATE)
     public ServiceProvider createServiceProvider(@RequestBody CreateServiceProviderRequest request) {
         return serviceProviderService.createServiceProvider(request);
     }
 
     @PutMapping("/{serviceProviderId}")
+    @Audit(resource = "Clinic", action = "Update Clinic", actionType = ActionType.UPDATE)
     public ServiceProvider updateServiceProvider(@PathVariable long serviceProviderId,
                                                  @RequestBody CreateServiceProviderRequest request) {
         request.setId(serviceProviderId);
@@ -37,6 +41,7 @@ public class ServiceProviderRestController {
     }
 
     @DeleteMapping("/{serviceProviderId}")
+    @Audit(resource = "Clinic", action = "Delete Clinic", actionType = ActionType.DELETE)
     public GenericResponse deleteServiceProvider(@PathVariable long serviceProviderId) {
         serviceProviderService.delete(serviceProviderId);
         return new GenericResponse("Service provider successfully deleted");

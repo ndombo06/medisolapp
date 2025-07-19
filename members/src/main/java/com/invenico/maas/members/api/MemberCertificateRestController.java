@@ -1,5 +1,7 @@
 package com.invenico.maas.members.api;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.members.service.MemberCertificateService;
 import java.io.IOException;
 
@@ -19,6 +21,7 @@ public class MemberCertificateRestController {
     public final MemberCertificateService memberCertificateService;
 
     @GetMapping("/generate")
+    @Audit(resource = "Member Certificate", action = "Generate Member Certificate", actionType = ActionType.READ)
     public ResponseEntity<Resource> generateMemberCertificate(@RequestParam Long memberId) throws IOException {
         return memberCertificateService.generateMemberCertificate(memberId);
     }

@@ -1,5 +1,7 @@
 package com.invenico.maas.members.api;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.members.dto.request.ClinicVisitRequest;
 import com.invenico.maas.members.dto.response.ClinicVisitResponse;
 import com.invenico.maas.members.service.ClinicVisitService;
@@ -18,6 +20,7 @@ public class ClinicVisitRestController {
     private final ClinicVisitService clinicVisitService;
 
     @PostMapping
+    @Audit(resource = "Member Visits", action = "Create Member Visit", actionType = ActionType.CREATE)
     public ResponseEntity<ClinicVisitResponse> createVisit(@RequestBody ClinicVisitRequest request) {
         return new ResponseEntity<>(clinicVisitService.createVisit(request), HttpStatus.CREATED);
     }
