@@ -1,5 +1,6 @@
 package com.invenico.maas.security.jwt;
 
+import com.invenico.maas.security.utils.Constants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,7 +28,7 @@ public class JwtSecurityConfig {
     private final JwtRequestFilter jwtRequestFilter;
 
     @Bean
-    public AuthJwtAuthenticationEntryPoint authJwtAuthenticationEntryPoint(){
+    public AuthJwtAuthenticationEntryPoint authJwtAuthenticationEntryPoint() {
         return new AuthJwtAuthenticationEntryPoint();
     }
 
@@ -50,18 +51,9 @@ public class JwtSecurityConfig {
                         httpSecurityCorsConfigurer.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests((authorizeHttpRequests) ->
                         authorizeHttpRequests
-                                .requestMatchers("/", "/authenticate", "/v3/**",
-                                        " /swagger-html", "/swagger-resources/**", "/swagger-ui/**",
-                                        "/swagger***", "/swagger-resources/**").permitAll()
-                                .requestMatchers("/v1/authenticate").permitAll()
-                                .requestMatchers("/v1/authenticate/mobile").permitAll()
-                                .requestMatchers("/v1/authenticate/driver").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/v1/users").permitAll()
-                                .requestMatchers("/v1/users/forgot-password").permitAll()
-                                .requestMatchers("/v1/users/reset-password").permitAll()
-                                .requestMatchers("/v1/file-storage/download/**").permitAll()
-                                .requestMatchers("/actuator/health").permitAll()
-                                .anyRequest().permitAll())
+                                .requestMatchers(Constants.PUBLIC_ENDPOINTS).permitAll()
+                                .anyRequest().authenticated())
                 .sessionManagement((sessionManagement) ->
                         sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(httpSecurityExceptionHandlingConfigurer ->

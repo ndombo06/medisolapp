@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
@@ -22,12 +23,14 @@ public class ServiceProviderRestController {
     private final ServiceProviderService serviceProviderService;
 
     @PostMapping
+    @PreAuthorize("hasAnyAuthority('CREATE_CLINIC', 'SUPER_ADMIN', 'ADMIN')")
     @Audit(resource = "Clinics", action = "Create Clinic", actionType = ActionType.CREATE)
     public ServiceProvider createServiceProvider(@RequestBody CreateServiceProviderRequest request) {
         return serviceProviderService.createServiceProvider(request);
     }
 
     @PutMapping("/{serviceProviderId}")
+    @PreAuthorize("hasAnyAuthority('UPDATE_CLINIC', 'SUPER_ADMIN', 'ADMIN')")
     @Audit(resource = "Clinic", action = "Update Clinic", actionType = ActionType.UPDATE)
     public ServiceProvider updateServiceProvider(@PathVariable long serviceProviderId,
                                                  @RequestBody CreateServiceProviderRequest request) {
@@ -41,6 +44,7 @@ public class ServiceProviderRestController {
     }
 
     @DeleteMapping("/{serviceProviderId}")
+    @PreAuthorize("hasAnyAuthority('DELETE_CLINIC', 'SUPER_ADMIN', 'ADMIN')")
     @Audit(resource = "Clinic", action = "Delete Clinic", actionType = ActionType.DELETE)
     public GenericResponse deleteServiceProvider(@PathVariable long serviceProviderId) {
         serviceProviderService.delete(serviceProviderId);

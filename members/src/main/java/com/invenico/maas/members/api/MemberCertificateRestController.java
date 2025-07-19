@@ -8,6 +8,7 @@ import java.io.IOException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,6 +22,7 @@ public class MemberCertificateRestController {
     public final MemberCertificateService memberCertificateService;
 
     @GetMapping("/generate")
+    @PreAuthorize("hasAnyAuthority('GENERATE_CERTIFICATE','MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
     @Audit(resource = "Member Certificate", action = "Generate Member Certificate", actionType = ActionType.READ)
     public ResponseEntity<Resource> generateMemberCertificate(@RequestParam Long memberId) throws IOException {
         return memberCertificateService.generateMemberCertificate(memberId);

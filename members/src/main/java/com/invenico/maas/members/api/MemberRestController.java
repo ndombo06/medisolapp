@@ -14,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,6 +29,7 @@ public class MemberRestController {
     private final MemberMapper memberMapper;
 
     @PostMapping("/create")
+    @PreAuthorize("hasAnyAuthority('CREATE_MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
     @Audit(resource = "Member Registration", action = "Create Member", actionType = ActionType.CREATE)
     public MemberResponse createMember(@RequestBody CreateMemberRequest request) {
         return memberService.createMember(request);
@@ -40,12 +42,14 @@ public class MemberRestController {
     }
 
     @PostMapping("/agent/register")
+    @PreAuthorize("hasAnyAuthority('AGENT')")
     @Audit(resource = "Member Registration", action = "Register Member", actionType = ActionType.CREATE)
     public MemberResponse registerAgentMember(@RequestBody RegisterMemberRequest request) {
         return memberService.registerAgentMember(request);
     }
 
     @PostMapping("/{memberId}/dependents")
+    @PreAuthorize("hasAnyAuthority('ADD_DEPENDENT','MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
     @Audit(resource = "Member Registration", action = "Add Dependent", actionType = ActionType.CREATE)
     public MemberResponse addDependent(@PathVariable Long memberId,
                                        @RequestBody CreateDependentRequest request) {
@@ -54,6 +58,7 @@ public class MemberRestController {
     }
 
     @PostMapping("/{memberId}/dependents/upgrade")
+    @PreAuthorize("hasAnyAuthority('UPGRADE_MEMBER','MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
     @Audit(resource = "Member Registration", action = "Upgrade To Individual Member", actionType = ActionType.UPDATE)
     public MemberResponse upgradeToIndividualMember(@PathVariable Long memberId,
                                                     @RequestBody DependentUpgradeRequest request) {
@@ -83,6 +88,7 @@ public class MemberRestController {
     }
 
     @PutMapping("/{memberId}/update-status")
+    @PreAuthorize("hasAnyAuthority('CHANGE_MEMBER_STATUS','MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
     @Audit(resource = "Member Registration", action = "Change Member Status", actionType = ActionType.CREATE)
     public MemberResponse changeMemberStatus(@PathVariable long memberId,
                                              @RequestBody UpdateStatusRequest request) {
@@ -91,6 +97,7 @@ public class MemberRestController {
     }
 
     @PutMapping("/{memberId}")
+    @PreAuthorize("hasAnyAuthority('UPDATE_MEMBER','MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
     @Audit(resource = "Member Registration", action = "Update Member", actionType = ActionType.UPDATE)
     public MemberResponse updateMember(@PathVariable long memberId,
                                        @RequestBody CreateMemberRequest request) {
@@ -99,6 +106,7 @@ public class MemberRestController {
     }
 
     @GetMapping("/{page}/{size}")
+    @PreAuthorize("hasAnyAuthority('READ_MEMBER','MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
     public Page<MemberResponse> getPaginatedMembers(@PathVariable int page,
                                                     @PathVariable int size,
                                                     @RequestParam(required = false) String searchQuery) {
@@ -107,6 +115,7 @@ public class MemberRestController {
     }
 
     @GetMapping("/plan/{planId}/{page}/{size}")
+    @PreAuthorize("hasAnyAuthority('READ_MEMBER', 'SUPER_ADMIN', 'ADMIN')")
     public Page<MemberResponse> getAllMembersByPlan(@PathVariable long planId,
                                                     @PathVariable int page,
                                                     @PathVariable int size,
@@ -120,6 +129,7 @@ public class MemberRestController {
     }
 
     @GetMapping("/profile")
+    @PreAuthorize("hasAnyAuthority('MEMBER')")
     public MemberResponse getMemberProfile() {
         return memberService.findMemberProfile();
     }
@@ -131,24 +141,28 @@ public class MemberRestController {
     }
 
     @GetMapping("/service-provider/{page}/{size}")
+    @PreAuthorize("hasAnyAuthority('SERVICE_PROVIDER')")
     public ResponseEntity<Page<MemberResponse>> getMembersByServiceProvider(
             @PathVariable int page, @PathVariable int size, @RequestParam(required = false) String memberNumber) {
         return ResponseEntity.ok(memberService.findMembersByServiceProvider(PageRequest.of(page, size), memberNumber));
     }
 
     @GetMapping("/agents/{page}/{size}")
+    @PreAuthorize("hasAnyAuthority('AGENT')")
     public ResponseEntity<Page<MemberResponse>> getMembersByAgent(
             @PathVariable int page, @PathVariable int size, @RequestParam(required = false) String memberNumber) {
         return ResponseEntity.ok(memberService.findMembersByAgent(PageRequest.of(page, size), memberNumber));
     }
 
     @GetMapping("/{memberId}/dependents/{page}/{size}")
+    @PreAuthorize("hasAnyAuthority('READ_MEMBER','MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER', 'AGENT')")
     public Page<MemberResponse> getAllDependentsByMemberId(@PathVariable int page, @PathVariable int size,
                                                            @PathVariable Long memberId) {
         return memberService.findAllDependentsByMemberId(PageRequest.of(page, size), memberId);
     }
 
     @GetMapping("/profile/dependents/{page}/{size}")
+    @PreAuthorize("hasAnyAuthority('MEMBER')")
     public Page<MemberResponse> getAllDependentsByMemberProfile(@PathVariable int page, @PathVariable int size) {
         return memberService.findAllDependentsByMemberProfile(PageRequest.of(page, size));
     }

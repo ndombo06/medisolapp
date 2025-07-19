@@ -13,6 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -29,6 +30,7 @@ public class VendorController {
     }
 
     @PostMapping("/{vendorId}/approve")
+    @PreAuthorize("hasAnyAuthority('APPROVE_VENDOR', 'SUPER_ADMIN', 'ADMIN')")
     @Audit(resource = "SMEs", action = "Approve Vendor", actionType = ActionType.UPDATE)
     public ResponseEntity<VendorResponse> approve(@PathVariable String vendorId,
                                                   @RequestBody ApproveVendorRequest approveVendorRequest) {
@@ -48,6 +50,7 @@ public class VendorController {
     }
 
     @PostMapping("/member-upgrade")
+    @PreAuthorize("hasAnyAuthority('UPGRADE_MEMBER', 'SUPER_ADMIN', 'ADMIN', 'MEMBER', 'AGENT', 'SERVICE_PROVIDER')")
     @Audit(resource = "SMEs", action = "Upgrade Member To Vendor", actionType = ActionType.UPDATE)
     public VendorResponse upgradeToVendor(@RequestBody UpgradeMemberToVendorRequest request) {
         return vendorService.upgradeToVendor(request);

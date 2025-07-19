@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
@@ -26,12 +27,14 @@ public class PlanRestController {
     private final PlanService planService;
 
     @PostMapping
+    @PreAuthorize("hasAnyAuthority('CREATE_PLAN', 'SUPER_ADMIN', 'ADMIN')")
     @Audit(resource = "Member Plans", action = "Create Plan", actionType = ActionType.CREATE)
     public Plan createPlan(@RequestBody CreatePlanRequest request) {
         return planService.createPlan(request);
     }
 
     @PutMapping("/{planId}")
+    @PreAuthorize("hasAnyAuthority('UPDATE_PLAN', 'SUPER_ADMIN', 'ADMIN')")
     @Audit(resource = "Member Plans", action = "Update Plan", actionType = ActionType.UPDATE)
     public Plan updatePlan(@PathVariable long planId,
                            @RequestBody UpdatePlanRequest request) {
@@ -66,6 +69,7 @@ public class PlanRestController {
     }
 
     @PostMapping("/{planId}/benefits")
+    @PreAuthorize("hasAnyAuthority('CREATE_PLAN', 'SUPER_ADMIN', 'ADMIN')")
     @Audit(resource = "Member Plans", action = "Create Plan Benefit", actionType = ActionType.CREATE)
     public PlanBenefitResponse createBenefit(@PathVariable long planId,
                                              @RequestBody CreatePlanBenefitRequest request) {
@@ -74,6 +78,7 @@ public class PlanRestController {
     }
 
     @DeleteMapping("/{planId}/benefits/{benefitId}")
+    @PreAuthorize("hasAnyAuthority('DELETE_PLAN', 'SUPER_ADMIN', 'ADMIN')")
     @Audit(resource = "Member Plans", action = "Delete Plan Benefit", actionType = ActionType.DELETE)
     public GenericResponse deleteBenefit(@PathVariable long planId,
                                          @PathVariable long benefitId) {

@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @Slf4j
@@ -39,6 +40,7 @@ public class PaymentRestController {
     }
 
     @PostMapping("/vendor/{vendorId}/registration-fee")
+    @PreAuthorize("hasAnyAuthority('VENDOR', 'MEMBER')")
     @Audit(resource = "Payments", action = "Pay Vendor Registration Fee", actionType = ActionType.CREATE)
     public PaymentProcessingResponse makeRegistrationPayment(@PathVariable String vendorId,
                                                              @RequestBody MakeVendorRegistrationPaymentRequest request) {
@@ -54,6 +56,7 @@ public class PaymentRestController {
     }
 
     @GetMapping("/member/{memberId}/{page}/{size}")
+    @PreAuthorize("hasAnyAuthority('READ_PAYMENTS', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER', 'AGENT')")
     public Page<PaymentResponse> getPaymentsByMember(@PathVariable Long memberId,
                                                      @PathVariable int page,
                                                      @PathVariable int size) {
@@ -61,12 +64,14 @@ public class PaymentRestController {
     }
 
     @GetMapping("/{page}/{size}")
+    @PreAuthorize("hasAnyAuthority('READ_PAYMENTS', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
     public Page<PaymentResponse> getAllPayments(@PathVariable int page,
                                                 @PathVariable int size) {
         return paymentService.findAllPayments(PageRequest.of(page, size));
     }
 
     @GetMapping("/member-profile/{page}/{size}")
+    @PreAuthorize("hasAnyAuthority('MEMBER')")
     public Page<PaymentResponse> getAllMemberPayments(@PathVariable int page,
                                                       @PathVariable int size) {
         return paymentService.findAllMemberPayments(PageRequest.of(page, size));
@@ -78,6 +83,7 @@ public class PaymentRestController {
     }
 
     @GetMapping("/service-provider/{page}/{size}")
+    @PreAuthorize("hasAnyAuthority('SERVICE_PROVIDER')")
     public ResponseEntity<Page<PaymentResponse>> getServiceProviderPayments(
             @PathVariable int page, @PathVariable int size, @RequestParam(required = false) String memberNumber) {
         return ResponseEntity.ok(paymentService.findServiceProviderPayments(page, size, memberNumber));
