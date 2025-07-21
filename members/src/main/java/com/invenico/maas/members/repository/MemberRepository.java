@@ -6,6 +6,8 @@ import com.invenico.maas.members.model.Member;
 import com.invenico.maas.usermanager.model.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -36,4 +38,24 @@ public interface MemberRepository extends BaseRepository<Member> {
     Page<Member> findAllByAgentUserAndMemberNumber(User user, String memberNumber, Pageable pageRequest);
 
     Page<Member> findAllByAgentUser(User user, Pageable pageRequest);
+
+    @Query(
+            value = """
+        SELECT * FROM member
+        WHERE LOWER(member_number) LIKE LOWER(CONCAT('%', :memberNumber, '%'))
+           OR LOWER(id_number) LIKE LOWER(CONCAT('%', :idNumber, '%'))
+           OR LOWER(first_name) LIKE LOWER(CONCAT('%', :firstName, '%'))
+           OR LOWER(mobile_number) LIKE LOWER(CONCAT('%', :mobileNumber, '%'))
+           OR LOWER(surname) LIKE LOWER(CONCAT('%', :surname, '%'))
+        """,
+            nativeQuery = true
+    )
+    List<Member> findMemberNative(
+            @Param("memberNumber") String memberNumber,
+            @Param("idNumber") String idNumber,
+            @Param("firstName") String firstName,
+            @Param("mobileNumber") String mobileNumber,
+            @Param("surname") String surname
+    );
+
 }

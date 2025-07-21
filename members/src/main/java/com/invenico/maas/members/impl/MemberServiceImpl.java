@@ -7,10 +7,7 @@ import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
 import com.invenico.maas.members.dto.request.*;
-import com.invenico.maas.members.dto.response.BenefitSummary;
-import com.invenico.maas.members.dto.response.MemberProfileResponse;
-import com.invenico.maas.members.dto.response.MemberResponse;
-import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
+import com.invenico.maas.members.dto.response.*;
 import com.invenico.maas.members.enums.FileTypes;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.MemberStatus;
@@ -47,8 +44,7 @@ import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
@@ -145,20 +141,29 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public MemberProfileResponse searchMember(String memberNumber) {
-        final Member member = memberRepository.findByMemberNumber(memberNumber)
-                .orElseThrow(() -> new RecordNotFoundException("Member profile not found"));
-
-        final MemberProfileResponse memberProfileResponse = memberMapper.map(member);
-
-        final List<BenefitSummary> benefits = planService.findAllBenefitByPlanId(member.getPlan().getId())
-                .stream()
-                .map(benefit -> new BenefitSummary(benefit.getName()))
+    public List<MemberProfileResponse> searchMember(String keyword) {
+        final List<Member> members = memberRepository.findMemberNative(keyword, keyword, keyword, keyword, keyword);
+        final List<MemberProfileResponse> responses = members.stream()
+                .map(memberMapper::map)
                 .toList();
 
-        memberProfileResponse.setBenefits(benefits);
+        final Set<Long> planIds = members.stream()
+                .map(r -> r.getPlan().getId())
+                .collect(Collectors.toSet());
 
-        return memberProfileResponse;
+        final Map<Long, List<BenefitSummary>> benefitsByPlan = planService.findAllPlanBenefitsByPlanId(planIds)
+                .stream()
+                .collect(Collectors.groupingBy(
+                        PlanBenefitResponse::getPlanId,
+                        Collectors.mapping(b -> new BenefitSummary(b.getBenefit().getName()), Collectors.toList())
+                ));
+
+        responses.forEach(resp -> {
+            Long planId = resp.getPlan().getId();
+            resp.setBenefits(benefitsByPlan.getOrDefault(planId, Collections.emptyList()));
+        });
+
+        return responses;
     }
 
     @Override

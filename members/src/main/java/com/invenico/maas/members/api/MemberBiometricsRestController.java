@@ -2,10 +2,10 @@ package com.invenico.maas.members.api;
 
 import com.invenico.maas.auditlibrary.annotations.Audit;
 import com.invenico.maas.auditlibrary.audit.ActionType;
-import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.CreateMemberBiometricDataRequest;
 import com.invenico.maas.members.dto.request.VerifyMemberBiometricRequest;
 import com.invenico.maas.members.dto.response.MemberBiometricsResponse;
+import com.invenico.maas.members.dto.response.VerifyBiometricResponse;
 import com.invenico.maas.members.service.MemberBiometricsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -31,7 +31,7 @@ public class MemberBiometricsRestController {
     @PostMapping("/verify")
     @PreAuthorize("hasAnyAuthority('VERIFY_BIOMETRIC', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
     @Audit(resource = "Member Biometrics", action = "Verify Biometric Data", actionType = ActionType.READ)
-    public GenericResponse verifyBiometricData(@RequestBody VerifyMemberBiometricRequest request) {
+    public VerifyBiometricResponse verifyBiometricData(@RequestBody VerifyMemberBiometricRequest request) {
         return memberBiometricsService.verifyBiometricData(request);
     }
 }

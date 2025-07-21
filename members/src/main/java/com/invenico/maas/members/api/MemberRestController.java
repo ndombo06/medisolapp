@@ -136,8 +136,8 @@ public class MemberRestController {
 
     @GetMapping("/search")
     @Audit(resource = "Member Registration", action = "Search Member", actionType = ActionType.READ)
-    public MemberProfileResponse searchMember(@RequestParam String memberNumber) {
-        return memberService.searchMember(memberNumber);
+    public List<MemberProfileResponse> searchMember(@RequestParam String searchValue) {
+        return memberService.searchMember(searchValue);
     }
 
     @GetMapping("/service-provider/{page}/{size}")

@@ -5,29 +5,27 @@ import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.members.dto.request.ClinicVisitRequest;
 import com.invenico.maas.members.dto.response.ClinicVisitResponse;
 import com.invenico.maas.members.mappers.ClinicVisitMapper;
+import com.invenico.maas.members.model.BiometricAuth;
 import com.invenico.maas.members.model.ClinicVisit;
 import com.invenico.maas.members.model.Member;
-import com.invenico.maas.members.model.ServiceOffered;
 import com.invenico.maas.members.model.ServiceProvider;
+import com.invenico.maas.members.repository.BiometricAuthRepository;
 import com.invenico.maas.members.repository.ClinicVisitRepository;
 import com.invenico.maas.members.service.ClinicVisitService;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.ServiceProviderService;
 import com.invenico.maas.members.utils.BillingCycleUtil;
-import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.UserService;
+import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static java.util.Objects.nonNull;
@@ -48,11 +46,16 @@ public class ClinicVisitServiceImpl implements ClinicVisitService {
 
     private final UserService userService;
 
+    private final BiometricAuthRepository biometricAuthRepository;
+
     @Override
     public ClinicVisitResponse createVisit(final ClinicVisitRequest request) {
         validate(request);
 
-        final Member member = memberService.findById(request.getMemberId());
+        final BiometricAuth auth = biometricAuthRepository.findByAuthIdAndUsedFalse(request.getAuthId())
+                .orElseThrow(() -> new RecordNotFoundException("Invalid or already used authorization ID"));
+
+        final Member member = memberService.findMemberByMemberNumber(request.getMemberNumber());
 
         final ServiceProvider serviceProvider = serviceProviderService.findById(request.getServiceProviderId());
 
@@ -78,24 +81,11 @@ public class ClinicVisitServiceImpl implements ClinicVisitService {
         visit.setVisitDate(request.getVisitDate().atTime(LocalTime.now()));
         visit.setId(UUID.randomUUID().toString());
         visit.setVisitNumber((int) count + 1);
+        visit.setBiometricAuth(auth);
 
         visit.setMember(member);
         visit.setServiceProvider(serviceProvider);
-        visit.setCurrencyCode(request.getCurrencyCode());
-
-        final List<ServiceOffered> services = request.getServices().stream().map(s -> {
-            final ServiceOffered service = new ServiceOffered();
-            service.setServiceName(s.getServiceName());
-            service.setDescription(s.getDescription());
-            service.setCost(s.getCost());
-            return service;
-        }).collect(Collectors.toList());
-
-        visit.setServices(services);
-        final BigDecimal totalCost = services.stream()
-                .map(ServiceOffered::getCost)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        visit.setTotalCost(totalCost);
+        visit.setReason(request.getReason());
 
         final ClinicVisit savedVisit = clinicVisitRepository.save(visit);
         return clinicVisitMapper.toResponse(savedVisit);

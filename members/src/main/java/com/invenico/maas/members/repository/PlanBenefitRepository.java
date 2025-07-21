@@ -2,8 +2,11 @@ package com.invenico.maas.members.repository;
 
 import com.invenico.maas.commons.jpa.BaseRepository;
 import com.invenico.maas.members.model.PlanBenefit;
+
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import com.invenico.maas.members.model.PlanBenefitId;
 import org.springframework.data.domain.Page;
@@ -16,7 +19,7 @@ public interface PlanBenefitRepository extends BaseRepository<PlanBenefit> {
 
     Page<PlanBenefit> findAllByIdPlanId(long planId, Pageable pageRequest);
 
-    List<PlanBenefit> findAllByIdPlanId(Long id);
-
     boolean existsById(PlanBenefitId id);
+
+    Collection<PlanBenefit> findAllByIdPlanIdIn(Set<Long> planIds);
 }

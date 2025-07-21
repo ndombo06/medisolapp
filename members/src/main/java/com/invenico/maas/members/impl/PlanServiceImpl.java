@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.commons.ObjectMap.updateEntity;
@@ -127,10 +128,10 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     }
 
     @Override
-    public List<Benefit> findAllBenefitByPlanId(Long id) {
-        return planBenefitRepository.findAllByIdPlanId(id)
+    public List<PlanBenefitResponse> findAllPlanBenefitsByPlanId(Set<Long> planIds) {
+        return planBenefitRepository.findAllByIdPlanIdIn(planIds)
                 .stream()
-                .map(planBenefit -> planBenefit.getId().getBenefit())
+                .map(PlanBenefitResponse::fromEntity)
                 .toList();
     }
 

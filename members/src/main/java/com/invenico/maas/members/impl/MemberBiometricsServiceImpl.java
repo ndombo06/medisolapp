@@ -1,14 +1,17 @@
 package com.invenico.maas.members.impl;
 
-import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.members.dto.request.BiometricData;
 import com.invenico.maas.members.dto.request.CreateMemberBiometricDataRequest;
 import com.invenico.maas.members.dto.request.VerifyMemberBiometricRequest;
 import com.invenico.maas.members.dto.response.MemberBiometricsResponse;
+import com.invenico.maas.members.dto.response.VerifyBiometricResponse;
 import com.invenico.maas.members.mappers.MemberBiometricsMapper;
+import com.invenico.maas.members.model.BiometricAuth;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.MemberBiometrics;
+import com.invenico.maas.members.model.Plan;
+import com.invenico.maas.members.repository.BiometricAuthRepository;
 import com.invenico.maas.members.repository.MemberBiometricsRepository;
 import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.service.MemberBiometricsService;
@@ -17,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
 
@@ -31,6 +35,8 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
     private final MemberBiometricsMapper memberBiometricsMapper;
 
     private final MemberRepository memberRepository;
+
+    private final BiometricAuthRepository biometricAuthRepository;
 
     @Override
     public MemberBiometricsResponse addBiometricData(final CreateMemberBiometricDataRequest request) {
@@ -60,7 +66,7 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
     }
 
     @Override
-    public GenericResponse verifyBiometricData(final VerifyMemberBiometricRequest request) {
+    public VerifyBiometricResponse verifyBiometricData(final VerifyMemberBiometricRequest request) {
         validate(request);
 
         final Member member = memberRepository.findByMemberNumber(request.getMemberNumber())
@@ -75,9 +81,16 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
         final boolean memberExists = memberBiometricsRepository.existsByMemberIdAndIndicatorAndData(member.getId(),
                 biometricData.getIndicator(), biometricData.getData());
 
-        if (memberExists) {
-            return new GenericResponse("Biometric data matched for member '" + request.getMemberNumber() + "'.");
+        if (!memberExists) {
+            throw new InvalidRequestException("No matching biometric records found for member '" + request.getMemberNumber() + "'.");
         }
-        throw new InvalidRequestException("No matching biometric records found for member '" + request.getMemberNumber() + "'.");
+
+        final String authId = UUID.randomUUID().toString();
+        biometricAuthRepository.save(new BiometricAuth(authId, false, member.getMemberNumber()));
+
+        final Plan plan = member.getPlan();
+        final int remaining = member.getRemainingVisits();
+        final int used = plan.getVisitLimit() - remaining;
+        return new VerifyBiometricResponse(authId, remaining, used, plan.getVisitLimit());
     }
 }

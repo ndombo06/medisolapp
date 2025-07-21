@@ -32,7 +32,7 @@ public interface MemberService {
 
     MemberResponse findMemberProfile();
 
-    MemberProfileResponse searchMember(String memberNumber);
+    List<MemberProfileResponse> searchMember(String searchValue);
 
     Page<MemberResponse> findMembersByServiceProvider(PageRequest pageRequest, String memberNumber);
 

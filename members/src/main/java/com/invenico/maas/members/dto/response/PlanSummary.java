@@ -5,6 +5,8 @@ import lombok.Data;
 
 @Data
 public class PlanSummary {
+    private Long id;
+
     private String name;
 
     private Currency currency;
