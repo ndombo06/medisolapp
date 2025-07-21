@@ -86,7 +86,8 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
         }
 
         final String authId = UUID.randomUUID().toString();
-        biometricAuthRepository.save(new BiometricAuth(authId, false, member.getMemberNumber()));
+        final BiometricAuth biometricAuth = new BiometricAuth(authId, false, member.getMemberNumber(), biometricData);
+        biometricAuthRepository.save(biometricAuth);
 
         final Plan plan = member.getPlan();
         final int remaining = member.getRemainingVisits();

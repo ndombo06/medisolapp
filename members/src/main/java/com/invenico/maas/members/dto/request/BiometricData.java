@@ -2,10 +2,12 @@ package com.invenico.maas.members.dto.request;
 
 import com.invenico.maas.members.enums.BiometricDataIndicator;
 import com.invenico.maas.members.enums.BiometricDataType;
+import jakarta.persistence.Embeddable;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
+@Embeddable
 public class BiometricData {
 
     @NotNull(message = "Biometric data type is required")
