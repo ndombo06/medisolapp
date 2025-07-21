@@ -1,28 +1,19 @@
 package com.invenico.maas.usermanager.events;
 
-import com.invenico.maas.commons.PasswordGenerator;
 import com.invenico.maas.usermanager.client.ClickatelFeignClient;
-import com.invenico.maas.usermanager.model.User;
-import com.invenico.maas.usermanager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
-import lombok.val;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationListener;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import static com.invenico.maas.usermanager.model.SystemGroups.MEMBER;
-
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class OnAccountCreationSMSEventListener implements ApplicationListener<OnAccountCreationSmsEvent> {
-
-    private final PasswordEncoder passwordEncoder;
-
-    private final UserRepository userRepository;
 
     private final ClickatelFeignClient clickatelFeignClient;
 
@@ -33,20 +24,17 @@ public class OnAccountCreationSMSEventListener implements ApplicationListener<On
     @Override
     @Async
     public void onApplicationEvent(OnAccountCreationSmsEvent event) {
-        final User user = event.getUser();
 
         final String mobileNumber = event.getMobileNumber();
 
-        val rawPassword = StringUtils.equals(MEMBER.name(), user.getGroup().getName()) ?
-                PasswordGenerator.generateMemberPassword() :
-                PasswordGenerator.generatePassword(8);
-
-        val encryptedPassword = passwordEncoder.encode(rawPassword);
-        user.setPassword(encryptedPassword);
-        userRepository.save(user);
+        if (StringUtils.isBlank(mobileNumber)) {
+            log.warn("--->Could not send credentials for dependent {}. Phone number is not available",
+                    event.getUsername());
+            return;
+        }
 
         final String message = "Your CBHI account has been activated. Here are your account credentials. " +
-                "Username:" + user.getUsername() + " Password:" + rawPassword +
+                "Username:" + event.getUsername() + " Password:" + event.getPassword() +
                 ". For your security, please change this password after you log in.";
 
         clickatelFeignClient.sendSms(smsApiKey, mobileNumber, message);

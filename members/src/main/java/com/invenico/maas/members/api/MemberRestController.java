@@ -57,12 +57,12 @@ public class MemberRestController {
         return memberService.addDependent(request);
     }
 
-    @PostMapping("/{memberId}/dependents/upgrade")
+    @PostMapping("/{dependentId}/dependents/upgrade")
     @PreAuthorize("hasAnyAuthority('UPGRADE_MEMBER','MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
     @Audit(resource = "Member Registration", action = "Upgrade To Individual Member", actionType = ActionType.UPDATE)
-    public MemberResponse upgradeToIndividualMember(@PathVariable Long memberId,
+    public MemberResponse upgradeToIndividualMember(@PathVariable Long dependentId,
                                                     @RequestBody DependentUpgradeRequest request) {
-        request.setMemberId(memberId);
+        request.setMemberId(dependentId);
         return memberService.upgradeToIndividualMember(request);
     }
 

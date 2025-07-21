@@ -524,6 +524,7 @@ public class MemberServiceImpl implements MemberService {
         member.setRelationship(SELF);
         member.setUpgradedFromDependent(true);
         member.setUpgradeDate(LocalDate.now());
+        member.setMobileNumber(request.getMobileNumber());
 
         final Member updatedMember = memberRepository.save(member);
 

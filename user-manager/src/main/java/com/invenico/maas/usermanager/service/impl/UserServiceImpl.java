@@ -354,12 +354,15 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
 
         User user = User.fromCommand(request);
 
-        val password = passwordEncoder.encode(request.getPassword());
-        user.setPassword(password);
+        final String rawPassword = request.getPassword();
+
+        val encryptedPassword = passwordEncoder.encode(rawPassword);
+        user.setPassword(encryptedPassword);
         user.setGroup(request.getGroup());
         user = userRepository.save(user);
 
-        applicationEventPublisher.publishEvent(new OnAccountCreationSmsEvent(this, user, request.getMobileNumber()));
+        applicationEventPublisher.publishEvent(new OnAccountCreationSmsEvent(
+                this, request.getMobileNumber(), user.getUsername(), rawPassword));
 
         return user;
     }
