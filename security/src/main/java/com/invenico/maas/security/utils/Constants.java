@@ -18,6 +18,7 @@ public final class Constants {
 
             // File download
             "/v1/file-storage/download/**",
+            "/v1/file-storage/upload",
 
             // File Webhook
             "/v1/payments/webhook",
