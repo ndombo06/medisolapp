@@ -76,8 +76,8 @@ public class MemberRestController {
 
     @PutMapping("/{memberId}/images/upload")
     @Audit(resource = "Member Registration", action = "Upload Images", actionType = ActionType.UPDATE)
-    private GenericResponse uploadImage(@PathVariable Long memberId,
-                                        @RequestBody UploadMemberImagesRequest request) {
+    public GenericResponse uploadImage(@PathVariable Long memberId,
+                                       @RequestBody UploadMemberImagesRequest request) {
         request.setMemberId(memberId);
         return memberService.uploadImage(request);
     }
