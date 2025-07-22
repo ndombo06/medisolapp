@@ -7,7 +7,7 @@ import lombok.Getter;
 @Getter
 public final class ApiResponse {
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Africa/Harare")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy HH:mm:ss", timezone = "Africa/Harare")
     private final LocalDateTime timestamp;
 
     private final Integer status;

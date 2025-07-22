@@ -36,7 +36,7 @@ public class Vendor extends AbstractAuditingEntity {
     @Enumerated(EnumType.STRING)
     private SpecialQuota specialQuota;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm", locale = "en_ZW", timezone = "Africa/Harare")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy HH:mm", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDateTime approvalDate;
 
     @Lob

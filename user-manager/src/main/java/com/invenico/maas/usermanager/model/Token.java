@@ -40,7 +40,7 @@ public class Token extends BaseEntity {
     @JoinColumn(foreignKey = @ForeignKey(name = "FK_token_user"))
     private User user;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Africa/Harare")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy HH:mm:ss", timezone = "Africa/Harare")
     private LocalDateTime expiryDate;
 
     private boolean expired;
