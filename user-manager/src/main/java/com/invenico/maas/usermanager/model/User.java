@@ -71,7 +71,7 @@ public class User extends BaseEntity implements UserDetails {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         List<GrantedAuthority> grantedAuthorities = new ArrayList<>();
-        grantedAuthorities.add(new SimpleGrantedAuthority("ROLE_" + group.getName()));
+        grantedAuthorities.add(new SimpleGrantedAuthority(group.getName()));
 
         group.getPermissions()
                 .forEach(permission -> grantedAuthorities.add(new SimpleGrantedAuthority(permission.getAuthority())));
