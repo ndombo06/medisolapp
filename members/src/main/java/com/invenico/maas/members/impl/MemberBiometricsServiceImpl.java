@@ -21,7 +21,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
 
@@ -45,31 +48,51 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
 
         validate(request);
 
-        //Get the member by member number
+        // Get the member by member number
         final Member member = memberService.findMemberByMemberNumber(request.getMemberNumber());
 
-        final List<BiometricData> biometricData = request.getMinutiaeEnrolment();
+        final List<BiometricData> biometricDataList = request.getMinutiaeEnrolment();
 
-        if (biometricData == null || biometricData.isEmpty()) {
+        if (biometricDataList == null || biometricDataList.isEmpty()) {
             throw new InvalidRequestException("No biometric data provided. Please submit 5 biometric entries.");
         }
-        if (biometricData.size() != 5) {
-            throw new InvalidRequestException("Exactly 5 biometric data entries are required, but received " + biometricData.size() + ".");
-        }
+//        if (biometricDataList.size() != 5) {
+//            throw new InvalidRequestException("Exactly 5 biometric data entries are required, but received " + biometricDataList.size() + ".");
+//        }
 
-        //for each biometric data, map to the entity using memberBiometricsMapper and save using saveAll
-        final List<MemberBiometrics> memberBiometricsList = biometricData.stream()
+        // Load existing biometrics for this member
+        final List<MemberBiometrics> existingBiometrics =
+                memberBiometricsRepository.findByMemberId(member.getId());
+
+        // Build a lookup map with key = type + indicator
+        final Map<String, MemberBiometrics> biometricLookup = existingBiometrics.stream()
+                .collect(Collectors.toMap(
+                        b -> b.getType() + ":" + b.getIndicator(),
+                        Function.identity()
+                ));
+
+        // Process each biometric data entry
+        final List<MemberBiometrics> memberBiometrics = biometricDataList.stream()
                 .map(data -> {
-                    final MemberBiometrics memberBiometrics = memberBiometricsMapper.map(data, member);
-                    memberBiometrics.setId(UUID.randomUUID().toString());
-                    return memberBiometrics;
+                    final String key = data.getType() + ":" + data.getIndicator();
+                    final MemberBiometrics existing = biometricLookup.get(key);
+
+                    if (existing != null) {
+                        existing.setData(data.getData());
+                        existing.setSequenceNumber(data.getSequenceNumber());
+                        return existing;
+                    } else {
+                        final MemberBiometrics newBiometric = memberBiometricsMapper.map(data, member);
+                        newBiometric.setId(UUID.randomUUID().toString());
+                        return newBiometric;
+                    }
                 })
                 .toList();
 
-        final List<MemberBiometrics> savedBiometrics = memberBiometricsRepository.saveAll(memberBiometricsList);
-
-        return memberBiometricsMapper.map(member, savedBiometrics);
+        final List<MemberBiometrics> saved = memberBiometricsRepository.saveAll(memberBiometrics);
+        return memberBiometricsMapper.map(member, saved);
     }
+
 
     @Override
     public VerifyBiometricResponse verifyBiometricData(final VerifyMemberBiometricRequest request) {
