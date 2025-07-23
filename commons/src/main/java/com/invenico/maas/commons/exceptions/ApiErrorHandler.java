@@ -169,11 +169,11 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
         return super.handleHttpMessageNotReadable(ex, headers, status, request);
     }
 
-    //
-//    @ExceptionHandler(Throwable.class)
-//    public ResponseEntity<ApiResponse> handleAllExceptions(Throwable t) {
-//        ApiResponse apiResponse = ApiResponse.with(HttpStatus.INTERNAL_SERVER_ERROR.value(), t.getMessage(),
-//                t.getLocalizedMessage());
-//        return new ResponseEntity<>(apiResponse, HttpStatus.INTERNAL_SERVER_ERROR);
-//    }
+
+    @ExceptionHandler(Throwable.class)
+    public ResponseEntity<ApiResponse> handleAllExceptions(Throwable t) {
+        log.error("---> Exception : {}", t.getMessage(), t);
+        ApiResponse apiResponse = ApiResponse.with(HttpStatus.CONFLICT.value(), "Failed to process the request");
+        return new ResponseEntity<>(apiResponse, HttpStatus.CONFLICT);
+    }
 }
