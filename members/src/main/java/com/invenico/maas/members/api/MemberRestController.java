@@ -155,7 +155,7 @@ public class MemberRestController {
     }
 
     @GetMapping("/{memberId}/dependents/{page}/{size}")
-    @PreAuthorize("hasAnyAuthority('READ_MEMBER','MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER', 'AGENT')")
+    @PreAuthorize("hasAnyAuthority('READ_MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER', 'AGENT')")
     public Page<MemberResponse> getAllDependentsByMemberId(@PathVariable int page, @PathVariable int size,
                                                            @PathVariable Long memberId) {
         return memberService.findAllDependentsByMemberId(PageRequest.of(page, size), memberId);
