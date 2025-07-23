@@ -18,6 +18,7 @@ import com.invenico.maas.members.service.MemberBiometricsService;
 import com.invenico.maas.members.service.MemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -39,6 +40,7 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
     private final BiometricAuthRepository biometricAuthRepository;
 
     @Override
+    @Transactional
     public MemberBiometricsResponse addBiometricData(final CreateMemberBiometricDataRequest request) {
 
         validate(request);
@@ -57,7 +59,11 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
 
         //for each biometric data, map to the entity using memberBiometricsMapper and save using saveAll
         final List<MemberBiometrics> memberBiometricsList = biometricData.stream()
-                .map(data -> memberBiometricsMapper.map(data, member))
+                .map(data -> {
+                    final MemberBiometrics memberBiometrics = memberBiometricsMapper.map(data, member);
+                    memberBiometrics.setId(UUID.randomUUID().toString());
+                    return memberBiometrics;
+                })
                 .toList();
 
         final List<MemberBiometrics> savedBiometrics = memberBiometricsRepository.saveAll(memberBiometricsList);

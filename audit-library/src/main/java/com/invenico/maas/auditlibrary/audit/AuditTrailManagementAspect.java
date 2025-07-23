@@ -6,10 +6,7 @@ import com.invenico.maas.auditlibrary.annotations.Audit;
 import com.invenico.maas.auditlibrary.events.OnCreateAuditEvent;
 import com.invenico.maas.auditlibrary.request.RequestContextHolderIdentityImpl;
 
-import java.util.Arrays;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -25,6 +22,8 @@ import org.springframework.stereotype.Component;
 @Component
 @Aspect
 public class AuditTrailManagementAspect {
+
+    private static final List<String> EXCLUDE_RESOURCES = List.of("Member Biometrics");
 
     private final RequestContextHolderIdentityImpl requestContextHolderIdentity;
 
@@ -43,15 +42,17 @@ public class AuditTrailManagementAspect {
 
         val createAuditRequestBuilder = CreateAuditRequest.builder();
 
-        final Object[] arguments = joinPoint.getArgs();
-        String requestString = Arrays.toString(arguments);
+        if (!EXCLUDE_RESOURCES.contains(audit.resource())) {
+            final Object[] arguments = joinPoint.getArgs();
+            String requestString = Arrays.toString(arguments);
 
-        for (final Map.Entry<Pattern, String> entry : getSensitiveData().entrySet()) {
-            Matcher matcher = entry.getKey().matcher(requestString);
-            requestString = matcher.replaceAll(entry.getValue());
+            for (final Map.Entry<Pattern, String> entry : getSensitiveData().entrySet()) {
+                Matcher matcher = entry.getKey().matcher(requestString);
+                requestString = matcher.replaceAll(entry.getValue());
+            }
+
+            createAuditRequestBuilder.arguments(requestString);
         }
-
-        createAuditRequestBuilder.arguments(requestString);
         createAuditRequestBuilder.browser(requestContextHolderIdentity.getBrowser());
         createAuditRequestBuilder.actionPerformed(audit.action());
         createAuditRequestBuilder.userAgent(requestContextHolderIdentity.getUserAgent());

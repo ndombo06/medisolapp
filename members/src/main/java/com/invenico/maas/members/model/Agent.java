@@ -27,6 +27,7 @@ public class Agent  extends AbstractAuditingEntity {
     private AgentStatus status;
 
     @Lob
+    @Column(columnDefinition = "TEXT")
     private String reason;
 
     @Embedded

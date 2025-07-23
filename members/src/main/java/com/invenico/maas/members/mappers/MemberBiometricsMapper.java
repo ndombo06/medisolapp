@@ -14,6 +14,7 @@ import java.util.List;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface MemberBiometricsMapper {
 
+    @Mapping(target = "id", ignore = true)
     @Mapping(target = "memberId", source = "member.id")
     MemberBiometrics map(BiometricData biometricData, Member member);
 

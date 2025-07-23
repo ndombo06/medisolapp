@@ -23,6 +23,7 @@ public class MemberBiometrics extends AbstractAuditingEntity {
     private BiometricDataIndicator indicator;
 
     @Lob
+    @Column(columnDefinition = "LONGTEXT")
     private String data;
 
     private int sequenceNumber;
