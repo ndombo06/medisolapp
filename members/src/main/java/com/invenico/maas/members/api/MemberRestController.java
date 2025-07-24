@@ -129,7 +129,7 @@ public class MemberRestController {
     }
 
     @GetMapping("/profile")
-    @PreAuthorize("hasAnyAuthority('MEMBER')")
+    @PreAuthorize("hasAnyAuthority('MEMBER', 'VENDOR')")
     public MemberResponse getMemberProfile() {
         return memberService.findMemberProfile();
     }
