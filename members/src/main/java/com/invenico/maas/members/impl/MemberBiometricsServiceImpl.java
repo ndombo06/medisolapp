@@ -17,6 +17,7 @@ import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.service.MemberBiometricsService;
 import com.invenico.maas.members.service.MemberService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +29,7 @@ import java.util.stream.Collectors;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MemberBiometricsServiceImpl implements MemberBiometricsService {
@@ -56,9 +58,9 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
         if (biometricDataList == null || biometricDataList.isEmpty()) {
             throw new InvalidRequestException("No biometric data provided. Please submit 5 biometric entries.");
         }
-//        if (biometricDataList.size() != 5) {
-//            throw new InvalidRequestException("Exactly 5 biometric data entries are required, but received " + biometricDataList.size() + ".");
-//        }
+        if (biometricDataList.size() != 5) {
+            throw new InvalidRequestException("Exactly 5 biometric data entries are required, but received " + biometricDataList.size() + ".");
+        }
 
         // Load existing biometrics for this member
         final List<MemberBiometrics> existingBiometrics =
@@ -109,6 +111,8 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
 
         final boolean memberExists = memberBiometricsRepository.existsByMemberIdAndIndicatorAndData(member.getId(),
                 biometricData.getIndicator(), biometricData.getData());
+
+        log.info("---> Member exists {}", memberExists);
 
         if (!memberExists) {
             throw new InvalidRequestException("No matching biometric records found for member '" + request.getMemberNumber() + "'.");
