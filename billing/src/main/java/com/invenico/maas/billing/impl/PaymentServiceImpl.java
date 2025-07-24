@@ -137,14 +137,17 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setPaymentType(PaymentType.MEMBER_SUBSCRIPTION);
         payment.setTransactionReference(UUID.randomUUID().toString());
 
+        final Long serviceProviderId = member.getServiceProvider().getId();
+
+        payment.setServiceProviderId(serviceProviderId);
+
         payment = paymentRepository.save(payment);
 
         final PaymentGatewayRequest paymentGatewayRequest =
                 getPaymentGatewayRequest(request, payment, invoice, member);
 
         try {
-            final PaymentGatewayResponse response =
-                    initiatePaymentGateway(paymentGatewayRequest, member.getServiceProvider().getId());
+            final PaymentGatewayResponse response = initiatePaymentGateway(paymentGatewayRequest, serviceProviderId);
 
             payment.setGatewayResponseMessage(response.getResponseMessage());
             payment.setGatewayResponseCode(response.getResponseCode());
