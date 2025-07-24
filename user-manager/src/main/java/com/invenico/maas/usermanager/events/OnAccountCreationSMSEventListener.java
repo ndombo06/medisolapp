@@ -26,6 +26,7 @@ public class OnAccountCreationSMSEventListener implements ApplicationListener<On
     public void onApplicationEvent(OnAccountCreationSmsEvent event) {
 
         final String mobileNumber = event.getMobileNumber();
+        log.info("---> Sending sms to {}", mobileNumber);
 
         if (StringUtils.isBlank(mobileNumber)) {
             log.warn("--->Could not send credentials for dependent {}. Phone number is not available",
@@ -38,5 +39,7 @@ public class OnAccountCreationSMSEventListener implements ApplicationListener<On
                 ". For your security, please change this password after you log in.";
 
         clickatelFeignClient.sendSms(smsApiKey, mobileNumber, message);
+
+        log.info("---> Sent sms to {}", mobileNumber);
     }
 }

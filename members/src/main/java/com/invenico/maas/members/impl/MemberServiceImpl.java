@@ -26,6 +26,7 @@ import com.invenico.maas.members.service.PlanService;
 import com.invenico.maas.members.service.ServiceProviderService;
 import com.invenico.maas.members.service.VendorRequestDto;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
+import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.GroupService;
@@ -115,7 +116,7 @@ public class MemberServiceImpl implements MemberService {
         member.setRelationship(SELF);
         val persistedMember = memberRepository.save(member);
 
-        final User user = createUserAccount(persistedMember);
+        final User user = createUserAccount(persistedMember, SystemGroups.MEMBER);
         persistedMember.setUser(user);
         final Member updateMember = memberRepository.save(persistedMember);
 
@@ -337,7 +338,7 @@ public class MemberServiceImpl implements MemberService {
         member.setRelationship(SELF);
         val persistedMember = memberRepository.save(member);
 
-        final User user = createUserAccount(persistedMember);
+        final User user = createUserAccount(persistedMember, SystemGroups.MEMBER);
         persistedMember.setUser(user);
         final Member updatedMember = memberRepository.save(persistedMember);
 
@@ -361,8 +362,9 @@ public class MemberServiceImpl implements MemberService {
     }
 
 
-    private User createUserAccount(final Member member) {
-        val group = groupService.findByName(SystemGroups.MEMBER.name());
+    private User createUserAccount(final Member member, final SystemGroups systemGroups) {
+
+        val group = groupService.findByName(systemGroups.name());
 
         final String password = PasswordGenerator.generateMemberPassword();
 
@@ -490,7 +492,7 @@ public class MemberServiceImpl implements MemberService {
         member.setMemberNumber(generateMemberNumber());
         member.setRelationship(SELF);
 
-        final User user = createUserAccount(member);
+        final User user = createUserAccount(member, SystemGroups.VENDOR);
         member.setUser(user);
 
         final Member updateMember = memberRepository.save(member);
@@ -523,7 +525,7 @@ public class MemberServiceImpl implements MemberService {
             handleDeceasedPrimaryMember(primaryMember, member);
         }
 
-        final User user = createUserAccount(member);
+        final User user = createUserAccount(member, SystemGroups.VENDOR);
         member.setUser(user);
         member.setHouseholdHead(null);
         member.setRelationship(SELF);
