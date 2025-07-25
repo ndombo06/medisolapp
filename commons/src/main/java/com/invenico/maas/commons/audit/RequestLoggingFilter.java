@@ -39,13 +39,13 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
             return;
         }
 
-        if (EXCLUDED_APIS.contains(request.getRequestURI())) {
-            filterChain.doFilter(request, response);
-
-            String message = this.createMessage(request, false);
-            log.info(message);
-            return;
-        }
+//        if (EXCLUDED_APIS.contains(request.getRequestURI())) {
+//            filterChain.doFilter(request, response);
+//
+//            String message = this.createMessage(request, false);
+//            log.info(message);
+//            return;
+//        }
 
         ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(request, DEFAULT_MAX_PAYLOAD_LENGTH);
 
