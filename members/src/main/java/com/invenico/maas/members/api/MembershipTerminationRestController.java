@@ -25,7 +25,7 @@ public class MembershipTerminationRestController {
     }
 
     @PutMapping("/principal-member")
-    @PreAuthorize("hasAnyAuthority('TERMINATE_MEMBER','MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER', 'AGENT')")
+    @PreAuthorize("hasAnyAuthority('TERMINATE_MEMBER','MEMBER', 'VENDOR', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER', 'AGENT')")
     @Audit(resource = "Member Termination", action = "Terminate Principal Membership", actionType = ActionType.UPDATE)
     public GenericResponse terminatePrincipalMembership(
             @RequestBody TerminateMembershipRequest request) {
@@ -34,7 +34,7 @@ public class MembershipTerminationRestController {
     }
 
     @PutMapping("/plan")
-    @PreAuthorize("hasAnyAuthority('TERMINATE_MEMBER','MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER', 'AGENT')")
+    @PreAuthorize("hasAnyAuthority('TERMINATE_MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER', 'AGENT')")
     @Audit(resource = "Member Termination", action = "Terminate Membership", actionType = ActionType.UPDATE)
     public GenericResponse terminateMembershipByPlan(
             @RequestBody TerminatePlanMembershipRequest request) {

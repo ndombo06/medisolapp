@@ -71,7 +71,7 @@ public class PaymentRestController {
     }
 
     @GetMapping("/member-profile/{page}/{size}")
-    @PreAuthorize("hasAnyAuthority('MEMBER')")
+    @PreAuthorize("hasAnyAuthority('MEMBER', 'VENDOR')")
     public Page<PaymentResponse> getAllMemberPayments(@PathVariable int page,
                                                       @PathVariable int size) {
         return paymentService.findAllMemberPayments(PageRequest.of(page, size));

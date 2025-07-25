@@ -53,7 +53,7 @@ public class InvoiceRestController {
     }
 
     @GetMapping("/member-profile/{page}/{size}")
-    @PreAuthorize("hasAnyAuthority('MEMBER')")
+    @PreAuthorize("hasAnyAuthority('MEMBER', 'VENDOR')")
     public Page<InvoiceResponse> getAllMemberInvoices(@PathVariable int page,
                                                       @PathVariable int size,
                                                       @RequestParam(required = false) InvoiceStatus status) {

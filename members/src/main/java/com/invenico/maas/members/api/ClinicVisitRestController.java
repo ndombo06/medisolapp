@@ -41,7 +41,7 @@ public class ClinicVisitRestController {
     }
 
     @GetMapping("/member-profile/{page}/{size}")
-    @PreAuthorize("hasAnyAuthority('MEMBER')")
+    @PreAuthorize("hasAnyAuthority('MEMBER', 'VENDOR')")
     public ResponseEntity<Page<ClinicVisitResponse>> getMemberProfileVisits(
             @PathVariable int page, @PathVariable int size) {
         return ResponseEntity.ok(clinicVisitService.findMemberProfileVisits(page, size));
