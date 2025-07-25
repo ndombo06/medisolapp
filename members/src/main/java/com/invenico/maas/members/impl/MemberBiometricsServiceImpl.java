@@ -109,6 +109,8 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
             throw new InvalidRequestException("No biometric data provided for verification.");
         }
 
+        log.info("---> Verify biometric data for member {} indicator {}", member.getMemberNumber(), biometricData.getIndicator());
+
         final boolean memberExists = memberBiometricsRepository.existsByMemberIdAndIndicatorAndData(member.getId(),
                 biometricData.getIndicator(), biometricData.getData());
 
@@ -122,9 +124,13 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
         final BiometricAuth biometricAuth = new BiometricAuth(authId, false, member.getMemberNumber(), biometricData);
         biometricAuthRepository.save(biometricAuth);
 
+        log.info("---> Biometric auth {} for member {}", authId, member.getMemberNumber());
+
         final Plan plan = member.getPlan();
         final int remaining = member.getRemainingVisits();
         final int used = plan.getVisitLimit() - remaining;
+
+        log.info("---> Plan used {} remaining {} for member {}", used, remaining, member.getMemberNumber());
         return new VerifyBiometricResponse(authId, remaining, used, plan.getVisitLimit());
     }
 }
