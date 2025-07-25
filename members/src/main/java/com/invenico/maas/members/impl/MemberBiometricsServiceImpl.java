@@ -16,11 +16,14 @@ import com.invenico.maas.members.repository.MemberBiometricsRepository;
 import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.service.MemberBiometricsService;
 import com.invenico.maas.members.service.MemberService;
+import com.machinezoo.sourceafis.FingerprintMatcher;
+import com.machinezoo.sourceafis.FingerprintTemplate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -111,8 +114,13 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
 
         log.info("---> Verify biometric data for member {} indicator {}", member.getMemberNumber(), biometricData.getIndicator());
 
-        final boolean memberExists = memberBiometricsRepository.existsByMemberIdAndIndicatorAndData(member.getId(),
-                biometricData.getIndicator(), biometricData.getData());
+        final List<MemberBiometrics> biometrics =
+                memberBiometricsRepository.findByMemberIdAndIndicator(member.getId(), biometricData.getIndicator());
+
+        final boolean memberExists = biometrics.stream()
+                .anyMatch(biometricData1 -> match(biometricData1.getData(), biometricData.getData()));
+//        final boolean memberExists = memberBiometricsRepository.existsByMemberIdAndIndicatorAndData(member.getId(),
+//                biometricData.getIndicator(), biometricData.getData());
 
         log.info("---> Member exists {}", memberExists);
 
@@ -132,5 +140,18 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
 
         log.info("---> Plan used {} remaining {} for member {}", used, remaining, member.getMemberNumber());
         return new VerifyBiometricResponse(authId, remaining, used, plan.getVisitLimit());
+    }
+
+    private boolean match(final String template1Base64, final String template2Base64) {
+        byte[] template1Bytes = Base64.getDecoder().decode(template1Base64);
+        byte[] template2Bytes = Base64.getDecoder().decode(template2Base64);
+
+        FingerprintTemplate probe = new FingerprintTemplate(template1Bytes);
+        FingerprintTemplate candidate = new FingerprintTemplate(template2Bytes);
+
+        var matcher = new FingerprintMatcher(probe);
+        double score = matcher.match(candidate);
+        log.info("---> Score {}", score);
+        return score > 40;
     }
 }

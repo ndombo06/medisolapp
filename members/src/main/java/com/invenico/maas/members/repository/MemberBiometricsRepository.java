@@ -14,4 +14,5 @@ public interface MemberBiometricsRepository extends JpaRepository<MemberBiometri
     @Query(value = "SELECT * FROM member_biometrics WHERE member_id =:memberId", nativeQuery = true)
     List<MemberBiometrics> findByMemberId(@Param("memberId") Long memberId);
 
+    List<MemberBiometrics> findByMemberIdAndIndicator(Long memberId, BiometricDataIndicator indicator);
 }
