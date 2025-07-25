@@ -12,10 +12,12 @@ import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.MemberBiometrics;
 import com.invenico.maas.members.model.Plan;
 import com.invenico.maas.members.repository.BiometricAuthRepository;
+import com.invenico.maas.members.repository.ClinicVisitRepository;
 import com.invenico.maas.members.repository.MemberBiometricsRepository;
 import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.service.MemberBiometricsService;
 import com.invenico.maas.members.service.MemberService;
+import com.invenico.maas.members.utils.BillingCycleUtil;
 import com.machinezoo.sourceafis.FingerprintMatcher;
 import com.machinezoo.sourceafis.FingerprintTemplate;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +25,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
@@ -46,6 +49,8 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
     private final MemberRepository memberRepository;
 
     private final BiometricAuthRepository biometricAuthRepository;
+
+    private final ClinicVisitRepository clinicVisitRepository;
 
     @Override
     @Transactional
@@ -119,8 +124,6 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
 
         final boolean memberExists = biometrics.stream()
                 .anyMatch(biometricData1 -> match(biometricData1.getData(), biometricData.getData()));
-//        final boolean memberExists = memberBiometricsRepository.existsByMemberIdAndIndicatorAndData(member.getId(),
-//                biometricData.getIndicator(), biometricData.getData());
 
         log.info("---> Member exists {}", memberExists);
 
@@ -136,10 +139,29 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
 
         final Plan plan = member.getPlan();
         final int remaining = member.getRemainingVisits();
-        final int used = plan.getVisitLimit() - remaining;
+
+        final long used = getUsed(member);
 
         log.info("---> Plan used {} remaining {} for member {}", used, remaining, member.getMemberNumber());
-        return new VerifyBiometricResponse(authId, remaining, used, plan.getVisitLimit());
+        return VerifyBiometricResponse.builder()
+                .availableVisits(remaining)
+                .usedVisits(used)
+                .authId(authId)
+                .planName(plan.getName())
+                .totalPlanVisits(plan.getVisitLimit())
+                .build();
+    }
+
+    private long getUsed(final Member member) {
+        final LocalDate today = LocalDate.now();
+        final LocalDate start = BillingCycleUtil.cycleStart(today, member.getPlan().getBillingCycle());
+        final LocalDate next = BillingCycleUtil.nextCycleStart(start, member.getPlan().getBillingCycle());
+
+        return clinicVisitRepository.countByMemberAndVisitDateBetween(
+                member,
+                start.atStartOfDay(),
+                next.atStartOfDay()
+        );
     }
 
     private boolean match(final String template1Base64, final String template2Base64) {

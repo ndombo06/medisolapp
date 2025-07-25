@@ -9,7 +9,6 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface MemberBiometricsRepository extends JpaRepository<MemberBiometrics, String> {
-    boolean existsByMemberIdAndIndicatorAndData(Long memberId, BiometricDataIndicator indicator, String data);
 
     @Query(value = "SELECT * FROM member_biometrics WHERE member_id =:memberId", nativeQuery = true)
     List<MemberBiometrics> findByMemberId(@Param("memberId") Long memberId);

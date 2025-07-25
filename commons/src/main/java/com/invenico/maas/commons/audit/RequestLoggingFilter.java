@@ -24,8 +24,6 @@ import java.util.List;
 public class RequestLoggingFilter extends OncePerRequestFilter {
 
     public static final String DEFAULT_MESSAGE_PREFIX = "REQUEST DATA [";
-    public static final List<String> EXCLUDED_APIS = Arrays.asList("/api/v1/members/biometrics/verify",
-            "/api/v1/members/biometrics/enrol");
     private static final int DEFAULT_MAX_PAYLOAD_LENGTH = 1000;
 
     private static final List<String> IGNORED_METHOD = Arrays.asList(HttpMethod.OPTIONS.name(), HttpMethod.GET.name());
@@ -39,24 +37,16 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
             return;
         }
 
-//        if (EXCLUDED_APIS.contains(request.getRequestURI())) {
-//            filterChain.doFilter(request, response);
-//
-//            String message = this.createMessage(request, false);
-//            log.info(message);
-//            return;
-//        }
-
         ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(request, DEFAULT_MAX_PAYLOAD_LENGTH);
 
         filterChain.doFilter(wrappedRequest, response);
 
-        String message = this.createMessage(wrappedRequest, true);
+        String message = this.createMessage(wrappedRequest);
         log.info(message);
     }
 
 
-    protected String createMessage(HttpServletRequest request, boolean logPayload) {
+    protected String createMessage(HttpServletRequest request) {
         StringBuilder msg = new StringBuilder();
         msg.append(DEFAULT_MESSAGE_PREFIX);
         msg.append(request.getMethod()).append(" ");
@@ -80,11 +70,9 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
             msg.append(", user=").append(user);
         }
 
-        if (logPayload) {
-            String payload = getMessagePayload(request);
-            if (payload != null) {
-                msg.append(", payload=").append(payload);
-            }
+        String payload = getMessagePayload(request);
+        if (payload != null) {
+            msg.append(", payload=").append(payload);
         }
         return msg.toString();
     }

@@ -1,18 +1,20 @@
 package com.invenico.maas.members.dto.response;
 
+import com.invenico.maas.members.enums.PlanType;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class VerifyBiometricResponse {
     private String authId;
     private int availableVisits;
-    private int usedVisits;
+    private long usedVisits;
     private int totalPlanVisits;
+    private PlanType planName;
 
-    public VerifyBiometricResponse(String authId, int availableVisits, int usedVisits, int totalPlanVisits) {
-        this.authId = authId;
-        this.availableVisits = availableVisits;
-        this.usedVisits = usedVisits;
-        this.totalPlanVisits = totalPlanVisits;
-    }
 }
