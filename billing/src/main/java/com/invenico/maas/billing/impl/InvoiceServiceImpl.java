@@ -175,52 +175,35 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     public Invoice processDependentBilling(final Member dependent, final Member primaryMember) {
-        log.info("---> Processing billing for new dependent [{}] under primary member [{}]",
-                dependent.getId(), primaryMember.getId());
+        log.info("---> Processing billing for new dependent [{}] ",
+                dependent.getId());
 
         final LocalDate today = LocalDate.now();
-        final BillingCycle cycle = primaryMember.getPlan().getBillingCycle();
+        final BillingCycle cycle = dependent.getPlan().getBillingCycle();
         final String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(cycle, today);
-
-        final List<Invoice> invoices = invoiceRepository.findByMemberIdAndPeriodBilled(
-                primaryMember.getId(), billingPeriodKey);
-
-        final Optional<Invoice> unpaidInvoiceOpt = invoices.stream()
-                .filter(inv -> InvoiceStatus.UNPAID.equals(inv.getStatus()) ||
-                        InvoiceStatus.PAYMENT_FAILED.equals(inv.getStatus()))
-                .findFirst();
 
         final InvoiceItem dependentItem = createInvoiceItem(dependent);
 
-        if (unpaidInvoiceOpt.isPresent()) {
-            final Invoice unpaidInvoice = unpaidInvoiceOpt.get();
-            unpaidInvoice.getItems().add(dependentItem);
+        final Invoice newInvoice = new Invoice();
+        newInvoice.setMember(primaryMember);
+        newInvoice.setStatus(InvoiceStatus.UNPAID);
+        newInvoice.setItems(List.of(dependentItem));
+        newInvoice.setSubTotal(dependentItem.getAmount());
+        newInvoice.setTotal(dependentItem.getAmount());
+        newInvoice.setEmail(primaryMember.getEmail());
+        newInvoice.setBilledTo(primaryMember.getName());
+        newInvoice.setDueDate(LocalDate.now().plusMonths(1).minusDays(5));
+        newInvoice.setInvoicingDate(today);
+        newInvoice.setCurrency(primaryMember.getPlan().getCurrency());
+        newInvoice.setPeriodBilled(billingPeriodKey);
 
-            final BigDecimal updatedTotal = unpaidInvoice.getItems().stream()
-                    .map(InvoiceItem::getAmount)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+        final Invoice persistedInvoice = invoiceRepository.save(newInvoice);
+        persistedInvoice.setInvoiceNumber(String.format("%07d", persistedInvoice.getId()));
+        dependentItem.setInvoice(persistedInvoice);
+        invoiceRepository.save(persistedInvoice);
+        invoiceItemRepository.save(dependentItem);
 
-            unpaidInvoice.setSubTotal(updatedTotal);
-            unpaidInvoice.setTotal(updatedTotal);
-
-            return invoiceRepository.save(unpaidInvoice);
-
-        } else {
-            final Invoice newInvoice = new Invoice();
-            newInvoice.setMember(primaryMember);
-            newInvoice.setStatus(InvoiceStatus.UNPAID);
-            newInvoice.setItems(List.of(dependentItem));
-            newInvoice.setSubTotal(dependentItem.getAmount());
-            newInvoice.setTotal(dependentItem.getAmount());
-            newInvoice.setEmail(primaryMember.getEmail());
-            newInvoice.setBilledTo(primaryMember.getName());
-            newInvoice.setDueDate(LocalDate.now().plusMonths(1).minusDays(5));
-            newInvoice.setInvoicingDate(today);
-            newInvoice.setCurrency(primaryMember.getPlan().getCurrency());
-            newInvoice.setPeriodBilled(billingPeriodKey);
-
-            return invoiceRepository.save(newInvoice);
-        }
+        return persistedInvoice;
     }
 
     @Override

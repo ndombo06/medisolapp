@@ -25,6 +25,5 @@ public class CreateDependentInvoiceEventListener implements ApplicationListener<
         final Invoice invoice = invoiceService.processDependentBilling(dependent, primaryMember);
 
         log.info("---> Invoice [{}] processed", invoice);
-        invoiceService.saveInvoice(invoice);
     }
 }
