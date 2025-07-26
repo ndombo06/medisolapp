@@ -63,4 +63,6 @@ public interface MemberService {
     Member createVendorMember(VendorRequestDto request);
 
     MemberResponse upgradeToIndividualMember(DependentUpgradeRequest request);
+
+    MemberResponse updateDependent(CreateDependentRequest request);
 }

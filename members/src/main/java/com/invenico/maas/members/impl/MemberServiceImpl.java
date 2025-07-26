@@ -26,7 +26,6 @@ import com.invenico.maas.members.service.PlanService;
 import com.invenico.maas.members.service.ServiceProviderService;
 import com.invenico.maas.members.service.VendorRequestDto;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
-import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.GroupService;
@@ -539,6 +538,21 @@ public class MemberServiceImpl implements MemberService {
                 primaryMember));
 
         return memberMapper.toResponse(updatedMember);
+    }
+
+    @Override
+    public MemberResponse updateDependent(CreateDependentRequest request) {
+
+        validate(request);
+
+        val member = findById(request.getMemberId());
+
+        val plan = planService.findById(request.getPlanId());
+        member.setPlan(plan);
+
+        updateEntity(member, request);
+
+        return memberMapper.toResponse(memberRepository.save(member));
     }
 
     private void handleDeceasedPrimaryMember(final Member primaryMember, final Member newHead) {

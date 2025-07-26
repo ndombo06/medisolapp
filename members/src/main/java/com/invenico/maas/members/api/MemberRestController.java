@@ -105,6 +105,15 @@ public class MemberRestController {
         return memberService.updateMember(request);
     }
 
+    @PutMapping("/dependents/{dependentId}")
+    @PreAuthorize("hasAnyAuthority('UPDATE_MEMBER','MEMBER', 'VENDOR', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
+    @Audit(resource = "Member Registration", action = "Update Member", actionType = ActionType.UPDATE)
+    public MemberResponse updateDependent(@PathVariable long dependentId,
+                                          @RequestBody CreateDependentRequest request) {
+        request.setMemberId(dependentId);
+        return memberService.updateDependent(request);
+    }
+
     @GetMapping("/{page}/{size}")
     @PreAuthorize("hasAnyAuthority('READ_MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
     public Page<MemberResponse> getPaginatedMembers(@PathVariable int page,
