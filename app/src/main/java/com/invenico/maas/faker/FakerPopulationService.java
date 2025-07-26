@@ -101,7 +101,7 @@ public class FakerPopulationService {
     private Member createMember(boolean isHead, Member householdHead, ServiceProvider provider, Plan plan) {
         LocalDate dob = faker.date().birthday().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         Member m = new Member();
-        String prefix = LocalDate.of(2020, 1, 1).format(DateTimeFormatter.ofPattern("yyyy"));
+        String prefix = LocalDate.of(2019, 1, 1).format(DateTimeFormatter.ofPattern("yyyy"));
         String memberNumber = String.format("%s%08d", prefix, sequence.getAndIncrement());
         m.setMemberNumber(memberNumber);
         m.setIdNumber(faker.idNumber().valid());
