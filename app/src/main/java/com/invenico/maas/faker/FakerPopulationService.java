@@ -55,7 +55,7 @@ public class FakerPopulationService {
     private EntityManager em;
 
     public void generateFullDataset() {
-        int batchSize = 1_000;
+        int batchSize = 4_000;
 
         List<Member> members = new ArrayList<>();
         List<User> users = new ArrayList<>();
@@ -63,8 +63,7 @@ public class FakerPopulationService {
 
         Plan plan = planRepo.findById(1L).orElse(null);
         Group group = groupRepo.findByName(SystemGroups.MEMBER.name()).orElse(null);
-        log.info("Generating {} members", members.size());
-        for (int i = 1; i <= 1_000_000; i++) {
+        for (int i = 1; i <= 500_000; i++) {
             ServiceProvider provider = providers.get(faker.random().nextInt(providers.size()));
             Member head = memberRepo.save(createMember(true, null, provider, plan));
             members.add(head);
@@ -72,13 +71,11 @@ public class FakerPopulationService {
             User user = userRepo.save(createUserForMember(head, provider, group));
             users.add(user);
 
-            log.info("Generated {}", i);
             int dependentsCount = faker.random().nextInt(1, 4); // avg household
             for (int j = 0; j < dependentsCount; j++) {
                 Member dependent = memberRepo.save(createMember(false, head, provider, plan));
                 members.add(dependent);
             }
-            log.info("Dependents Generated {}", i);
 
             if (i % batchSize == 0) {
                 log.info("Persisting first batch of {} members", members.size());
@@ -101,7 +98,7 @@ public class FakerPopulationService {
     private Member createMember(boolean isHead, Member householdHead, ServiceProvider provider, Plan plan) {
         LocalDate dob = faker.date().birthday().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         Member m = new Member();
-        String prefix = LocalDate.of(2019, 1, 1).format(DateTimeFormatter.ofPattern("yyyy"));
+        String prefix = LocalDate.of(2018, 1, 1).format(DateTimeFormatter.ofPattern("yyyy"));
         String memberNumber = String.format("%s%08d", prefix, sequence.getAndIncrement());
         m.setMemberNumber(memberNumber);
         m.setIdNumber(faker.idNumber().valid());
@@ -160,16 +157,4 @@ public class FakerPopulationService {
             return sp;
         }).collect(Collectors.toList());
     }
-
-
-    private String generateMemberNumber() {
-        em.createNativeQuery("INSERT INTO member_seq VALUES ()")
-                .executeUpdate();
-        final Long seq = (Long) em
-                .createNativeQuery("SELECT LAST_INSERT_ID()")
-                .getSingleResult();
-        String prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
-        return String.format("%s%06d", prefix, seq);
-    }
-
 }

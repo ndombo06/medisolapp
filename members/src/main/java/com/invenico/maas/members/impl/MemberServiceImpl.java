@@ -458,7 +458,7 @@ public class MemberServiceImpl implements MemberService {
         final Long seq = (Long) em
                 .createNativeQuery("SELECT LAST_INSERT_ID()")
                 .getSingleResult();
-        String prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
+        String prefix = LocalDate.now().minusMonths(2).format(DateTimeFormatter.ofPattern("yyyyMM"));
         return String.format("%s%06d", prefix, seq);
     }
 
