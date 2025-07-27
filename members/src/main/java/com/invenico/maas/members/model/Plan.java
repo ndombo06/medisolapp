@@ -18,8 +18,12 @@ import java.util.Objects;
         name = "plan",
         uniqueConstraints = {
                 @UniqueConstraint(columnNames = {"currency", "name"})
-        }
-)
+        }, indexes = {
+        @Index(name = "idx_plan_id", columnList = "id"),
+        @Index(name = "idx_plan_currency", columnList = "currency"),
+        @Index(name = "idx_plan_name", columnList = "name")
+})
+
 public class Plan extends AbstractAuditingEntity {
 
     @Id

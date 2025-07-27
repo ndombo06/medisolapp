@@ -19,7 +19,6 @@ import java.util.Set;
 
 @Getter
 @Setter
-@ToString
 @Entity
 @Table(name = "member", indexes = {
         @Index(name = "idx_member_id", columnList = "id"),
@@ -84,13 +83,13 @@ public class Member extends AbstractAuditingEntity {
     @Column(name = "email")
     private String email;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "plan_id", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Plan plan;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "agent_id")
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
@@ -114,13 +113,13 @@ public class Member extends AbstractAuditingEntity {
     @CollectionTable(name = "previous_membership_scheme", joinColumns = @JoinColumn(name = "member_id"))
     private Set<PreviousMembershipScheme> previousMembershipSchemes;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "service_provider_id", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private ServiceProvider serviceProvider;
 
-    @OneToOne(fetch = FetchType.EAGER)
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
 

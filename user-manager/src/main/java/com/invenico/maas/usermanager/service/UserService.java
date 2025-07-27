@@ -47,5 +47,5 @@ public interface UserService extends BaseService<User, NewUserCommand, NewUserCo
 
     boolean existsByEmail(String email);
 
-    void addUserToGroup(long userId, Group vendorGroup);
+    void addUserToGroup(String username, Group vendorGroup);
 }

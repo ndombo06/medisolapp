@@ -10,7 +10,12 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "member_biometrics")
+@Table(name = "member_biometrics", indexes = {
+        @Index(name = "idx_member_biometrics_id", columnList = "id"),
+        @Index(name = "idx_member_biometrics_member_id", columnList = "memberId"),
+        @Index(name = "idx_member_biometrics_created_date", columnList = "createdDate"),
+        @Index(name = "idx_member_biometrics_indicator", columnList = "indicator"),
+})
 public class MemberBiometrics extends AbstractAuditingEntity {
 
     @Id

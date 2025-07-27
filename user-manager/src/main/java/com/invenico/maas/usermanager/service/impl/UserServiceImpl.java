@@ -416,8 +416,8 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     }
 
     @Override
-    public void addUserToGroup(long userId, Group vendorGroup) {
-        final User user = userRepository.findById(userId)
+    public void addUserToGroup(String username, Group vendorGroup) {
+        final User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new InvalidRequestException("User not found"));
         user.setGroup(vendorGroup);
     }

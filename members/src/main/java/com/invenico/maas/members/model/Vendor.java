@@ -14,7 +14,11 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name = "vendor")
+@Table(name = "vendor", indexes = {
+        @Index(name = "idx_vendor_id", columnList = "id"),
+        @Index(name = "idx_vendor_created_date", columnList = "createdDate"),
+        @Index(name = "idx_vendor_member_id", columnList = "member_id"),
+})
 public class Vendor extends AbstractAuditingEntity {
 
     @Id

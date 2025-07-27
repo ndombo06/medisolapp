@@ -3,19 +3,7 @@ package com.invenico.maas.members.model;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.ServiceProviderType;
 import com.invenico.maas.usermanager.model.User;
-import jakarta.persistence.AttributeOverride;
-import jakarta.persistence.AttributeOverrides;
-import jakarta.persistence.Column;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -24,7 +12,10 @@ import lombok.ToString;
 @Setter
 @ToString
 @Entity
-@Table(name = "service_provider")
+@Table(name = "service_provider", indexes = {
+        @Index(name = "idx_service_provider_id", columnList = "id"),
+        @Index(name = "idx_service_provider_created_date", columnList = "createdDate"),
+})
 public class ServiceProvider extends AbstractAuditingEntity {
 
     @Id
@@ -67,7 +58,7 @@ public class ServiceProvider extends AbstractAuditingEntity {
     @Column(name = "type")
     private ServiceProviderType serviceProviderType;
 
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User adminUser;
 

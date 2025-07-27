@@ -120,7 +120,7 @@ public class VendorServiceImpl implements VendorService {
 
         // Assign vendor group to user
         final Group vendorGroup = groupService.findByName(SystemGroups.VENDOR.name());
-        userService.addUserToGroup(member.getUser().getId(), vendorGroup);
+        userService.addUserToGroup(username, vendorGroup);
 
         // Create vendor entity
         final Vendor vendor = vendorMapper.map(request);

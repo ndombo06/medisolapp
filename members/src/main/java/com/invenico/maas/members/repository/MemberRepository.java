@@ -6,6 +6,7 @@ import com.invenico.maas.members.model.Member;
 import com.invenico.maas.usermanager.model.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -14,49 +15,42 @@ import java.util.Optional;
 
 public interface MemberRepository extends BaseRepository<Member> {
 
+    @EntityGraph(attributePaths = {"plan", "serviceProvider", "householdHead"})
     Optional<Member> findByMemberNumber(String memberNumber);
 
+    @EntityGraph(attributePaths = {"plan", "serviceProvider", "householdHead"})
     List<Member> findAllByPlanId(Long planId);
 
+    @EntityGraph(attributePaths = {"plan", "serviceProvider", "householdHead"})
     Page<Member> findAllByServiceProviderId(Long serviceProviderId, Pageable pageRequest);
 
+    @EntityGraph(attributePaths = {"plan", "serviceProvider", "householdHead"})
     Page<Member> findAllByServiceProviderIdAndMemberNumber(Long serviceProviderId, String memberNumber,
                                                            Pageable pageRequest);
 
     boolean existsByIdNumber(String nationalId);
 
+    @EntityGraph(attributePaths = {"plan", "serviceProvider", "householdHead"})
     Page<Member> findAllByHouseholdHeadId(Long memberId, Pageable pageRequest);
 
+    @EntityGraph(attributePaths = {"plan", "serviceProvider", "householdHead"})
     Page<Member> findAllByHouseholdHeadMemberNumber(String memberNumber, Pageable pageRequest);
 
+    @EntityGraph(attributePaths = {"plan", "serviceProvider", "householdHead"})
     boolean existsByIdAndRelationship(Long idNumber, Relationship relationship);
 
+    @EntityGraph(attributePaths = {"plan", "serviceProvider", "householdHead"})
     List<Member> findAllByHouseholdHeadId(Long memberId);
 
+    @EntityGraph(attributePaths = {"plan", "serviceProvider", "householdHead"})
     Page<Member> findAllByHouseholdHeadIdIsNull(Pageable pageRequest);
 
+    @EntityGraph(attributePaths = {"plan", "serviceProvider", "householdHead"})
     Page<Member> findAllByAgentUserAndMemberNumber(User user, String memberNumber, Pageable pageRequest);
 
+    @EntityGraph(attributePaths = {"plan", "serviceProvider", "householdHead"})
     Page<Member> findAllByAgentUser(User user, Pageable pageRequest);
 
-    @Query(
-            value = """
-        SELECT * FROM member
-        WHERE LOWER(member_number) LIKE LOWER(CONCAT('%', :memberNumber, '%'))
-           OR LOWER(id_number) LIKE LOWER(CONCAT('%', :idNumber, '%'))
-           OR LOWER(first_name) LIKE LOWER(CONCAT('%', :firstName, '%'))
-           OR LOWER(mobile_number) LIKE LOWER(CONCAT('%', :mobileNumber, '%'))
-           OR LOWER(surname) LIKE LOWER(CONCAT('%', :surname, '%'))
-        """,
-            nativeQuery = true
-    )
-    List<Member> findMemberNative(
-            @Param("memberNumber") String memberNumber,
-            @Param("idNumber") String idNumber,
-            @Param("firstName") String firstName,
-            @Param("mobileNumber") String mobileNumber,
-            @Param("surname") String surname
-    );
 
     @Query(value = """
                 SELECT * FROM member

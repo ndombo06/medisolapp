@@ -202,7 +202,7 @@ public class MemberServiceImpl implements MemberService {
 
     @Override
     public Page<MemberResponse> findAll(PageRequest pageRequest) {
-        return this.memberRepository.findAllByRelationship(SELF, pageRequest)
+        return this.memberRepository.findAllByHouseholdHeadIdIsNull(pageRequest)
                 .map(memberMapper::toResponse);
     }
 
