@@ -42,7 +42,7 @@ public interface MemberService {
 
     Member findById(long memberId);
 
-    Page<MemberResponse> findAll(PageRequest pageRequest, String searchQuery);
+    Page<MemberResponse> findAll(PageRequest pageRequest);
 
     MemberResponse addDependent(CreateDependentRequest request);
 

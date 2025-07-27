@@ -58,4 +58,13 @@ public interface MemberRepository extends BaseRepository<Member> {
             @Param("surname") String surname
     );
 
+    @Query(value = """
+                SELECT * FROM member
+                WHERE MATCH(member_number, id_number, first_name, mobile_number, surname)
+                AGAINST(:search IN NATURAL LANGUAGE MODE)
+                LIMIT 100
+            """, nativeQuery = true)
+    List<Member> findMemberNative(@Param("search") String search);
+
+    Page<Member> findAllByRelationship(Relationship relationship, Pageable pageRequest);
 }

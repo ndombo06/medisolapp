@@ -117,10 +117,9 @@ public class MemberRestController {
     @GetMapping("/{page}/{size}")
     @PreAuthorize("hasAnyAuthority('READ_MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
     public Page<MemberResponse> getPaginatedMembers(@PathVariable int page,
-                                                    @PathVariable int size,
-                                                    @RequestParam(required = false) String searchQuery) {
+                                                    @PathVariable int size) {
         return memberService.findAll(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC,
-                "createdDate")), searchQuery);
+                "createdDate")));
     }
 
     @GetMapping("/plan/{planId}/{page}/{size}")

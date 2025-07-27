@@ -21,7 +21,20 @@ import java.util.Set;
 @Setter
 @ToString
 @Entity
-@Table(name = "member")
+@Table(name = "member", indexes = {
+        @Index(name = "idx_member_id", columnList = "id"),
+        @Index(name = "idx_member_member_number", columnList = "member_number"),
+        @Index(name = "idx_member_id_number", columnList = "id_number"),
+        @Index(name = "idx_member_plan_id", columnList = "plan_id"),
+        @Index(name = "idx_member_service_provider_id", columnList = "service_provider_id"),
+        @Index(name = "idx_member_household_head_id", columnList = "household_head_id"),
+        @Index(name = "idx_member_agent_id", columnList = "agent_id"),
+        @Index(name = "idx_member_first_name", columnList = "firstName"),
+        @Index(name = "idx_member_mobile_number", columnList = "mobileNumber"),
+        @Index(name = "idx_member_surname", columnList = "surname"),
+        @Index(name = "idx_member_relationship", columnList = "relationship"),
+        @Index(name = "idx_member_created_date", columnList = "createdDate")
+})
 public class Member extends AbstractAuditingEntity {
 
     @Id

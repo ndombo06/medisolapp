@@ -142,7 +142,7 @@ public class MemberServiceImpl implements MemberService {
 
     @Override
     public List<MemberProfileResponse> searchMember(String keyword) {
-        final List<Member> members = memberRepository.findMemberNative(keyword, keyword, keyword, keyword, keyword);
+        final List<Member> members = memberRepository.findMemberNative(keyword);
         final List<MemberProfileResponse> responses = members.stream()
                 .map(memberMapper::map)
                 .toList();
@@ -201,16 +201,8 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public Page<MemberResponse> findAll(PageRequest pageRequest, String search) {
-        final Specification<Member> spec;
-        if (Objects.isNull(search)) {
-            spec = hasRelationshipSelf();
-        } else {
-            spec = (new CustomSpecificationTemplateImplBuilder<Member>())
-                    .buildSpecification(search)
-                    .and(hasRelationshipSelf());
-        }
-        return this.memberRepository.findAll(spec, pageRequest)
+    public Page<MemberResponse> findAll(PageRequest pageRequest) {
+        return this.memberRepository.findAllByRelationship(SELF, pageRequest)
                 .map(memberMapper::toResponse);
     }
 
