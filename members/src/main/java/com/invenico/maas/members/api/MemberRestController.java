@@ -8,11 +8,11 @@ import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.mappers.MemberMapper;
+import com.invenico.maas.members.repository.projections.MemberProjection;
 import com.invenico.maas.members.service.MemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -116,10 +116,9 @@ public class MemberRestController {
 
     @GetMapping("/{page}/{size}")
     @PreAuthorize("hasAnyAuthority('READ_MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
-    public Page<MemberResponse> getPaginatedMembers(@PathVariable int page,
-                                                    @PathVariable int size) {
-        return memberService.findAll(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC,
-                "createdDate")));
+    public Page<MemberProjection> getPaginatedMembers(@PathVariable int page,
+                                                      @PathVariable int size) {
+        return memberService.findAll(PageRequest.of(page, size));
     }
 
     @GetMapping("/plan/{planId}/{page}/{size}")

@@ -21,6 +21,7 @@ import com.invenico.maas.members.repository.AgentRepository;
 import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.repository.VendorRepository;
+import com.invenico.maas.members.repository.projections.MemberProjection;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.PlanService;
 import com.invenico.maas.members.service.ServiceProviderService;
@@ -33,16 +34,21 @@ import com.invenico.maas.usermanager.service.UserService;
 import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -56,6 +62,7 @@ import static com.invenico.maas.members.enums.Relationship.SELF;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 
+@Slf4j
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -201,9 +208,34 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public Page<MemberResponse> findAll(PageRequest pageRequest) {
-        return this.memberRepository.findAllByHouseholdHeadIdIsNull(pageRequest)
-                .map(memberMapper::toResponse);
+    public Page<MemberProjection> findAll(PageRequest pageRequest) {
+        LocalDateTime startTime = LocalDateTime.now();
+        log.info("--> start time find all ids : {}", startTime);
+
+        Page<Long> ids = memberRepository.findIdsByHouseholdHeadIdIsNullNative(pageRequest);
+        LocalDateTime endFindAll = LocalDateTime.now();
+
+        Duration idDuration =  Duration.between(startTime, endFindAll);
+        log.info("-->find all ids duration : {}", idDuration.toMillis());
+
+        LocalDateTime startFind = LocalDateTime.now();
+        log.info("--> start time find : {}", startFind);
+        List<MemberProjection> memberProjections = memberRepository.findAllByIdIsIn(ids.getContent());
+
+        LocalDateTime endFind = LocalDateTime.now();
+        log.info("--> end time find : {}", endFind);
+        log.info("--> find duration : {}", Duration.between(startFind, endFind).toMillis());
+
+        LocalDateTime startCount = LocalDateTime.now();
+        log.info("--> start time count : {}", startCount);
+
+        long count = memberRepository.countAllByHouseholdHead();
+
+        LocalDateTime endCount = LocalDateTime.now();
+        log.info("--> end time count : {}", endCount);
+        log.info("--> count duration : {}", Duration.between(startCount, endCount).toMillis());
+
+        return new PageImpl<>(memberProjections, pageRequest, ids.getTotalElements());
     }
 
     @Override
@@ -275,7 +307,7 @@ public class MemberServiceImpl implements MemberService {
 
     @Override
     public Page<Member> findAllPrimaryMembers(final PageRequest pageRequest) {
-        return memberRepository.findAllByHouseholdHeadIdIsNull(pageRequest);
+        return null;
     }
 
     @Override
