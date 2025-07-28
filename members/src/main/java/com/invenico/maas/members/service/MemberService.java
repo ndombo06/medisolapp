@@ -6,7 +6,6 @@ import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.model.Member;
-import com.invenico.maas.members.repository.projections.MemberProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
@@ -43,7 +42,7 @@ public interface MemberService {
 
     Member findById(long memberId);
 
-    Page<MemberProjection> findAll(PageRequest pageRequest);
+    Page<MemberResponse> findAll(PageRequest pageRequest);
 
     MemberResponse addDependent(CreateDependentRequest request);
 
