@@ -124,8 +124,6 @@ public class PaymentServiceImpl implements PaymentService {
 
         val member = invoice.getMember();
 
-        invoice = invoiceService.save(invoice);
-
         Payment payment = new Payment();
         payment.setPaymentDate(LocalDate.now());
         payment.setPaymentMethod(PaymentMethod.ONLINE_PAYMENT);
@@ -254,8 +252,6 @@ public class PaymentServiceImpl implements PaymentService {
         validateInvoice(invoice, request.getAmount());
 
         final VendorResponse vendor = vendorService.getVendorById(request.getVendorId());
-
-        invoice = invoiceService.save(invoice);
 
         Payment payment = new Payment();
         payment.setPaymentDate(LocalDate.now());
@@ -453,14 +449,6 @@ public class PaymentServiceImpl implements PaymentService {
         val newTotalAmount = totalPaidAmount.add(amount);
         if (newTotalAmount.compareTo(invoice.getTotal()) > 0) {
             throw new InvalidRequestException("Total paid amount exceed expected amount of : " + invoice.getTotal());
-        }
-
-        if (newTotalAmount.compareTo(invoice.getTotal()) == 0) {
-            invoice.setStatus(PAID);
-        }
-
-        if (newTotalAmount.compareTo(invoice.getTotal()) < 0) {
-            invoice.setStatus(PARTIALLY_PAID);
         }
     }
 }
