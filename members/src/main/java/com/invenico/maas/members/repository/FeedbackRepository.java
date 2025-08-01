@@ -29,6 +29,6 @@ public interface FeedbackRepository extends BaseRepository<Feedback> {
             Pageable pageable
     );
 
-    @Query("select f from Feedback f where f.memberNumber =: memberNumber")
+    @Query("select f from Feedback f where f.memberNumber =:memberNumber")
     List<Feedback> findAllByMemberNumber(@Param("memberNumber") String memberNumber);
 }
