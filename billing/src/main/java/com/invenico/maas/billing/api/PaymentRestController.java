@@ -32,12 +32,11 @@ public class PaymentRestController {
         return paymentService.makeInvoicePayment(request);
     }
 
-    @PostMapping("/vendor/{vendorId}/registration-fee")
+    @PostMapping("/vendor/registration-fee")
     @PreAuthorize("hasAnyAuthority('VENDOR', 'MEMBER')")
     @Audit(resource = "Payments", action = "Pay Vendor Registration Fee", actionType = ActionType.CREATE)
-    public PaymentProcessingResponse makeRegistrationPayment(@PathVariable String vendorId,
-                                                             @RequestBody MakeVendorRegistrationPaymentRequest request) {
-        request.setVendorId(vendorId);
+    public PaymentProcessingResponse makeRegistrationPayment(
+            @RequestBody MakeVendorRegistrationPaymentRequest request) {
         return paymentService.makeRegistrationPayment(request);
     }
 

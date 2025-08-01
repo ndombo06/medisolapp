@@ -179,7 +179,7 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentProcessingResponse makeRegistrationPayment(MakeVendorRegistrationPaymentRequest request) {
         validate(request);
 
-        final VendorResponse vendor = vendorService.getVendorById(request.getVendorId());
+        final VendorResponse vendor = vendorService.findByMemberId(request.getMemberId());
         if (vendor.getVendorStatus() != VendorStatus.PAYMENT_PENDING) {
             String err = String.format("Vendor %s in status %s cannot make registration payment",
                     vendor.getId(), vendor.getVendorStatus());
@@ -187,7 +187,7 @@ public class PaymentServiceImpl implements PaymentService {
         }
         Payment payment = new Payment();
         payment.setPaymentDate(LocalDate.now());
-        payment.setPaymentMethod(request.getPaymentMethod());
+        payment.setPaymentMethod(PaymentMethod.ONLINE_PAYMENT);
         payment.setAmount(REGISTRATION_FEE);
         payment.setVendorId(vendor.getId());
         payment.setVendorName(vendor.getFirstName() + " " + vendor.getLastName());
