@@ -1,6 +1,7 @@
 package com.invenico.maas.billing.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.invenico.maas.billing.enums.InvoiceStatus;
 import com.invenico.maas.billing.enums.InvoiceType;
 import com.invenico.maas.members.dto.response.MemberSummary;
@@ -26,13 +27,12 @@ public class InvoiceResponse {
 
     private BigDecimal total;
 
+    @JsonProperty("billedTo")
     private MemberSummary member;
 
     private String periodBilled;
 
     private String invoiceNumber;
-
-    private String billedTo;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDate dueDate;
