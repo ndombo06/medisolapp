@@ -32,6 +32,8 @@ public class Feedback {
 
     private String memberNumber;
 
+    private String memberName;
+
     @Enumerated(EnumType.STRING)
     private FeedbackType type;
 

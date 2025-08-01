@@ -86,6 +86,11 @@ public class MemberRestController {
         return memberMapper.toResponse(memberService.findById(memberId));
     }
 
+    @GetMapping
+    public MemberResponse getMemberByMemberNumber(@RequestParam String memberNumber) {
+        return memberMapper.toResponse(memberService.findMemberByMemberNumber(memberNumber));
+    }
+
     @PutMapping("/{memberId}/update-status")
     @PreAuthorize("hasAnyAuthority('CHANGE_MEMBER_STATUS','MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
     @Audit(resource = "Member Registration", action = "Change Member Status", actionType = ActionType.CREATE)

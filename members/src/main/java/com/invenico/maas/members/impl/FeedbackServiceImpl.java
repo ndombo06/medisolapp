@@ -7,8 +7,10 @@ import com.invenico.maas.members.enums.FeedbackStatus;
 import com.invenico.maas.members.enums.FeedbackType;
 import com.invenico.maas.members.model.ClinicVisit;
 import com.invenico.maas.members.model.Feedback;
+import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.repository.ClinicVisitRepository;
 import com.invenico.maas.members.repository.FeedbackRepository;
+import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.service.FeedbackService;
 import com.invenico.maas.members.utils.ReferenceGenerator;
 import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
@@ -29,15 +31,21 @@ public class FeedbackServiceImpl implements FeedbackService {
 
     private final AuthenticatedUserUtil authenticatedUserUtil;
 
+    private final MemberRepository memberRepository;
+
     @Override
     public FeedbackResponseDto submitFeedback(final FeedbackRequestDto request) {
 
         final ClinicVisit visit = clinicVisitRepository.findById(request.getVisitId())
                 .orElseThrow(() -> new InvalidRequestException("Invalid Visit Id"));
 
+        final Member member = memberRepository.findByMemberNumber(request.getMemberNumber())
+                .orElseThrow(() -> new InvalidRequestException("Invalid Member Number"));
+
         final String reference = ReferenceGenerator.generate();
         final Feedback feedback = new Feedback();
         feedback.setMemberNumber(request.getMemberNumber());
+        feedback.setMemberName(member.getName());
         feedback.setType(request.getType());
         feedback.setDescription(request.getDescription());
         feedback.setReference(reference);
