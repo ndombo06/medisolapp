@@ -1,6 +1,5 @@
 package com.invenico.maas.billing.events;
 
-import com.invenico.maas.billing.model.Invoice;
 import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.members.events.CreateUpgradedMemberInvoiceEvent;
 import com.invenico.maas.members.model.Member;
@@ -23,11 +22,6 @@ public class CreateUpgradedMemberInvoiceEventListener implements ApplicationList
 
         final Member previousPrimaryMember = event.getPreviousMember();
 
-        final Invoice invoice = invoiceService.processUpgradedMemberBilling(primaryMember, previousPrimaryMember);
-
-        if (invoice != null) {
-            log.info("---> Invoice [{}] processed", invoice);
-            invoiceService.saveInvoice(invoice);
-        }
+        invoiceService.processUpgradedMemberBilling(primaryMember, previousPrimaryMember);
     }
 }

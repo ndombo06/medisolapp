@@ -52,8 +52,6 @@ public interface MemberService {
 
     List<Member> findAllDependentsByMemberId(Long memberId);
 
-    Page<Member> findAllPrimaryMembers(PageRequest pageRequest);
-
     GenericResponse uploadImage(UploadMemberImagesRequest request);
 
     MemberResponse registerAgentMember(RegisterMemberRequest request);
@@ -65,4 +63,8 @@ public interface MemberService {
     MemberResponse upgradeToIndividualMember(DependentUpgradeRequest request);
 
     MemberResponse updateDependent(CreateDependentRequest request);
+
+    Page<Member> findActiveVendors(PageRequest of);
+
+    Page<Member> findAllActiveMembers(PageRequest pageRequest);
 }

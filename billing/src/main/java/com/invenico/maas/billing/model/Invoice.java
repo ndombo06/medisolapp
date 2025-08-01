@@ -2,8 +2,10 @@ package com.invenico.maas.billing.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.billing.enums.InvoiceStatus;
+import com.invenico.maas.billing.enums.InvoiceType;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.Currency;
+import com.invenico.maas.members.enums.PlanType;
 import com.invenico.maas.members.model.Member;
 import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
@@ -13,8 +15,6 @@ import lombok.ToString;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
 
@@ -39,8 +39,6 @@ public class Invoice extends AbstractAuditingEntity {
     @JoinColumn(name = "member_id")
     private Member member;
 
-    private BigDecimal subTotal;
-
     private BigDecimal taxAmount;
 
     private BigDecimal taxRate;
@@ -49,9 +47,6 @@ public class Invoice extends AbstractAuditingEntity {
     private BigDecimal total;
 
     private String periodBilled;
-
-    @Transient
-    private List<InvoiceItem> items;
 
     private String invoiceNumber;
 
@@ -69,12 +64,20 @@ public class Invoice extends AbstractAuditingEntity {
     @Enumerated(EnumType.STRING)
     private Currency currency;
 
-    public List<InvoiceItem> getItems() {
-        if (items == null) {
-            items = new ArrayList<>();
-        }
-        return items;
-    }
+    @Column(name = "member_number", length = 64, nullable = false)
+    private String memberNumber;
+
+    @Column(name = "member_name")
+    private String memberName;
+
+    @Enumerated(EnumType.STRING)
+    private PlanType planName;
+
+    @Column(name = "amount", nullable = false)
+    private BigDecimal amount = BigDecimal.ZERO;
+
+    @Enumerated(EnumType.STRING)
+    private InvoiceType invoiceType;
 
     @Override
     public boolean equals(Object o) {

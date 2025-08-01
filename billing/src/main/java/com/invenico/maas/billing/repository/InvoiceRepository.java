@@ -1,12 +1,11 @@
 package com.invenico.maas.billing.repository;
 
 import com.invenico.maas.billing.enums.InvoiceStatus;
+import com.invenico.maas.billing.enums.InvoiceType;
 import com.invenico.maas.billing.model.Invoice;
 import com.invenico.maas.commons.jpa.BaseRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-
-import java.util.List;
 
 public interface InvoiceRepository extends BaseRepository<Invoice> {
 
@@ -19,9 +18,11 @@ public interface InvoiceRepository extends BaseRepository<Invoice> {
     Page<Invoice> findAllByMemberMemberNumber(String memberNumber, Pageable pageRequest);
 
     Page<Invoice> findAllByMemberMemberNumberAndStatus(String memberNumber, InvoiceStatus status,
-                                                           Pageable pageRequest);
+                                                       Pageable pageRequest);
 
-    boolean existsByMemberIdAndPeriodBilled(Long memberId, String billingPeriodKey);
+    boolean existsByMemberIdAndPeriodBilledAndInvoiceType(Long memberId, String billingPeriodKey,
+                                                          InvoiceType invoiceType);
 
-    List<Invoice> findByMemberIdAndPeriodBilled(Long memberId, String billingPeriodKey);
+    boolean existsByMemberIdAndPeriodBilledAndStatusAndInvoiceType(Long memberId, String periodBilled,
+                                                                   InvoiceStatus status, InvoiceType invoiceType);
 }

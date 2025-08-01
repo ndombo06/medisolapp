@@ -2,13 +2,14 @@ package com.invenico.maas.billing.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.billing.enums.InvoiceStatus;
+import com.invenico.maas.billing.enums.InvoiceType;
 import com.invenico.maas.members.dto.response.MemberSummary;
 import com.invenico.maas.members.enums.Currency;
+import com.invenico.maas.members.enums.PlanType;
 import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 
 @Data
 public class InvoiceResponse {
@@ -19,15 +20,11 @@ public class InvoiceResponse {
 
     private String invoiceFileName;
 
-    private BigDecimal subTotal;
-
     private BigDecimal taxAmount;
 
     private BigDecimal taxRate;
 
     private BigDecimal total;
-
-    private List<InvoiceItemResponse> invoiceItems;
 
     private MemberSummary member;
 
@@ -46,4 +43,15 @@ public class InvoiceResponse {
     private String email;
 
     private Currency currency;
+
+    private String memberNumber;
+
+    private String memberName;
+
+    private PlanType planName;
+
+    private BigDecimal amount;
+
+    private InvoiceType invoiceType;
+
 }

@@ -1,6 +1,6 @@
 package com.invenico.maas.billing.schedulers;
 
-import com.invenico.maas.billing.model.Invoice;
+import com.invenico.maas.billing.enums.InvoiceType;
 import com.invenico.maas.billing.repository.InvoiceRepository;
 import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.members.enums.BillingCycle;
@@ -19,17 +19,18 @@ import java.time.LocalDate;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class BillingInvoiceScheduler {
+public class VendorBillingInvoiceScheduler {
 
     private final MemberService memberService;
     private final InvoiceService invoiceService;
     private final InvoiceRepository invoiceRepository;
 
     private static final int MAX_SIZE = 100;
+    private final BillingCycle billingCycle = BillingCycle.MONTHLY;
 
-    @Scheduled(cron = "0 30 0 * * *") // Daily at 12:30 AM
+    @Scheduled(cron = "0 30 1 * * *") // Daily at 12:30 AM
     public void generateInvoicesByBillingCycle() {
-        log.info("🔁 Starting billing cycle-aware invoice generation...");
+        log.info("Starting vendor billing cycle invoice generation...");
 
         int page = 0;
         Page<Member> memberPage;
@@ -37,36 +38,35 @@ public class BillingInvoiceScheduler {
         final LocalDate today = LocalDate.now();
 
         do {
-            memberPage = memberService.findAllPrimaryMembers(PageRequest.of(page, MAX_SIZE));
+            memberPage = memberService.findActiveVendors(PageRequest.of(page, MAX_SIZE));
 
             for (final Member member : memberPage.getContent()) {
-                final BillingCycle cycle = member.getPlan().getBillingCycle();
-                final LocalDate cycleStart = BillingCycleUtil.cycleStart(today, cycle);
 
-                // Only bill if today is the start of the member's billing cycle
+                final LocalDate cycleStart = BillingCycleUtil.cycleStart(today, billingCycle);
+
                 if (!today.equals(cycleStart)) continue;
 
-                final String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(cycle, today);
-                boolean alreadyInvoiced = invoiceRepository.existsByMemberIdAndPeriodBilled(member.getId(), billingPeriodKey);
+                final String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(billingCycle, today);
+
+                boolean alreadyInvoiced = invoiceRepository.existsByMemberIdAndPeriodBilledAndInvoiceType(
+                        member.getId(), billingPeriodKey, InvoiceType.SME_SUBSCRIPTION);
 
                 if (!alreadyInvoiced) {
                     try {
-                        final Invoice invoice = invoiceService.createMemberInvoice(member);
-                        invoice.setPeriodBilled(billingPeriodKey);
-                        invoiceService.saveInvoice(invoice);
+                        invoiceService.createVendorInvoice(member, billingCycle);
 
-                        log.info("✅ Invoice created for member [{}] for [{}]", member.getId(), billingPeriodKey);
+                        log.info("Invoice created for vendor [{}] for [{}]", member.getId(), billingPeriodKey);
                     } catch (Exception e) {
-                        log.error("❌ Failed to create invoice for member [{}]: {}", member.getId(), e.getMessage(), e);
+                        log.error("Failed to create invoice for member [{}]: {}", member.getId(), e.getMessage(), e);
                     }
                 } else {
-                    log.info("⏭️ Invoice already exists for member [{}] for [{}]", member.getId(), billingPeriodKey);
+                    log.info("Invoice already exists for member [{}] for [{}]", member.getId(), billingPeriodKey);
                 }
             }
 
             page++;
         } while (!memberPage.isLast());
 
-        log.info("✅ Billing cycle invoice generation completed.");
+        log.info("Billing cycle invoice generation completed.");
     }
 }

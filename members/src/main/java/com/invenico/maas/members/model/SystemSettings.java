@@ -1,16 +1,15 @@
 package com.invenico.maas.members.model;
 
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
-import com.invenico.maas.members.enums.MembershipYear;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import static com.invenico.maas.members.enums.MembershipYear.FROM_JOIN_DATE;
 
 @Getter
 @Setter
 @Entity
+@NoArgsConstructor
 @Table(name = "system_setting")
 public class SystemSettings extends AbstractAuditingEntity {
 
@@ -18,13 +17,13 @@ public class SystemSettings extends AbstractAuditingEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "minimum_employer_principal_members_for_waiving_waiting_period")
-    private int minimumEmployerPrincipalMembersForWaivingWaitingPeriod = 20;
+    @Column(nullable = false, unique = true)
+    private String parameter;
 
-    @Column(name = "reserve_claims_for_unpaid_individual_members")
-    private boolean reserveClaimsForUnpaidIndividualMembers = false;
+    @Column(nullable = false)
+    private String value;
 
-    @Column(name = "individual_membership_year", nullable = false)
-    private MembershipYear individualMembershipYear = FROM_JOIN_DATE;
-
+    public SystemSettings(String parameter) {
+        this.parameter = parameter;
+    }
 }

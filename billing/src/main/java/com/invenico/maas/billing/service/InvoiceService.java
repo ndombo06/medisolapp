@@ -3,6 +3,7 @@ package com.invenico.maas.billing.service;
 import com.invenico.maas.billing.dto.response.InvoiceResponse;
 import com.invenico.maas.billing.enums.InvoiceStatus;
 import com.invenico.maas.billing.model.Invoice;
+import com.invenico.maas.members.enums.BillingCycle;
 import com.invenico.maas.members.model.Member;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.domain.Page;
@@ -19,15 +20,15 @@ public interface InvoiceService {
 
     InvoiceResponse resendInvoice(Long invoiceId, HttpServletRequest servletRequest);
 
-    Invoice save(Invoice invoice);
-
     Page<InvoiceResponse> findAllMemberInvoices(PageRequest pageRequest, InvoiceStatus status);
 
     Invoice createMemberInvoice(Member member);
 
     Invoice processDependentBilling(Member dependent, Member primaryMember);
 
-    void saveInvoice(Invoice invoice);
+    void processUpgradedMemberBilling(Member primaryMember, Member previousPrimaryMember);
 
-    Invoice processUpgradedMemberBilling(Member primaryMember, Member previousPrimaryMember);
+    void save(Invoice invoice);
+
+    void createVendorInvoice(Member member, BillingCycle billingCycle);
 }

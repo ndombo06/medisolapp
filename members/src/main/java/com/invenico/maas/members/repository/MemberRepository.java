@@ -48,4 +48,18 @@ public interface MemberRepository extends BaseRepository<Member> {
     @Query(value = "SELECT * FROM member m WHERE m.household_head_id IS NULL and m.relationship = 'SELF'",
             nativeQuery = true)
     Page<Member> findIdsByHouseholdHeadIdIsNullNative(Pageable pageable);
+
+    @Query(
+            value = "SELECT m.* FROM member m " +
+                    "JOIN vendor v ON v.member_id = m.id " +
+                    "WHERE v.status = 'ACTIVE'",
+            countQuery = "SELECT COUNT(*) FROM member m " +
+                    "JOIN vendor v ON v.member_id = m.id " +
+                    "WHERE v.status = 'ACTIVE'",
+            nativeQuery = true
+    )
+    Page<Member> findAllActiveVendors(Pageable pageable);
+
+    @Query("select m from Member m where m.status ='ACTIVE'")
+    Page<Member> findAllActiveMembers(Pageable pageRequest);
 }

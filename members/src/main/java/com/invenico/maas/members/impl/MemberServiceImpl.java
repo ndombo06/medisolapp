@@ -45,10 +45,7 @@ import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
@@ -136,10 +133,10 @@ public class MemberServiceImpl implements MemberService {
         final Member member = memberRepository.findByMemberNumber(memberNumber)
                 .orElseThrow(() -> new RecordNotFoundException("Member profile not found"));
 
-        final Vendor vendor = vendorRepository.findByMemberId(member.getId());
+        final Optional<Vendor> vendor = vendorRepository.findByMemberId(member.getId());
 
-        if (vendor != null) {
-            return memberMapper.toResponse(member, vendor);
+        if (vendor.isPresent()) {
+            return memberMapper.toResponse(member, vendor.get());
         }
 
         return memberMapper.toResponse(member);
@@ -276,11 +273,6 @@ public class MemberServiceImpl implements MemberService {
     @Override
     public List<Member> findAllDependentsByMemberId(final Long memberId) {
         return memberRepository.findAllByHouseholdHeadId(memberId);
-    }
-
-    @Override
-    public Page<Member> findAllPrimaryMembers(final PageRequest pageRequest) {
-        return null;
     }
 
     @Override
@@ -550,6 +542,16 @@ public class MemberServiceImpl implements MemberService {
         updateEntity(member, request);
 
         return memberMapper.toResponse(memberRepository.save(member));
+    }
+
+    @Override
+    public Page<Member> findActiveVendors(PageRequest pageRequest) {
+        return memberRepository.findAllActiveVendors(pageRequest);
+    }
+
+    @Override
+    public Page<Member> findAllActiveMembers(PageRequest pageRequest) {
+        return memberRepository.findAllActiveMembers(pageRequest);
     }
 
     private void handleDeceasedPrimaryMember(final Member primaryMember, final Member newHead) {

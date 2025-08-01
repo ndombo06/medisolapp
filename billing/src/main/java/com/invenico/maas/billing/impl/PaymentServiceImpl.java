@@ -4,7 +4,6 @@ import com.invenico.maas.billing.clients.PaymentClient;
 import com.invenico.maas.billing.clients.PaymentGatewayRequest;
 import com.invenico.maas.billing.clients.PaymentGatewayResponse;
 import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
-import com.invenico.maas.billing.dto.request.MakeVendorInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.ApiCredentials;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
@@ -50,7 +49,6 @@ import static com.invenico.maas.billing.enums.PaymentStatus.PROCESSING;
 import static com.invenico.maas.billing.enums.PaymentStatus.SUCCESS;
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static java.util.Objects.nonNull;
-import static org.apache.commons.collections.CollectionUtils.isEmpty;
 
 @Slf4j
 @Service
@@ -120,7 +118,7 @@ public class PaymentServiceImpl implements PaymentService {
         validate(request);
 
         Invoice invoice = invoiceService.findInvoice(request.getInvoiceId());
-        validateInvoice(invoice, request.getAmount());
+        validateInvoice(invoice);
 
         val member = invoice.getMember();
 
@@ -141,8 +139,7 @@ public class PaymentServiceImpl implements PaymentService {
 
         payment = paymentRepository.save(payment);
 
-        final PaymentGatewayRequest paymentGatewayRequest =
-                getPaymentGatewayRequest(request, payment, invoice, member);
+        final PaymentGatewayRequest paymentGatewayRequest = getPaymentGatewayRequest(payment, invoice, member);
 
         try {
             final PaymentGatewayResponse response = initiatePaymentGateway(paymentGatewayRequest, serviceProviderId);
@@ -245,57 +242,6 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public PaymentProcessingResponse payVendorInvoice(MakeVendorInvoicePaymentRequest request) {
-        validate(request);
-
-        Invoice invoice = invoiceService.findInvoice(request.getInvoiceId());
-        validateInvoice(invoice, request.getAmount());
-
-        final VendorResponse vendor = vendorService.getVendorById(request.getVendorId());
-
-        Payment payment = new Payment();
-        payment.setPaymentDate(LocalDate.now());
-        payment.setPaymentMethod(PaymentMethod.ONLINE_PAYMENT);
-        payment.setAmount(invoice.getTotal());
-        payment.setVendorId(vendor.getId());
-        payment.setCurrency(invoice.getCurrency());
-        payment.setInvoice(invoice);
-        payment.setPaymentStatus(PaymentStatus.PROCESSING);
-        payment.setPaymentType(PaymentType.VENDOR_SUBSCRIPTION);
-        payment.setTransactionReference(UUID.randomUUID().toString());
-
-        payment = paymentRepository.save(payment);
-
-        final PaymentGatewayRequest paymentGatewayRequest = getPaymentGatewayRequest(payment, vendor);
-
-
-        try {
-            final PaymentGatewayResponse response = initiatePaymentGateway(paymentGatewayRequest, null);
-            payment.setPaymentUrl(response.getPaymentUrl());
-            payment.setGatewayTransactionReference(response.getTransactionReference());
-            payment.setGatewayResponseMessage(response.getResponseMessage());
-            payment.setGatewayResponseCode(response.getResponseCode());
-            paymentRepository.save(payment);
-
-            return PaymentProcessingResponse.builder()
-                    .transactionReference(paymentGatewayRequest.getOrderReference())
-                    .paymentStatus(PaymentStatus.PROCESSING)
-                    .gatewayTransactionReference(response.getTransactionReference())
-                    .paymentUrl(response.getPaymentUrl())
-                    .build();
-
-        } catch (Exception e) {
-            log.error("---> Error initiating payment gateway {}", e.getMessage());
-            payment.setPaymentStatus(PaymentStatus.FAILED);
-            paymentRepository.save(payment);
-            return PaymentProcessingResponse.builder()
-                    .transactionReference(paymentGatewayRequest.getOrderReference())
-                    .paymentStatus(PaymentStatus.FAILED)
-                    .build();
-        }
-    }
-
-    @Override
     public void processPaymentResponse(final PaymentStatusResponse response) {
         log.info("→ Processing payment response: {}", response);
 
@@ -328,9 +274,11 @@ public class PaymentServiceImpl implements PaymentService {
             invoiceService.save(invoice);
         }
 
-        Optional.ofNullable(payment.getVendorId())
-                .map(vendorService::getVendorById)
-                .ifPresent(vendor -> updateVendorStatus(vendor, newStatus));
+        if (PaymentType.VENDOR_REGISTRATION.equals(payment.getPaymentType())) {
+            Optional.ofNullable(payment.getVendorId())
+                    .map(vendorService::getVendorById)
+                    .ifPresent(vendor -> updateVendorStatus(vendor, newStatus));
+        }
     }
 
     @Override
@@ -361,13 +309,12 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
 
-    private PaymentGatewayRequest getPaymentGatewayRequest(final MakeInvoicePaymentRequest request,
-                                                           final Payment payment, final Invoice invoice,
+    private PaymentGatewayRequest getPaymentGatewayRequest(final Payment payment, final Invoice invoice,
                                                            final Member member) {
         log.info("---> Result url: {}", paymentProperties.getResultUrl());
         final PaymentGatewayRequest paymentGatewayRequest = new PaymentGatewayRequest();
         paymentGatewayRequest.setOrderReference(payment.getTransactionReference());
-        paymentGatewayRequest.setAmount(request.getAmount());
+        paymentGatewayRequest.setAmount(invoice.getAmount());
         paymentGatewayRequest.setReturnUrl(paymentProperties.getMemberReturnUrl());
         paymentGatewayRequest.setResultUrl(paymentProperties.getResultUrl());
         paymentGatewayRequest.setItemName(invoice.getInvoiceNumber() + ":" + invoice.getPeriodBilled());
@@ -418,7 +365,7 @@ public class PaymentServiceImpl implements PaymentService {
                 });
     }
 
-    private void validateInvoice(Invoice invoice, BigDecimal amount) {
+    private void validateInvoice(final Invoice invoice) {
         if (CANCELLED == invoice.getStatus()) {
             throw new InvalidRequestException("The invoice has been cancelled");
         }
@@ -426,9 +373,6 @@ public class PaymentServiceImpl implements PaymentService {
         if (PAID == invoice.getStatus()) {
             throw new InvalidRequestException("The invoice has been payment");
         }
-
-        //TODO handle differences in currencies
-        BigDecimal totalPaidAmount = BigDecimal.ZERO;
 
         val payments = findAllPaymentsByInvoiceId(invoice.getId());
 
@@ -439,16 +383,5 @@ public class PaymentServiceImpl implements PaymentService {
             throw new InvalidRequestException("Another payment transaction is still in progress");
         }
 
-        if (!isEmpty(payments)) {
-            totalPaidAmount = payments.stream()
-                    .filter(paymentResponse -> paymentResponse.getPaymentStatus() == SUCCESS)
-                    .map(PaymentResponse::getAmount)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-        }
-
-        val newTotalAmount = totalPaidAmount.add(amount);
-        if (newTotalAmount.compareTo(invoice.getTotal()) > 0) {
-            throw new InvalidRequestException("Total paid amount exceed expected amount of : " + invoice.getTotal());
-        }
     }
 }

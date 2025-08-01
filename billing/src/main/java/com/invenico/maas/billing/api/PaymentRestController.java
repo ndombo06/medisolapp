@@ -3,7 +3,6 @@ package com.invenico.maas.billing.api;
 import com.invenico.maas.auditlibrary.annotations.Audit;
 import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
-import com.invenico.maas.billing.dto.request.MakeVendorInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
@@ -25,12 +24,6 @@ public class PaymentRestController {
 
     public PaymentRestController(PaymentService paymentService) {
         this.paymentService = paymentService;
-    }
-
-    @PostMapping("/vendor/invoice")
-    @Audit(resource = "Payments", action = "Pay Vendor Invoice", actionType = ActionType.CREATE)
-    public PaymentProcessingResponse payVendorInvoice(@RequestBody MakeVendorInvoicePaymentRequest request) {
-        return paymentService.payVendorInvoice(request);
     }
 
     @PostMapping("/member/invoice")

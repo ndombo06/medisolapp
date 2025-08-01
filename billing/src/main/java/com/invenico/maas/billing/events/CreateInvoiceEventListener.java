@@ -23,6 +23,6 @@ public class CreateInvoiceEventListener implements ApplicationListener<CreateInv
 
         final Invoice invoice = invoiceService.createMemberInvoice(member);
 
-        invoiceService.saveInvoice(invoice);
+        log.info("---> Created invoice [{}] for member id [{}]", invoice.getId(), member.getId());
     }
 }

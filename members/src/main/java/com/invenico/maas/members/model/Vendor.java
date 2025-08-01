@@ -46,7 +46,7 @@ public class Vendor extends AbstractAuditingEntity {
     @Lob
     private String remarks;
 
-    @OneToOne(fetch = FetchType.EAGER)
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id", nullable = false)
     private Member member;
 
