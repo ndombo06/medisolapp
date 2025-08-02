@@ -39,6 +39,7 @@ public class InvoiceRestController {
     }
 
     @GetMapping("/{page}/{size}")
+    @PreAuthorize("hasAnyAuthority('READ_INVOICE', 'SUPER_ADMIN', 'ADMIN', 'AGENT','SERVICE_PROVIDER')")
     public Page<InvoiceResponse> getAllInvoices(@RequestParam(required = false) InvoiceStatus status,
                                                 @PathVariable int page,
                                                 @PathVariable int size) {
