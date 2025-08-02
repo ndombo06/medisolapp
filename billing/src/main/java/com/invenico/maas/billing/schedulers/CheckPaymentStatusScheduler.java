@@ -42,7 +42,7 @@ public class CheckPaymentStatusScheduler {
                     log.info("→ Checking payment status for payment ref: {}", payment.getTransactionReference());
                     final PaymentStatusResponse response = paymentClient.checkStatus(payment.getTransactionReference());
                     log.info("→ Processing payment response: {}", response);
-                    paymentService.processPaymentResponse(response, payment);
+                    paymentService.processPaymentResponse(response, payment.getTransactionReference());
                 } catch (final Exception e) {
                     log.error("→ Failed to check payment status for transaction ref: {}", payment.getTransactionReference(), e);
                 }

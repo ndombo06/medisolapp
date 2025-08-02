@@ -37,6 +37,7 @@ import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -242,21 +243,22 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
+    @Transactional
     public void processPaymentResponse(final PaymentStatusResponse response) {
         log.info("→ Processing payment response: {}", response);
+        processPaymentResponse(response, response.getOrderReference());
+    }
 
-        final Payment payment = paymentRepository.findByTransactionReference(response.getOrderReference())
+    @Override
+    @Transactional
+    public void processPaymentResponse(PaymentStatusResponse response, String transactionReference) {
+
+        final Payment payment = paymentRepository.findByTransactionReference(transactionReference)
                 .orElseThrow(() -> new RecordNotFoundException(
                         "Payment not found for reference: " + response.getOrderReference()
                 ));
 
-        processPaymentResponse(response, payment);
-    }
-
-    @Override
-    public void processPaymentResponse(PaymentStatusResponse response, Payment payment) {
-        final PaymentStatus newStatus = "PAID".equalsIgnoreCase(response.getStatus())
-                ? PaymentStatus.SUCCESS : PaymentStatus.FAILED;
+        final PaymentStatus newStatus = getPaymentStatus(response);
 
         payment.setGatewayTransactionStatus(response.getStatus());
         payment.setGatewayTransactionReference(response.getReference());
@@ -278,6 +280,19 @@ public class PaymentServiceImpl implements PaymentService {
             Optional.ofNullable(payment.getVendorId())
                     .map(vendorService::getVendorById)
                     .ifPresent(vendor -> updateVendorStatus(vendor, newStatus));
+        }
+    }
+
+    private static PaymentStatus getPaymentStatus(PaymentStatusResponse response) {
+
+        if ("PAID".equalsIgnoreCase(response.getStatus())) {
+            return SUCCESS;
+        }
+        try {
+            return PaymentStatus.valueOf(response.getStatus());
+        } catch (Exception e) {
+            log.error("Payment status error: {}", e.getMessage());
+            return PaymentStatus.FAILED;
         }
     }
 

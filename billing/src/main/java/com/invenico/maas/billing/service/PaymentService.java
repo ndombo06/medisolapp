@@ -29,7 +29,7 @@ public interface PaymentService {
 
     void processPaymentResponse(PaymentStatusResponse response);
 
-    void processPaymentResponse(PaymentStatusResponse response, Payment payment);
+    void processPaymentResponse(PaymentStatusResponse response, String transactionReference);
 
     Page<Payment> findAllPendingPayments(PageRequest pageRequest);
 }

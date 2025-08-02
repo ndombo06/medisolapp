@@ -26,6 +26,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -104,6 +105,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     @Override
+    @Transactional
     public void processUpgradedMemberBilling(final Member primaryMember, final Member previousPrimaryMember) {
         log.info("---> Processing billing for upgraded member [{}]", primaryMember.getId());
 
@@ -140,6 +142,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     @Override
+    @Transactional
     public Invoice createMemberInvoice(final Member member) {
         log.info("---> Process invoice for member id [{}]", member.getId());
 

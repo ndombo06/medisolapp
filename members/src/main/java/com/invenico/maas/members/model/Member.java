@@ -83,7 +83,7 @@ public class Member extends AbstractAuditingEntity {
     @Column(name = "email")
     private String email;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "plan_id", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
