@@ -35,11 +35,11 @@ public class OnAccountCreationSMSEventListener implements ApplicationListener<On
         }
 
         final String message = "Your CBHI account has been activated. Here are your account credentials. " +
-                "Username:" + event.getUsername() + " Password:" + event.getPassword() +
+                "Username " + event.getUsername() + " Password " + event.getPassword() +
                 ". For your security, please change this password after you log in.";
 
         clickatelFeignClient.sendSms(smsApiKey, mobileNumber, message);
 
-        log.info("---> Sent sms to {}", mobileNumber);
+        log.info("---> Sent sms to {} member number {}", mobileNumber, event.getUsername());
     }
 }
