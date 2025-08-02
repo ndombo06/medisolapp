@@ -51,11 +51,9 @@ public interface MemberRepository extends BaseRepository<Member> {
 
     @Query(
             value = "SELECT m.* FROM member m " +
-                    "JOIN vendor v ON v.member_id = m.id " +
-                    "WHERE v.status = 'ACTIVE'",
+                    "INNER JOIN vendor v ON v.member_id = m.id WHERE v.vendor_status = 'ACTIVE'",
             countQuery = "SELECT COUNT(*) FROM member m " +
-                    "JOIN vendor v ON v.member_id = m.id " +
-                    "WHERE v.status = 'ACTIVE'",
+                    "INNER JOIN vendor v ON v.member_id = m.id WHERE v.vendor_status = 'ACTIVE'",
             nativeQuery = true
     )
     Page<Member> findAllActiveVendors(Pageable pageable);
