@@ -8,12 +8,12 @@ import com.invenico.maas.usermanager.dto.AssignPermissionsCommand;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.dto.NewUserCommand;
 import com.invenico.maas.usermanager.dto.VerifyUserRequest;
+import com.invenico.maas.usermanager.dto.response.UserResponse;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -50,9 +50,8 @@ public class UserRestController {
     }
 
     @GetMapping(value = "/{page}/{size}")
-    public Page<User> getAllUsers(@PathVariable Integer page, @PathVariable Integer size,
-                                  @RequestParam(name = "search", required = false) String search) {
-        return userService.findAll(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "dateCreated")), search);
+    public Page<UserResponse> getAllUsers(@PathVariable Integer page, @PathVariable Integer size) {
+        return userService.findAll(PageRequest.of(page, size));
     }
 
     @GetMapping(value = "/all")
@@ -126,7 +125,7 @@ public class UserRestController {
     }
 
     @GetMapping("/{page}/{size}/service-provider")
-    public Page<User> getServiceProviderUsers(@PathVariable int page, @PathVariable int size) {
+    public Page<UserResponse> getServiceProviderUsers(@PathVariable int page, @PathVariable int size) {
         return userService.findServiceProviderUsers(PageRequest.of(page, size));
     }
 }

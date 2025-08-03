@@ -5,6 +5,7 @@ import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordExistsException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.usermanager.dto.*;
+import com.invenico.maas.usermanager.dto.response.UserResponse;
 import com.invenico.maas.usermanager.events.*;
 import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.SystemGroups;
@@ -23,6 +24,7 @@ import lombok.val;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -401,13 +403,13 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     }
 
     @Override
-    public Page<User> findServiceProviderUsers(final PageRequest pageRequest) {
+    public Page<UserResponse> findServiceProviderUsers(final PageRequest pageRequest) {
 
         final String username = authenticatedUserUtil.getUsername();
 
-        final User adminUser = findByUsername(username);
+        final Long serviceProviderId = userRepository.findServiceProviderIdByUsername(username);
 
-        return userRepository.findAllByServiceProviderId(adminUser.getServiceProviderId(), pageRequest);
+        return userRepository.findAllByServiceProviderId(serviceProviderId, pageRequest);
     }
 
     @Override
@@ -475,4 +477,11 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         return userRepository.save(user);
     }
 
+    @Override
+    public Page<UserResponse> findAll(Pageable pageable) {
+        log.info("--> Start get users");
+        var page= userRepository.findAllUsers(pageable);
+        log.info("---> completed");
+        return page;
+    }
 }
