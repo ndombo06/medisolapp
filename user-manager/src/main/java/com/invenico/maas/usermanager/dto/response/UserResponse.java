@@ -1,6 +1,9 @@
 package com.invenico.maas.usermanager.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import java.util.Date;
 
 public interface UserResponse {
 
@@ -23,6 +26,11 @@ public interface UserResponse {
     Long getServiceProviderId();
 
     Long getMemberId();
+
+    String getName();
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm", locale = "en_ZW", timezone = "Africa/Harare")
+    Date getDateCreated();
 
     @JsonIgnore
     Long getGroupId();

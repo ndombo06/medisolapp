@@ -27,7 +27,8 @@ public interface UserRepository extends BaseRepository<User> {
                    u.email AS email, u.enabled AS enabled, u.verified AS verified, u.account_non_locked AS accountNonLocked,
                    g.id AS groupId, g.name AS groupName, g.description AS groupDescription,
                    u.service_provider_id AS serviceProviderId, u.member_id AS memberId, 
-                               CONCAT(u.first_name, ' ', u.last_name) AS name
+                   u.date_created as dateCreated,
+                   CONCAT(u.first_name, ' ', u.last_name) AS name
             FROM user u
                 LEFT JOIN user_group g ON g.id = u.group_id
             where u.service_provider_id =:serviceProviderId
@@ -42,8 +43,9 @@ public interface UserRepository extends BaseRepository<User> {
             SELECT u.id AS id, u.first_name AS firstName, u.last_name AS lastName, u.username AS username,
                    u.email AS email, u.enabled AS enabled, u.verified AS verified, u.account_non_locked AS accountNonLocked,
                    g.id AS groupId, g.name AS groupName, g.description AS groupDescription,
-                   u.service_provider_id AS serviceProviderId, u.member_id AS memberId, 
-                               CONCAT(u.first_name, ' ', u.last_name) AS name
+                   u.service_provider_id AS serviceProviderId, u.member_id AS memberId,
+                   u.date_created as dateCreated,
+                   CONCAT(u.first_name, ' ', u.last_name) AS name
             FROM user u
                 LEFT JOIN user_group g ON g.id = u.group_id
             ORDER BY u.date_created DESC
