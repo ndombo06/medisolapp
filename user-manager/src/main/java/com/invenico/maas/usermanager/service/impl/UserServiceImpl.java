@@ -479,9 +479,6 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
 
     @Override
     public Page<UserResponse> findAll(Pageable pageable) {
-        log.info("--> Start get users");
-        var page= userRepository.findAllUsers(pageable);
-        log.info("---> completed");
-        return page;
+        return userRepository.findAllUsers(pageable);
     }
 }
