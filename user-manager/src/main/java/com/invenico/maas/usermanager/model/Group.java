@@ -5,21 +5,12 @@ import static java.util.Objects.isNull;
 
 import com.invenico.maas.commons.model.BaseEntity;
 import com.invenico.maas.usermanager.dto.CreateGroupCommand;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.Lob;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -30,7 +21,11 @@ import org.hibernate.Hibernate;
 @Getter
 @Setter
 @Entity
-@Table(name = "user_group")
+@Table(name = "user_group", indexes = {
+        @Index(name = "idx_user_group_id", columnList = "id"),
+        @Index(name = "idx_user_group_name", columnList = "name"),
+        @Index(name = "idx_user_group_date_created", columnList = "dateCreated")
+})
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -48,8 +43,12 @@ public class Group extends BaseEntity {
     @Column
     private String description;
 
-    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    @JoinTable(name = "permission_group", joinColumns = {
+    @ManyToMany(fetch = FetchType.EAGER, cascade = {CascadeType.DETACH, CascadeType.MERGE,
+            CascadeType.PERSIST, CascadeType.REFRESH})
+    @JoinTable(name = "permission_group", indexes = {
+            @Index(name = "idx_permission_group_group_id", columnList = "group_id"),
+            @Index(name = "idx_permission_group_permission_id", columnList = "permission_id"),
+    }, joinColumns = {
             @JoinColumn(name = "group_id", referencedColumnName = "id")}, inverseJoinColumns = {
             @JoinColumn(name = "permission_id", referencedColumnName = "id")})
     private List<UserPermission> permissions;

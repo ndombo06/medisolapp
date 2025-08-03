@@ -13,7 +13,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @EnableCaching
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages="com.invenico")
 @EnableScheduling
 @EnableAsync
 @EnableFeignClients

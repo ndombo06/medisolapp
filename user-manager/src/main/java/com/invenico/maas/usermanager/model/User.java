@@ -18,12 +18,22 @@ import java.util.List;
 import static java.util.Objects.nonNull;
 
 @Entity
-@Table(name = "user")
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@Table(name = "user",
+        indexes = {
+                @Index(name = "idx_user_id", columnList = "id"),
+                @Index(name = "idx_user_email", columnList = "email"),
+                @Index(name = "idx_user_service_provider_id", columnList = "service_provider_id"),
+                @Index(name = "idx_user_member_id", columnList = "member_id"),
+                @Index(name = "idx_user_username", columnList = "username"),
+                @Index(name = "idx_user_group_id", columnList = "group_id"),
+                @Index(name = "idx_user_date_created", columnList = "dateCreated")
+        }
+)
 public class User extends BaseEntity implements UserDetails {
 
     @Id
@@ -56,7 +66,7 @@ public class User extends BaseEntity implements UserDetails {
 
     @JsonIgnoreProperties({"permissions"})
     @ManyToOne(optional = false)
-    @JoinColumn(foreignKey = @ForeignKey(name = "FK_user_group"))
+    @JoinColumn(foreignKey = @ForeignKey(name = "FK_user_group"), name = "group_id")
     private Group group;
 
     @JsonIgnore
