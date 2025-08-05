@@ -12,6 +12,7 @@ import com.invenico.maas.members.repository.ClinicVisitRepository;
 import com.invenico.maas.members.repository.FeedbackRepository;
 import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.service.FeedbackService;
+import com.invenico.maas.members.utils.FeedbackSpecifications;
 import com.invenico.maas.members.utils.ReferenceGenerator;
 import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import lombok.RequiredArgsConstructor;
@@ -60,7 +61,8 @@ public class FeedbackServiceImpl implements FeedbackService {
     @Override
     public Page<Feedback> findByProviderStatusType(final Long serviceProviderId, final FeedbackStatus status,
                                                    final FeedbackType type, final PageRequest pageRequest) {
-        return feedbackRepository.findByProviderStatusType(serviceProviderId, status, type, pageRequest);
+        return feedbackRepository.findAll(FeedbackSpecifications.withFilters(serviceProviderId, status, type),
+                pageRequest);
     }
 
     @Override

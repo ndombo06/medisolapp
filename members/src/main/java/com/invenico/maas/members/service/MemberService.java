@@ -34,7 +34,7 @@ public interface MemberService {
 
     List<MemberProfileResponse> searchMember(String searchValue);
 
-    Page<MemberResponse> findMembersByServiceProvider(PageRequest pageRequest, String memberNumber);
+    Page<MemberResponse> findMembersByServiceProvider(PageRequest pageRequest);
 
     Page<MemberResponse> findAllDependentsByMemberId(PageRequest pageRequest, Long memberId);
 

@@ -169,17 +169,12 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public Page<MemberResponse> findMembersByServiceProvider(final PageRequest pageRequest,
-                                                             final String memberNumber) {
+    public Page<MemberResponse> findMembersByServiceProvider(final PageRequest pageRequest) {
         final String username = authenticatedUserUtil.getUsername();
         final User user = userService.findByUsername(username);
 
-        if (nonNull(memberNumber)) {
-            return memberRepository.findAllByServiceProviderIdAndMemberNumber(user.getServiceProviderId(),
-                    memberNumber, pageRequest).map(memberMapper::toResponse);
-        }
-
-        return memberRepository.findAllByServiceProviderIdAndHouseholdHeadIdIsNull(user.getServiceProviderId(), pageRequest)
+        return memberRepository.findIdsByHouseholdHeadIdIsNullAndServiceProviderId(user.getServiceProviderId(),
+                        pageRequest)
                 .map(memberMapper::toResponse);
     }
 

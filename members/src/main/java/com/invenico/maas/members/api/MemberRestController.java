@@ -153,9 +153,9 @@ public class MemberRestController {
 
     @GetMapping("/service-provider/{page}/{size}")
     @PreAuthorize("hasAnyAuthority('SERVICE_PROVIDER')")
-    public ResponseEntity<Page<MemberResponse>> getMembersByServiceProvider(
-            @PathVariable int page, @PathVariable int size, @RequestParam(required = false) String memberNumber) {
-        return ResponseEntity.ok(memberService.findMembersByServiceProvider(PageRequest.of(page, size), memberNumber));
+    public ResponseEntity<Page<MemberResponse>> getMembersByServiceProvider(@PathVariable int page,
+                                                                            @PathVariable int size) {
+        return ResponseEntity.ok(memberService.findMembersByServiceProvider(PageRequest.of(page, size)));
     }
 
     @GetMapping("/agents/{page}/{size}")

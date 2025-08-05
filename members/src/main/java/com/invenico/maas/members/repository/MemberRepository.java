@@ -18,11 +18,6 @@ public interface MemberRepository extends BaseRepository<Member> {
 
     List<Member> findAllByPlanId(Long planId);
 
-    Page<Member> findAllByServiceProviderIdAndHouseholdHeadIdIsNull(Long serviceProviderId, Pageable pageRequest);
-
-    Page<Member> findAllByServiceProviderIdAndMemberNumber(Long serviceProviderId, String memberNumber,
-                                                           Pageable pageRequest);
-
     boolean existsByIdNumber(String nationalId);
 
     Page<Member> findAllByHouseholdHeadId(Long memberId, Pageable pageRequest);
@@ -46,8 +41,15 @@ public interface MemberRepository extends BaseRepository<Member> {
     List<Member> findMemberNative(@Param("search") String search);
 
     @Query(value = "SELECT * FROM member m WHERE m.household_head_id IS NULL and m.relationship = 'SELF'",
+            countQuery = "SELECT count(*) FROM member m WHERE m.household_head_id IS NULL and m.relationship = 'SELF'",
             nativeQuery = true)
     Page<Member> findIdsByHouseholdHeadIdIsNullNative(Pageable pageable);
+
+    @Query(value = "SELECT * FROM member m WHERE m.household_head_id IS NULL and m.relationship = 'SELF' and m.service_provider_id =:providerId",
+            countQuery = "SELECT count(*) FROM member m WHERE m.household_head_id IS NULL and m.relationship = 'SELF' and m.service_provider_id=:providerId",
+            nativeQuery = true)
+    Page<Member> findIdsByHouseholdHeadIdIsNullAndServiceProviderId(@Param("providerId") Long serviceProviderId,
+                                                                    Pageable pageable);
 
     @Query(
             value = "SELECT m.* FROM member m " +
@@ -58,6 +60,7 @@ public interface MemberRepository extends BaseRepository<Member> {
     )
     Page<Member> findAllActiveVendors(Pageable pageable);
 
-    @Query("select m from Member m where m.status ='ACTIVE'")
+    @Query(value = "select m from Member m where m.status ='ACTIVE'",
+    countQuery = "select count(m.id) from Member m where m.status ='ACTIVE'")
     Page<Member> findAllActiveMembers(Pageable pageRequest);
 }
