@@ -18,9 +18,9 @@ public interface FeedbackRepository extends BaseRepository<Feedback> {
     @Query("""
                 SELECT f
                 FROM Feedback f
-                WHERE f.serviceProviderId = :providerId
-                  AND f.status = :status
-                  AND f.type = :type
+                WHERE (:providerId IS NULL OR f.serviceProviderId = :providerId)
+                  AND (:status IS NULL OR f.status = :status)
+                  AND (:type IS NULL OR f.type = :type)
             """)
     Page<Feedback> findByProviderStatusType(
             @Param("providerId") Long providerId,
@@ -28,6 +28,7 @@ public interface FeedbackRepository extends BaseRepository<Feedback> {
             @Param("type") FeedbackType type,
             Pageable pageable
     );
+
 
     @Query("select f from Feedback f where f.memberNumber =:memberNumber")
     List<Feedback> findAllByMemberNumber(@Param("memberNumber") String memberNumber);
