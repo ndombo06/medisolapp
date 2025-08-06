@@ -46,8 +46,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static com.invenico.maas.billing.enums.InvoiceStatus.*;
-import static com.invenico.maas.billing.enums.PaymentStatus.PROCESSING;
-import static com.invenico.maas.billing.enums.PaymentStatus.SUCCESS;
+import static com.invenico.maas.billing.enums.InvoiceStatus.CANCELLED;
+import static com.invenico.maas.billing.enums.InvoiceStatus.PAID;
+import static com.invenico.maas.billing.enums.PaymentStatus.*;
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static java.util.Objects.nonNull;
 
@@ -298,7 +299,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public Page<Payment> findAllPendingPayments(PageRequest pageRequest) {
-        return paymentRepository.findAllByPaymentStatusIsIn(List.of(PROCESSING), pageRequest);
+        return paymentRepository.findAllByPaymentStatusIsIn(List.of(PROCESSING, PENDING), pageRequest);
     }
 
     private void resetVisitsForMemberAndDependents(final Member member) {
