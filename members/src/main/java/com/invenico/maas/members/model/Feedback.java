@@ -45,8 +45,6 @@ public class Feedback {
 
     private String reference;
 
-    private String responseMessage;
-
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy HH:mm:ss", timezone = "Africa/Harare")
     private LocalDateTime submittedAt = LocalDateTime.now();
 
