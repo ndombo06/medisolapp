@@ -3,6 +3,8 @@ package com.invenico.maas.members.impl;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.members.dto.request.MessageRequestDto;
 import com.invenico.maas.members.dto.response.MessageResponseDto;
+import com.invenico.maas.members.enums.FeedbackSenderRole;
+import com.invenico.maas.members.enums.FeedbackStatus;
 import com.invenico.maas.members.mappers.FeedbackMapper;
 import com.invenico.maas.members.model.Feedback;
 import com.invenico.maas.members.model.FeedbackMessage;
@@ -28,6 +30,12 @@ public class FeedbackMessageServiceImpl implements FeedbackMessageService {
     public void postMessage(final String reference, final MessageRequestDto dto) {
         final Feedback feedback = feedbackRepository.findByReference(reference)
                 .orElseThrow(() -> new RecordNotFoundException("Feedback not found"));
+
+        if (FeedbackStatus.NEW == feedback.getStatus() &&
+                FeedbackSenderRole.STAFF == dto.getSenderRole()) {
+            feedback.setStatus(FeedbackStatus.RESPONDED);
+            feedbackRepository.save(feedback);
+        }
 
         final FeedbackMessage message = new FeedbackMessage();
         message.setFeedback(feedback);
