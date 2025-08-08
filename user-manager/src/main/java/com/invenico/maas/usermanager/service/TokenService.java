@@ -20,17 +20,17 @@ public class TokenService {
 
     private final TokenRepository tokenRepository;
 
-    public Token getTokenByUser(User user) {
+    public Token getTokenByUser(User user, int length) {
         val token = tokenRepository.findTopByUserAndExpiredFalseAndUsedFalseOrderByDateCreatedDesc(user)
                 .orElse(null);
 
         if (nonNull(token)) {
-            token.setToken(generateTokenValue());
+            token.setToken(generateTokenValue(length));
             token.setExpiryDate(LocalDateTime.now().plusHours(6));
             return tokenRepository.save(token);
         }
 
-        return createToken(user);
+        return createToken(user, length);
     }
 
     public Token findTokenByValue(String value) {
@@ -38,9 +38,9 @@ public class TokenService {
                 .orElseThrow(() -> new RecordNotFoundException("Token record was not found"));
     }
 
-    private Token createToken(User user) {
+    private Token createToken(User user, int length) {
         val token = Token.builder()
-                .token(generateTokenValue())
+                .token(generateTokenValue(length))
                 .expiryDate(LocalDateTime.now().plusHours(6))
                 .user(user)
                 .build();
@@ -48,11 +48,11 @@ public class TokenService {
         return tokenRepository.save(token);
     }
 
-    private String generateTokenValue() {
-        String tokenValue = PasswordGenerator.generatePassword(8);
+    private String generateTokenValue(final int length) {
+        String tokenValue = PasswordGenerator.generatePassword(length);
 
         while (tokenRepository.existsByToken(tokenValue)) {
-            tokenValue = PasswordGenerator.generatePassword(8);
+            tokenValue = PasswordGenerator.generatePassword(length);
         }
 
         return tokenValue;

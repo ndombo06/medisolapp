@@ -43,7 +43,7 @@ public class AuthenticateBotServiceImpl implements AuthenticateBotService {
         final User user = userRepository.findByMobileNumber(request.getMobileNumber())
                 .orElseThrow(() -> new AccessDeniedException("Invalid login attempt"));
 
-        final Token token = tokenService.getTokenByUser(user);
+        final Token token = tokenService.getTokenByUser(user, 4);
 
         final LocalDateTime createdAt = token.getDateCreated()
                 .toInstant()

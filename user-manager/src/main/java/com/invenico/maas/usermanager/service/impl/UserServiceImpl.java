@@ -260,7 +260,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         val origin = request.getHeader(HttpHeaders.ORIGIN);
         log.debug("### Request origin :{}", origin);
 
-        val token = tokenService.getTokenByUser(user);
+        val token = tokenService.getTokenByUser(user, 8);
 
         val forgotPasswordEvent = new ForgotPasswordEvent(this, token);
 
