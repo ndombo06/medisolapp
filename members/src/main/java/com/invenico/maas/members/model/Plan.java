@@ -2,53 +2,48 @@ package com.invenico.maas.members.model;
 
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.Currency;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
-import java.math.BigDecimal;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
+import com.invenico.maas.members.enums.BillingCycle;
+import com.invenico.maas.members.enums.PlanType;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.util.Objects;
 
 @Getter
 @Setter
 @Entity
-@Table(name = "plan")
+@Table(
+        name = "plan",
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = {"currency", "name"})
+        }, indexes = {
+        @Index(name = "idx_plan_id", columnList = "id"),
+        @Index(name = "idx_plan_currency", columnList = "currency"),
+        @Index(name = "idx_plan_name", columnList = "name")
+})
+
 public class Plan extends AbstractAuditingEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "name", length = 32, unique = true, nullable = false)
-    private String name;
-
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    @JoinColumn(name = "plan_id", referencedColumnName = "id")
-    private Set<Rate> rates = new HashSet<>();
+    @Enumerated(EnumType.STRING)
+    @Column(name = "name", length = 32, nullable = false)
+    private PlanType name;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "currency", length = 16)
+    @Column(name = "currency", length = 16, nullable = false)
     private Currency currency;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "plan_scheme_id", nullable = false)
-    private PlanScheme planScheme;
+    private BigDecimal price = BigDecimal.ZERO;
 
-    @Column(name = "global_limit", nullable = false)
-    private BigDecimal globalLimit;
+    private int visitLimit;
+
+    @Enumerated(EnumType.STRING)
+    private BillingCycle billingCycle;
 
     @Override
     public boolean equals(Object o) {

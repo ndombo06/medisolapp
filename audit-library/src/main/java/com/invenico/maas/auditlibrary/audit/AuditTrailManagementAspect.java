@@ -5,8 +5,11 @@ import static java.util.Objects.nonNull;
 import com.invenico.maas.auditlibrary.annotations.Audit;
 import com.invenico.maas.auditlibrary.events.OnCreateAuditEvent;
 import com.invenico.maas.auditlibrary.request.RequestContextHolderIdentityImpl;
-import java.util.Arrays;
-import java.util.Date;
+
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -19,6 +22,8 @@ import org.springframework.stereotype.Component;
 @Component
 @Aspect
 public class AuditTrailManagementAspect {
+
+    private static final List<String> EXCLUDE_RESOURCES = List.of("Member Biometrics");
 
     private final RequestContextHolderIdentityImpl requestContextHolderIdentity;
 
@@ -33,13 +38,21 @@ public class AuditTrailManagementAspect {
     @Around(value = "@annotation(audit)", argNames = "joinPoint,audit")
     public Object handleAuditTrail(final ProceedingJoinPoint joinPoint, final Audit audit) throws Throwable {
 
-        log.debug("### Auditing around action");
+        log.info("### Auditing around action");
 
         val createAuditRequestBuilder = CreateAuditRequest.builder();
 
-        Object[] arguments = joinPoint.getArgs();
+        if (!EXCLUDE_RESOURCES.contains(audit.resource())) {
+            final Object[] arguments = joinPoint.getArgs();
+            String requestString = Arrays.toString(arguments);
 
-        createAuditRequestBuilder.arguments(Arrays.toString(arguments));
+            for (final Map.Entry<Pattern, String> entry : getSensitiveData().entrySet()) {
+                Matcher matcher = entry.getKey().matcher(requestString);
+                requestString = matcher.replaceAll(entry.getValue());
+            }
+
+            createAuditRequestBuilder.arguments(requestString);
+        }
         createAuditRequestBuilder.browser(requestContextHolderIdentity.getBrowser());
         createAuditRequestBuilder.actionPerformed(audit.action());
         createAuditRequestBuilder.userAgent(requestContextHolderIdentity.getUserAgent());
@@ -54,23 +67,20 @@ public class AuditTrailManagementAspect {
         createAuditRequestBuilder.host(requestContextHolderIdentity.getRemoteHost());
         createAuditRequestBuilder.sourceIP(requestContextHolderIdentity.getRemoteIp());
 
-        Object result = joinPoint.proceed();
-        /*try {
+        final Object result = joinPoint.proceed();
 
-            val objectMapper = new ObjectMapper();
-            val map = objectMapper.convertValue(result, Map.class);
-            createAuditRequestBuilder.returnedData(objectMapper.writeValueAsString(map));
-
-        } catch (JsonProcessingException e) {
-            log.error("### Failed to converting to string", e);
-            createAuditRequestBuilder.returnedData(e.getMessage());
-        }
-*/ //TODO To be fixed
         var createdAudit = createAuditRequestBuilder.build();
 
         applicationEventPublisher.publishEvent(new OnCreateAuditEvent(this, createdAudit));
 
         return result;
 
+    }
+
+    private static Map<Pattern, String> getSensitiveData() {
+        final Map<Pattern, String> data = new HashMap<>();
+        data.put(Pattern.compile("(password\\s*=\\s*)([^,\\)]+)"), "$1********");
+        data.put(Pattern.compile("(confirmPassword\\s*=\\s*)([^,\\)]+)"), "$1********");
+        return data;
     }
 }

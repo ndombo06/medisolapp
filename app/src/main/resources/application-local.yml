@@ -3,7 +3,7 @@ spring:
     type: com.zaxxer.hikari.HikariDataSource
     url: jdbc:mariadb://127.0.0.1:3306/maas?createDatabaseIfNotExist=true&useSSL=false&autoReconnect=true&useUnicode=true&characterEncoding=UTF-8&failOverReadOnly=false&allowMultiQueries=true&serverTimezone=Africa/Harare&allowPublicKeyRetrieval=true
     username: developer
-    password: Developer@123#
+    password: ch@ng3itDev
     hikari:
       data-source-properties:
         cachePrepStmts: true
@@ -85,6 +85,16 @@ email3:
   password: "Info?1986"
   signature: "https://my.jugaad.co.zw"
 
+sms:
+  api-key: "KZ0qttSbSk-HxrTndkTM_A=="
+  url: "https://platform.clickatell.com/messages/http/send"
+
 cron:
-  individual-billing-job: "0 0 1 10 * *"
-  corporate-billing-job: "0 0 0 10 * *"
+
+
+payment-gateway:
+  url: https://zbnet.zb.co.zw/wallet_sandbox_api/payments-gateway
+  resultUrl: https://api.maas.jugaad.co.zw/api/v1/payments/webhook
+  memberReturnUrl: https://maas.jugaad.co.zw
+  apiKey: 38fc1f96-00f1-4647-b001-b1815fd3823b
+  apiSecret: 38f0590b-1f9c-4d4b-bd5b-553f8015afae

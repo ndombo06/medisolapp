@@ -4,7 +4,6 @@ import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.repository.GroupRepository;
-import com.invenico.maas.usermanager.repository.UserPermissionRepository;
 import com.invenico.maas.usermanager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,7 +18,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class UserInitializationBean implements InitializingBean {
 
     private final UserRepository userRepository;
-    private final UserPermissionRepository userPermissionRepository;
 
     private final GroupRepository groupRepository;
 
@@ -27,6 +25,7 @@ public class UserInitializationBean implements InitializingBean {
 
     @Override
     public void afterPropertiesSet() {
+
         val group = groupRepository.findByName(SystemGroups.SUPER_ADMIN.name())
                 .orElseGet(() -> {
                     log.info("##### Creating ADMIN group");
@@ -45,7 +44,7 @@ public class UserInitializationBean implements InitializingBean {
                             .lastName("Chizhande")
                             .group(group)
                             .enabled(true)
-                            .password(passwordEncoder.encode("Admin@123#"))
+                            .password(passwordEncoder.encode("Admin@345#"))
                             .build();
 
                     return userRepository.save(admin);

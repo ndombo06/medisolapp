@@ -14,7 +14,6 @@
         <module>security</module>
         <module>members</module>
         <module>billing</module>
-        <module>claims</module>
         <module>reports</module>
     </modules>
     <parent>
@@ -31,6 +30,11 @@
     <properties>
         <java.version>17</java.version>
         <spring-cloud.version>2022.0.3</spring-cloud.version>
+        <version.lombok-mapstruct-binding>0.2.0</version.lombok-mapstruct-binding>
+        <version.mapstruct>1.5.5.Final</version.mapstruct>
+        <plugin.version.maven-compiler-plugin>3.11.0</plugin.version.maven-compiler-plugin>
+        <version.lombok>1.18.36</version.lombok>
+        <version.spring-boot-configuration-processor>3.3.4</version.spring-boot-configuration-processor>
     </properties>
     <dependencies>
         <dependency>
@@ -111,7 +115,13 @@
         <dependency>
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct</artifactId>
-            <version>1.5.2.Final</version>
+            <version>1.5.5.Final</version>
+        </dependency>
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct-processor</artifactId>
+            <version>1.5.5.Final</version>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>net.sf.jasperreports</groupId>
@@ -142,6 +152,17 @@
             <artifactId>itext</artifactId>
             <version>2.1.7</version>
         </dependency>
+        <dependency>
+            <groupId>com.machinezoo.sourceafis</groupId>
+            <artifactId>sourceafis</artifactId>
+            <version>3.15.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.javafaker</groupId>
+            <artifactId>javafaker</artifactId>
+            <version>1.0.2</version>
+        </dependency>
+
     </dependencies>
     <dependencyManagement>
         <dependencies>

@@ -1,26 +1,13 @@
 package com.invenico.maas.usermanager.service.impl;
 
-import static com.invenico.maas.commons.BeanValidator.validate;
-import static java.util.Objects.isNull;
-import static java.util.Objects.nonNull;
-
 import com.invenico.maas.commons.PasswordGenerator;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordExistsException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
-import com.invenico.maas.usermanager.dto.AssignPermissionsCommand;
-import com.invenico.maas.usermanager.dto.CreateClientUserCommand;
-import com.invenico.maas.usermanager.dto.CreateUserCommand;
-import com.invenico.maas.usermanager.dto.ForgotPasswordCommand;
-import com.invenico.maas.usermanager.dto.NewUserCommand;
-import com.invenico.maas.usermanager.dto.ResetPasswordCommand;
-import com.invenico.maas.usermanager.dto.UpdatePasswordCommand;
-import com.invenico.maas.usermanager.dto.VerifyUserRequest;
-import com.invenico.maas.usermanager.events.AccountVerificationEmailEvent;
-import com.invenico.maas.usermanager.events.AccountVerifiedEmailEvent;
-import com.invenico.maas.usermanager.events.ForgotPasswordEvent;
-import com.invenico.maas.usermanager.events.OnUserCreateEvent;
-import com.invenico.maas.usermanager.events.PasswordResetEvent;
+import com.invenico.maas.usermanager.dto.*;
+import com.invenico.maas.usermanager.dto.response.UserResponse;
+import com.invenico.maas.usermanager.events.*;
+import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.model.UserPermission;
@@ -30,21 +17,28 @@ import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.TokenService;
 import com.invenico.maas.usermanager.service.UserPermissionService;
 import com.invenico.maas.usermanager.service.UserService;
+import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import jakarta.servlet.http.HttpServletRequest;
-import java.time.LocalDateTime;
-import java.util.Collection;
-import java.util.Set;
-import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static com.invenico.maas.commons.BeanValidator.validate;
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 
 @Slf4j
 @Service
@@ -64,10 +58,13 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
 
     private final GroupService groupService;
 
+    private final AuthenticatedUserUtil authenticatedUserUtil;
+
     public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder,
                            GroupRepository groupRepository,
                            ApplicationEventPublisher applicationEventPublisher, TokenService tokenService,
-                           UserPermissionService userPermissionService, GroupService groupService) {
+                           UserPermissionService userPermissionService, GroupService groupService,
+                           AuthenticatedUserUtil authenticatedUserUtil) {
         super(userRepository);
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -76,6 +73,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         this.applicationEventPublisher = applicationEventPublisher;
         this.tokenService = tokenService;
         this.groupService = groupService;
+        this.authenticatedUserUtil = authenticatedUserUtil;
     }
 
 
@@ -145,7 +143,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         if (users.getTotalElements() == 0) {
             throw new RecordNotFoundException("No users found.");
         }
-        log.info("-----> Users " + users.getContent());
+        log.info("-----> Users {}", users.getContent());
         return users;
     }
 
@@ -182,16 +180,13 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         user.setVerified(true);
         user.setEnabled(true);
 
-        val persistedUser = userRepository.save(user);
-
-        applicationEventPublisher.publishEvent(new AccountVerifiedEmailEvent(this, persistedUser));
-
-        return persistedUser;
+        return userRepository.save(user);
     }
 
     @Override
     public User findByUsername(String name) {
-        return userRepository.findByUsername(name).orElseThrow(() -> new RecordNotFoundException("User not found"));
+        return userRepository.findByUsername(name)
+                .orElseThrow(() -> new RecordNotFoundException("User not found"));
     }
 
     @Override
@@ -323,39 +318,110 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     }
 
     @Override
-    public User createClientUser(CreateClientUserCommand createClientUserCommand) {
-        validate(createClientUserCommand);
+    public User createClientUser(CreateClientUserRequest createClientUserRequest) {
+        validate(createClientUserRequest);
 
-        if (userRepository.existsByUsername(createClientUserCommand.getUsername())) {
+        if (userRepository.existsByUsername(createClientUserRequest.getUsername())) {
             throw new InvalidRequestException("Username already in use");
         }
 
-        val group = groupService.findByName(SystemGroups.CLIENT.name());
-
-        val createUserCommand = new CreateUserCommand();
-
-        createUserCommand.setFirstName(createClientUserCommand.getName());
-        createUserCommand.setUsername(createClientUserCommand.getUsername());
-        createUserCommand.setEmail(createClientUserCommand.getEmail());
-        createUserCommand.setPassword(createClientUserCommand.getPassword());
-        createUserCommand.setConfirmPassword(createClientUserCommand.getConfirmPassword());
-        createUserCommand.setGroup(group);
+        final var createUserCommand = getCreateUserCommand(createClientUserRequest);
 
         var user = createUser(createUserCommand);
-        user.setPasswordGenerated(createClientUserCommand.isPasswordGenerated());
-        user.setServiceProviderId(createClientUserCommand.getServiceProviderId());
+        user.setPasswordGenerated(createClientUserRequest.isPasswordGenerated());
+        user.setServiceProviderId(createClientUserRequest.getServiceProviderId());
         user = userRepository.save(user);
 
-        val otp = tokenService.getTokenByUser(user);
-
-        applicationEventPublisher.publishEvent(new AccountVerificationEmailEvent(this, user, otp));
+        applicationEventPublisher.publishEvent(new OnAccountCreationEmailEvent(this, user));
 
         return user;
     }
 
     @Override
+    public User createMemberUser(final CreateClientUserRequest request) {
+        validate(request);
+
+        final String username = request.getUsername().trim();
+        if (StringUtils.containsWhitespace(username)) {
+            throw new InvalidRequestException("Username must not contain any whitespaces");
+        }
+
+        if (userRepository.existsByUsername(username)) {
+            throw new InvalidRequestException("Username already in use");
+        }
+
+        if (!request.getPassword().equals(request.getConfirmPassword())) {
+            throw new InvalidRequestException("Password do not match");
+        }
+
+        User user = User.fromCommand(request);
+
+        final String rawPassword = request.getPassword();
+
+        val encryptedPassword = passwordEncoder.encode(rawPassword);
+        user.setPassword(encryptedPassword);
+        user.setGroup(request.getGroup());
+        user = userRepository.save(user);
+
+        applicationEventPublisher.publishEvent(new OnAccountCreationSmsEvent(
+                this, request.getMobileNumber(), user.getUsername(), rawPassword));
+
+        return user;
+    }
+
+    private static CreateUserCommand getCreateUserCommand(CreateClientUserRequest createClientUserRequest) {
+        val createUserCommand = new CreateUserCommand();
+        createUserCommand.setFirstName(createClientUserRequest.getName());
+        createUserCommand.setUsername(createClientUserRequest.getUsername());
+        createUserCommand.setEmail(createClientUserRequest.getEmail());
+        createUserCommand.setPassword(createClientUserRequest.getPassword());
+        createUserCommand.setConfirmPassword(createClientUserRequest.getConfirmPassword());
+        createUserCommand.setGroup(createClientUserRequest.getGroup());
+        createUserCommand.setLastName(createClientUserRequest.getLastName());
+        return createUserCommand;
+    }
+
+    @Override
     public boolean existsByUsername(String username) {
         return userRepository.existsByUsername(username);
+    }
+
+    @Override
+    public User createServiceProviderUser(CreateClientUserRequest request) {
+        validate(request);
+
+        val group = groupService.findByName(SystemGroups.SERVICE_PROVIDER.name());
+
+        val password = PasswordGenerator.generatePassword(8);
+
+        request.setGroup(group);
+        request.setPasswordGenerated(true);
+        request.setConfirmPassword(password);
+        request.setPassword(password);
+
+        return createClientUser(request);
+    }
+
+    @Override
+    public Page<UserResponse> findServiceProviderUsers(final PageRequest pageRequest) {
+
+        final String username = authenticatedUserUtil.getUsername();
+
+        final Long serviceProviderId = userRepository.findServiceProviderIdByUsername(username);
+
+        return userRepository.findAllByServiceProviderId(serviceProviderId, pageRequest);
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        return userRepository.existsByEmail(email);
+    }
+
+    @Override
+    public void addUserToGroup(String username, Group vendorGroup) {
+        final User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new InvalidRequestException("User not found"));
+        user.setGroup(vendorGroup);
     }
 
     public void validateEmail(String email) {
@@ -367,7 +433,9 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     private User createUser(CreateUserCommand createDto) {
         validate(createDto);
 
-        validateEmail(createDto.getEmail());
+        if (nonNull(createDto.getEmail())) {
+            validateEmail(createDto.getEmail());
+        }
 
         if (StringUtils.containsWhitespace(createDto.getUsername().trim()))
             throw new InvalidRequestException("Username must not contain any whitespaces");
@@ -409,4 +477,8 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         return userRepository.save(user);
     }
 
+    @Override
+    public Page<UserResponse> findAll(Pageable pageable) {
+        return userRepository.findAllUsers(pageable);
+    }
 }

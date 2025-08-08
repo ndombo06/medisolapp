@@ -2,30 +2,20 @@ package com.invenico.maas.billing.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.billing.enums.InvoiceStatus;
+import com.invenico.maas.billing.enums.InvoiceType;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
-import com.invenico.maas.members.model.Employer;
-import com.invenico.maas.members.model.Individual;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.YearMonth;
-import java.util.List;
-import java.util.Objects;
+import com.invenico.maas.members.enums.Currency;
+import com.invenico.maas.members.enums.PlanType;
+import com.invenico.maas.members.model.Member;
+import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Objects;
 
 
 @Getter
@@ -46,40 +36,48 @@ public class Invoice extends AbstractAuditingEntity {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "employer_id")
-    private Employer employer;
-
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "individual_id")
-    private Individual individual;
-
-    private BigDecimal subTotal;
+    @JoinColumn(name = "member_id")
+    private Member member;
 
     private BigDecimal taxAmount;
 
     private BigDecimal taxRate;
 
+    @Column(nullable = false)
     private BigDecimal total;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM", locale = "en_ZW", timezone = "Africa/Harare")
-    private YearMonth monthBilled;
-
-    @Transient
-    private List<InvoiceItem> items;
+    private String periodBilled;
 
     private String invoiceNumber;
 
     private String billedTo;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd", locale = "en_ZW", timezone = "Africa/Harare")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDate dueDate;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd", locale = "en_ZW", timezone = "Africa/Harare")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDate invoicingDate;
 
     private String email;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private Currency currency;
+
+    @Column(name = "member_number", length = 64, nullable = false)
+    private String memberNumber;
+
+    @Column(name = "member_name")
+    private String memberName;
+
+    @Enumerated(EnumType.STRING)
+    private PlanType planName;
+
+    @Column(name = "amount", nullable = false)
+    private BigDecimal amount = BigDecimal.ZERO;
+
+    @Enumerated(EnumType.STRING)
+    private InvoiceType invoiceType;
 
     @Override
     public boolean equals(Object o) {
@@ -88,14 +86,12 @@ public class Invoice extends AbstractAuditingEntity {
         if (!super.equals(o)) return false;
         Invoice invoice = (Invoice) o;
         return Objects.equals(id, invoice.id)
-                && Objects.equals(status, invoice.status)
-                && Objects.equals(employer, invoice.employer)
-                && Objects.equals(individual, invoice.individual);
+                && Objects.equals(status, invoice.status);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), id, status, employer, individual);
+        return Objects.hash(super.hashCode(), id, status);
     }
 }
 

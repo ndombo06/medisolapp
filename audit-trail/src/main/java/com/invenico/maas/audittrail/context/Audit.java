@@ -52,6 +52,7 @@ public class Audit {
     private String actionPerformed;
 
     @Lob
+    @Column(columnDefinition = "LONGTEXT")
     private String arguments;
 
     @Lob

@@ -1,12 +1,13 @@
 package com.invenico.maas.security.jwt;
 
+import com.invenico.maas.security.utils.Constants;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -18,22 +19,18 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-import static org.springframework.security.config.Customizer.withDefaults;
 
 
 @Configuration
 @RequiredArgsConstructor
+@EnableMethodSecurity
 public class JwtSecurityConfig {
 
     private final JwtRequestFilter jwtRequestFilter;
 
     @Bean
-    public AuthJwtAuthenticationEntryPoint authJwtAuthenticationEntryPoint(){
+    public AuthJwtAuthenticationEntryPoint authJwtAuthenticationEntryPoint() {
         return new AuthJwtAuthenticationEntryPoint();
     }
 
@@ -56,18 +53,9 @@ public class JwtSecurityConfig {
                         httpSecurityCorsConfigurer.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests((authorizeHttpRequests) ->
                         authorizeHttpRequests
-                                .requestMatchers("/", "/authenticate", "/v3/**",
-                                        " /swagger-html", "/swagger-resources/**", "/swagger-ui/**",
-                                        "/swagger***", "/swagger-resources/**").permitAll()
-                                .requestMatchers("/v1/authenticate").permitAll()
-                                .requestMatchers("/v1/authenticate/mobile").permitAll()
-                                .requestMatchers("/v1/authenticate/driver").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/v1/users").permitAll()
-                                .requestMatchers("/v1/users/forgot-password").permitAll()
-                                .requestMatchers("/v1/users/reset-password").permitAll()
-                                .requestMatchers("/v1/file-storage/download/**").permitAll()
-                                .requestMatchers("/actuator/health").permitAll()
-                                .anyRequest().permitAll())
+                                .requestMatchers(Constants.PUBLIC_ENDPOINTS).permitAll()
+                                .anyRequest().authenticated())
                 .sessionManagement((sessionManagement) ->
                         sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(httpSecurityExceptionHandlingConfigurer ->

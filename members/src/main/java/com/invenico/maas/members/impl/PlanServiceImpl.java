@@ -1,11 +1,5 @@
 package com.invenico.maas.members.impl;
 
-import static com.invenico.maas.commons.BeanValidator.validate;
-import static com.invenico.maas.commons.ObjectMap.mapToEntity;
-import static com.invenico.maas.commons.ObjectMap.updateEntity;
-import static java.util.Objects.isNull;
-
-import com.invenico.maas.commons.exceptions.InvalidArgumentException;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
@@ -18,20 +12,21 @@ import com.invenico.maas.members.model.Benefit;
 import com.invenico.maas.members.model.Plan;
 import com.invenico.maas.members.model.PlanBenefit;
 import com.invenico.maas.members.model.PlanBenefitId;
-import com.invenico.maas.members.model.Rate;
 import com.invenico.maas.members.repository.PlanBenefitRepository;
 import com.invenico.maas.members.repository.PlanRepository;
 import com.invenico.maas.members.service.BenefitService;
-import com.invenico.maas.members.service.PlanSchemeService;
 import com.invenico.maas.members.service.PlanService;
-import java.util.List;
-import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
-import lombok.val;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Set;
+
+import static com.invenico.maas.commons.BeanValidator.validate;
+import static com.invenico.maas.commons.ObjectMap.updateEntity;
 
 @Slf4j
 @Service
@@ -40,17 +35,14 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
 
     private final PlanRepository planRepository;
 
-    private final PlanSchemeService planSchemeService;
-
     private final BenefitService benefitService;
 
     private final PlanBenefitRepository planBenefitRepository;
 
-    public PlanServiceImpl(PlanRepository planRepository, PlanSchemeService planSchemeService,
-                           BenefitService benefitService, PlanBenefitRepository planBenefitRepository) {
+    public PlanServiceImpl(PlanRepository planRepository, BenefitService benefitService,
+                           PlanBenefitRepository planBenefitRepository) {
         super(planRepository);
         this.planRepository = planRepository;
-        this.planSchemeService = planSchemeService;
         this.benefitService = benefitService;
         this.planBenefitRepository = planBenefitRepository;
     }
@@ -59,42 +51,39 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     public Plan createPlan(CreatePlanRequest request) {
         validate(request);
 
-        val anyMatch = request.getRates()
-                .stream()
-                .anyMatch(createRateRequest -> createRateRequest.getMinAge() > createRateRequest.getMaxAge());
-
-        if (anyMatch) {
-            throw new InvalidArgumentException("Minimum age should be less than max age");
+        boolean exists = planRepository.existsByNameAndCurrency(request.getName(), request.getCurrency());
+        if (exists) {
+            throw new InvalidRequestException("A plan with the same name and currency already exists.");
         }
 
-        val planScheme = planSchemeService.findById(request.getPlanSchemeId());
-        Plan plan = new Plan();
+        final Plan plan = new Plan();
         plan.setName(request.getName());
         plan.setCurrency(request.getCurrency());
-        plan.setPlanScheme(planScheme);
-        plan.setGlobalLimit(request.getGlobalLimit());
+        plan.setPrice(request.getPrice());
+        plan.setVisitLimit(request.getVisitLimit());
+        plan.setBillingCycle(request.getBillingCycle());
 
-        val persistedPlan = planRepository.save(plan);
-
-        val rates = request.getRates()
-                .stream()
-                .map(createRateRequest -> mapToEntity(createRateRequest, Rate.class))
-                .collect(Collectors.toSet());
-
-        persistedPlan.setRates(rates);
-
-        return planRepository.save(persistedPlan);
+        return planRepository.save(plan);
     }
 
     @Override
     public Plan updatePlan(UpdatePlanRequest request) {
         validate(request);
 
-        val plan = findById(request.getId());
+        final Plan plan = findById(request.getId());
+
+        boolean isNameChanged = plan.getName() != request.getName();
+        boolean isCurrencyChanged = plan.getCurrency() != request.getCurrency();
+
+        if ((isNameChanged || isCurrencyChanged) &&
+                planRepository.existsByNameAndCurrency(request.getName(), request.getCurrency())) {
+            throw new InvalidRequestException("A plan with the same name and currency already exists.");
+        }
 
         updateEntity(plan, request);
         return planRepository.save(plan);
     }
+
 
     @Override
     public Page<Plan> findAllByCurrency(PageRequest pageRequest, Currency currency) {
@@ -102,46 +91,20 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     }
 
     @Override
-    public Page<Plan> findAllByScheme(PageRequest pageRequest, long planSchemeId) {
-        return planRepository.findAllByPlanSchemeId(planSchemeId, pageRequest);
-    }
-
-    @Override
     public PlanBenefitResponse createBenefit(CreatePlanBenefitRequest request) {
         validate(request);
 
-        if (!request.isUseGlobalLimit() && isNull(request.getBenefitLimit())) {
-            throw new InvalidRequestException("Benefit limit should be provided");
+        final Plan plan = findById(request.getPlanId());
+        final Benefit benefit = benefitService.findById(request.getBenefitId());
+
+        final PlanBenefitId id = new PlanBenefitId(plan, benefit); // use a constructor if supported
+
+        if (planBenefitRepository.existsById(id)) {
+            throw new InvalidRequestException("Benefit already assigned to the plan.");
         }
 
-        val plan = findById(request.getPlanId());
-        val benefit = benefitService.findById(request.getBenefitId());
-        PlanBenefitId id = new PlanBenefitId();
-        id.setBenefit(benefit);
-        id.setPlan(plan);
-
-        PlanBenefit planBenefit = new PlanBenefit();
-        planBenefit.setBenefitLimit(request.getBenefitLimit());
+        final PlanBenefit planBenefit = new PlanBenefit();
         planBenefit.setId(id);
-        planBenefit.setUseGlobalLimit(request.isUseGlobalLimit());
-
-        return PlanBenefitResponse.fromEntity(planBenefitRepository.save(planBenefit));
-    }
-
-    @Override
-    public PlanBenefitResponse updateBenefit(CreatePlanBenefitRequest request) {
-        validate(request);
-
-        if (!request.isUseGlobalLimit() && isNull(request.getBenefitLimit())) {
-            throw new InvalidRequestException("Benefit limit should be provided");
-        }
-
-        PlanBenefit planBenefit = planBenefitRepository.findByIdPlanIdAndIdBenefitId(request.getPlanId(),
-                        request.getBenefitId())
-                .orElseThrow(() -> new RecordNotFoundException("Plane benefit record not found"));
-
-        planBenefit.setBenefitLimit(request.getBenefitLimit());
-        planBenefit.setUseGlobalLimit(request.isUseGlobalLimit());
 
         return PlanBenefitResponse.fromEntity(planBenefitRepository.save(planBenefit));
     }
@@ -165,16 +128,11 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
     }
 
     @Override
-    public List<PlanBenefit> findAllPlanBenefitByPlanId(Long id) {
-        return planBenefitRepository.findAllByIdPlanId(id);
-    }
-
-    @Override
-    public List<Benefit> findAllBenefitByPlanId(Long id) {
-        return planBenefitRepository.findAllByIdPlanId(id)
-            .stream()
-            .map(planBenefit -> planBenefit.getId().getBenefit())
-            .toList();
+    public List<PlanBenefitResponse> findAllPlanBenefitsByPlanId(Set<Long> planIds) {
+        return planBenefitRepository.findAllByIdPlanIdIn(planIds)
+                .stream()
+                .map(PlanBenefitResponse::fromEntity)
+                .toList();
     }
 
 }

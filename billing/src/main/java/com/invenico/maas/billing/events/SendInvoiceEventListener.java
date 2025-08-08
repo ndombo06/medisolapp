@@ -7,15 +7,19 @@ import com.invenico.maas.commons.reports.ReportType;
 import com.invenico.maas.notifications.emails.Attachment;
 import com.invenico.maas.notifications.emails.EmailNotifierTemplate;
 import com.invenico.maas.notifications.emails.EmailService;
+
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+
+import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.context.ApplicationListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 public class SendInvoiceEventListener extends EmailNotifierTemplate implements ApplicationListener<SendInvoiceEvent> {
 
@@ -31,7 +35,7 @@ public class SendInvoiceEventListener extends EmailNotifierTemplate implements A
     @Override
     public void onApplicationEvent(SendInvoiceEvent event) {
 
-        Invoice invoice = event.getInvoice();
+        final Invoice invoice = event.getInvoice();
 
         try {
             Map<String, Object> parameters = new HashMap<>();
@@ -49,12 +53,12 @@ public class SendInvoiceEventListener extends EmailNotifierTemplate implements A
 
             subject = "New Invoice";
             emailFormatter.addParagraph("Please find attached your invoice");
-            attachments.add(new Attachment(invoice.getMonthBilled() + " invoice.pdf", file));
+            attachments.add(new Attachment(invoice.getPeriodBilled() + " invoice.pdf", file));
             name = invoice.getBilledTo();
             recipient.add(invoice.getEmail());
 
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error("failed to send invoice {}", e.getMessage());
         }
     }
 }

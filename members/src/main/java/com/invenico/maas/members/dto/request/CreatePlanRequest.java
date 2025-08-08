@@ -2,12 +2,12 @@ package com.invenico.maas.members.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.invenico.maas.members.enums.Currency;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
+import com.invenico.maas.members.enums.BillingCycle;
+import com.invenico.maas.members.enums.PlanType;
 import jakarta.validation.constraints.NotNull;
-import java.math.BigDecimal;
-import java.util.Set;
 import lombok.Data;
+
+import java.math.BigDecimal;
 
 @Data
 public class CreatePlanRequest {
@@ -15,20 +15,18 @@ public class CreatePlanRequest {
     @JsonIgnore
     private Long id;
 
-    @NotBlank(message = "Plan name should be provided")
-    private String name;
-
-    @Valid
-    @NotNull(message = "Rate should be provided")
-    private Set<CreateRateRequest> rates;
+    @NotNull(message = "Plan name should be provided")
+    private PlanType name;
 
     @NotNull(message = "Currency should be provided")
     private Currency currency;
 
-    @NotNull(message = "Plan scheme should be provided")
-    private Long planSchemeId;
+    @NotNull(message = "Price should be provided")
+    private BigDecimal price;
 
-    @NotNull(message = "Plan global limit should be provided")
-    private BigDecimal globalLimit;
+    private int visitLimit = 6;
+
+    @NotNull(message = "Billy cycle should be provided")
+    private BillingCycle billingCycle;
 
 }

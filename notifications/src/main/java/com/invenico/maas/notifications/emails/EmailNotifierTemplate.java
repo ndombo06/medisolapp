@@ -1,14 +1,13 @@
 package com.invenico.maas.notifications.emails;
 
-import static java.util.Objects.isNull;
-
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
-import freemarker.template.TemplateException;
 import jakarta.mail.MessagingException;
-import java.io.IOException;
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.HashSet;
 import java.util.Set;
-import lombok.extern.slf4j.Slf4j;
+
+import static java.util.Objects.isNull;
 
 @Slf4j
 public abstract class EmailNotifierTemplate {
@@ -25,7 +24,7 @@ public abstract class EmailNotifierTemplate {
 
     protected String name;
 
-    protected Set<Attachment> attachments = new HashSet<>();
+    protected final Set<Attachment> attachments = new HashSet<>();
 
     protected EmailNotifierTemplate(EmailService emailService) {
         this.emailService = emailService;
@@ -53,13 +52,14 @@ public abstract class EmailNotifierTemplate {
                 this.email.setRecipients(recipient);
                 try {
                     emailService.sendEmail(this.email);
-                } catch (MessagingException | IOException | TemplateException e) {
-                    e.printStackTrace();
+                } catch (MessagingException e) {
                     log.info("### Failed to send an email due to {}", e.getMessage());
                 }
             });
         }
 
         this.recipient.clear();
+        this.attachments.clear();
+        this.emailFormatter.clearFields();
     }
 }

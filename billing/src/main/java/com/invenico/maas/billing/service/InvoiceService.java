@@ -3,13 +3,9 @@ package com.invenico.maas.billing.service;
 import com.invenico.maas.billing.dto.response.InvoiceResponse;
 import com.invenico.maas.billing.enums.InvoiceStatus;
 import com.invenico.maas.billing.model.Invoice;
-import com.invenico.maas.billing.model.InvoiceItem;
+import com.invenico.maas.members.enums.BillingCycle;
 import com.invenico.maas.members.model.Member;
-import com.invenico.maas.members.model.Plan;
 import jakarta.servlet.http.HttpServletRequest;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
@@ -18,17 +14,21 @@ public interface InvoiceService {
 
     Invoice findInvoice(Long invoiceId);
 
-    Page<InvoiceResponse> findAllInvoicesByEmployerId(Long employerId, InvoiceStatus status, PageRequest of);
-
-    Page<InvoiceResponse> findAllInvoicesByIndividualId(Long individualId, InvoiceStatus status, PageRequest pageRequest);
+    Page<InvoiceResponse> findAllInvoicesByMemberId(Long memberId, InvoiceStatus status, PageRequest pageRequest);
 
     Page<InvoiceResponse> findAll(InvoiceStatus status, PageRequest of);
 
-    void extractInvoiceItems(List<InvoiceItem> items, Member member);
-
-    BigDecimal getAmount(Plan plan, LocalDate dob);
-
     InvoiceResponse resendInvoice(Long invoiceId, HttpServletRequest servletRequest);
 
-    Invoice save(Invoice invoice);
+    Page<InvoiceResponse> findAllMemberInvoices(PageRequest pageRequest, InvoiceStatus status);
+
+    Invoice createMemberInvoice(Member member);
+
+    Invoice processDependentBilling(Member dependent, Member primaryMember);
+
+    void processUpgradedMemberBilling(Member primaryMember, Member previousPrimaryMember);
+
+    void save(Invoice invoice);
+
+    void createVendorInvoice(Member member, BillingCycle billingCycle);
 }

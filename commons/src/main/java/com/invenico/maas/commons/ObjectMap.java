@@ -21,7 +21,7 @@ public class ObjectMap {
         try {
             return objectMapper.convertValue(input, mappedClass);
         } catch (Exception e) {
-            log.error("---> Failed to read request due to :", e.getMessage());
+            log.error("---> Failed to read request due to : {}", e.getMessage(), e);
             throw new InvalidRequestException("Failed to read request");
         }
     }
@@ -36,7 +36,7 @@ public class ObjectMap {
             objectMapper.updateValue(mappedClass, input);
 
         } catch (JsonMappingException e) {
-            e.printStackTrace();
+            log.error("failed to update entity: {}", e.getMessage());
             throw new InvalidRequestException("Fail to map objects");
         }
     }

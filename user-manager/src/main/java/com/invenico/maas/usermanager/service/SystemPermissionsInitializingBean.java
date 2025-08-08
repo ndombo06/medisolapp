@@ -1,20 +1,18 @@
 package com.invenico.maas.usermanager.service;
 
-import com.invenico.maas.usermanager.model.Group;
-import com.invenico.maas.usermanager.model.PermissionCategory;
-import com.invenico.maas.usermanager.model.SystemGroups;
-import com.invenico.maas.usermanager.model.SystemPermissions;
-import com.invenico.maas.usermanager.model.UserPermission;
+import com.invenico.maas.usermanager.model.*;
 import com.invenico.maas.usermanager.repository.GroupRepository;
 import com.invenico.maas.usermanager.repository.UserPermissionRepository;
-import java.util.Arrays;
-import java.util.Objects;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Arrays;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -26,6 +24,7 @@ public class SystemPermissionsInitializingBean implements InitializingBean {
     private final GroupRepository groupRepository;
 
     @Override
+    @Transactional
     public void afterPropertiesSet() {
 
         val nonPersistedPermissions = Arrays.stream(SystemPermissions.values())

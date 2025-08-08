@@ -1,5 +1,7 @@
 package com.invenico.maas.members.api;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.members.dto.request.SystemSettingsRequest;
 import com.invenico.maas.members.model.SystemSettings;
 import com.invenico.maas.members.service.SystemSettingsService;
@@ -20,6 +22,7 @@ public class SystemSettingsRestController {
   }
 
   @PostMapping
+  @Audit(resource = "Settings", action = "Update Settings", actionType = ActionType.UPDATE)
   public SystemSettings createOrUpdate(SystemSettingsRequest request) {
     return systemSettingsService.create(request);
   }

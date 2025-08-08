@@ -1,28 +1,27 @@
 package com.invenico.maas.members.impl;
 
-import static com.invenico.maas.commons.BeanValidator.validate;
-import static com.invenico.maas.commons.ObjectMap.mapToEntity;
-import static com.invenico.maas.commons.ObjectMap.updateEntity;
-import static java.util.Objects.nonNull;
-
+import com.invenico.maas.commons.PasswordGenerator;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateServiceProviderRequest;
 import com.invenico.maas.members.model.ServiceProvider;
 import com.invenico.maas.members.repository.ServiceProviderRepository;
 import com.invenico.maas.members.service.ServiceProviderService;
-import com.invenico.maas.usermanager.dto.CreateClientUserCommand;
-import com.invenico.maas.usermanager.dto.NewUserCommand;
+import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
+import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.UserService;
-import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+
+import static com.invenico.maas.commons.BeanValidator.validate;
+import static com.invenico.maas.commons.ObjectMap.mapToEntity;
+import static com.invenico.maas.commons.ObjectMap.updateEntity;
 
 @Slf4j
 @Service
@@ -51,31 +50,28 @@ public class ServiceProviderServiceImpl extends ReadBaseServiceImpl<ServiceProvi
         ServiceProvider serviceProvider = mapToEntity(request, ServiceProvider.class);
         serviceProvider.setAdminUser(null);
 
-        serviceProvider = serviceProviderRepository.save(serviceProvider);
-        if (nonNull(request.getAdminUser())) {
-            validate(request.getAdminUser());
+        val adminUserRequest = request.getAdminUser();
+        if (adminUserRequest != null) {
+            validateAdminUserRequest(adminUserRequest);
 
-            if (userService.existsByUsername(request.getAdminUser().getUsername())) {
-                throw new InvalidRequestException("Username already in use");
-            }
+            serviceProvider = serviceProviderRepository.save(serviceProvider); // Save early to get ID
+            adminUserRequest.setServiceProviderId(serviceProvider.getId());
 
-            if (StringUtils.containsWhitespace(request.getAdminUser().getUsername().trim()))
-                throw new InvalidRequestException("Username must not contain any whitespaces");
+            final Group group = groupService.findByName(SystemGroups.SERVICE_PROVIDER.name());
 
-            val adminUser = request.getAdminUser();
+            final String password = PasswordGenerator.generatePassword(6);
+            adminUserRequest.setGroup(group);
+            adminUserRequest.setPassword(password);
+            adminUserRequest.setConfirmPassword(password);
+            adminUserRequest.setPasswordGenerated(true);
 
-            adminUser.setServiceProviderId(serviceProvider.getId());
-
-            val group = groupService.findByName(SystemGroups.SERVICE_PROVIDER.name());
-
-            adminUser.setGroup(group);
-            val user = userService.createClientUser(adminUser);
-            serviceProvider.setAdminUser(user);
-
+            final User adminUser = userService.createClientUser(adminUserRequest);
+            serviceProvider.setAdminUser(adminUser);
         }
 
         return serviceProviderRepository.save(serviceProvider);
     }
+
 
     @Override
     public ServiceProvider updateServiceProvider(CreateServiceProviderRequest request) {
@@ -87,33 +83,21 @@ public class ServiceProviderServiceImpl extends ReadBaseServiceImpl<ServiceProvi
         return serviceProviderRepository.save(serviceProvider);
     }
 
-    @Override
-    public ServiceProvider updateAdminUser(CreateClientUserCommand command) {
-        validate(command);
+    private void validateAdminUserRequest(CreateClientUserRequest request) {
+        validate(request);
 
-        val serviceProvider = findById(command.getServiceProviderId());
-
-        Optional<User> optionalUser = Optional.ofNullable(serviceProvider.getAdminUser());
-
-        val group = groupService.findByName(SystemGroups.SERVICE_PROVIDER.name());
-
-        if (optionalUser.isPresent()) {
-            NewUserCommand newUserCommand = new NewUserCommand();
-            newUserCommand.setUserId(optionalUser.get().getId());
-            newUserCommand.setEmail(command.getEmail());
-            newUserCommand.setFirstName(command.getName());
-            newUserCommand.setGroupId(group.getId());
-            newUserCommand.setUsername(command.getUsername());
-            userService.update(newUserCommand);
-        } else {
-
-            command.setServiceProviderId(serviceProvider.getId());
-
-            command.setGroup(group);
-            val user = userService.createClientUser(command);
-            serviceProvider.setAdminUser(user);
+        String username = request.getUsername().trim();
+        if (StringUtils.containsWhitespace(username)) {
+            throw new InvalidRequestException("Username must not contain whitespaces.");
         }
 
-        return serviceProviderRepository.save(serviceProvider);
+        if (userService.existsByUsername(username)) {
+            throw new InvalidRequestException("Username already in use.");
+        }
+
+        if (userService.existsByEmail(request.getEmail())) {
+            throw new InvalidRequestException("Email address already in use.");
+        }
     }
+
 }

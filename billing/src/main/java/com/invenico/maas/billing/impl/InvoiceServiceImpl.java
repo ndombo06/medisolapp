@@ -1,145 +1,86 @@
 package com.invenico.maas.billing.impl;
 
-import static com.invenico.maas.commons.ObjectMap.mapToEntity;
-import static java.util.Objects.nonNull;
-
-import com.invenico.maas.billing.dto.response.InvoiceItemResponse;
 import com.invenico.maas.billing.dto.response.InvoiceResponse;
 import com.invenico.maas.billing.enums.InvoiceStatus;
+import com.invenico.maas.billing.enums.InvoiceType;
 import com.invenico.maas.billing.events.SendInvoiceEvent;
+import com.invenico.maas.billing.mappers.InvoiceMapper;
 import com.invenico.maas.billing.model.Invoice;
-import com.invenico.maas.billing.model.InvoiceItem;
-import com.invenico.maas.billing.repository.InvoiceItemRepository;
 import com.invenico.maas.billing.repository.InvoiceRepository;
 import com.invenico.maas.billing.service.InvoiceService;
-import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
+import com.invenico.maas.commons.utils.Constants;
+import com.invenico.maas.members.enums.BillingCycle;
+import com.invenico.maas.members.enums.Currency;
+import com.invenico.maas.members.enums.PlanType;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.Plan;
-import com.invenico.maas.members.service.DependentService;
+import com.invenico.maas.members.repository.SystemSettingsRepository;
+import com.invenico.maas.members.utils.BillingCycleUtil;
+import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import jakarta.servlet.http.HttpServletRequest;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.Period;
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+import static java.util.Objects.nonNull;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class InvoiceServiceImpl implements InvoiceService {
 
     private final InvoiceRepository invoiceRepository;
 
-    private final InvoiceItemRepository invoiceItemRepository;
-
-    private final DependentService dependentService;
-
     private final ApplicationEventPublisher applicationEventPublisher;
 
-    public InvoiceServiceImpl(InvoiceRepository invoiceRepository,
-                              InvoiceItemRepository invoiceItemRepository, DependentService dependentService, ApplicationEventPublisher applicationEventPublisher) {
-        this.invoiceRepository = invoiceRepository;
-        this.invoiceItemRepository = invoiceItemRepository;
-        this.dependentService = dependentService;
-        this.applicationEventPublisher = applicationEventPublisher;
-    }
+    private final AuthenticatedUserUtil authenticatedUserUtil;
+
+    private final InvoiceMapper invoiceMapper;
+
+    private final SystemSettingsRepository systemSettingsRepository;
 
     @Override
     public InvoiceResponse findInvoiceById(Long invoiceId) {
 
-        Invoice invoice = invoiceRepository.findById(invoiceId)
+        final Invoice invoice = invoiceRepository.findById(invoiceId)
                 .orElseThrow(() -> new RecordNotFoundException("Invoice record not found"));
-        return getInvoiceResponse(invoice);
+        return invoiceMapper.map(invoice);
     }
 
     @Override
-    public Invoice findInvoice(Long invoiceId){
+    public Invoice findInvoice(Long invoiceId) {
         return invoiceRepository.findById(invoiceId)
                 .orElseThrow(() -> new RecordNotFoundException("Invoice record not found"));
     }
 
     @Override
-    public Page<InvoiceResponse> findAllInvoicesByEmployerId(Long employerId, InvoiceStatus status,
-                                                             PageRequest pageRequest) {
+    public Page<InvoiceResponse> findAllInvoicesByMemberId(Long memberId, InvoiceStatus status,
+                                                           PageRequest pageRequest) {
         if (nonNull(status)) {
-            return invoiceRepository.findAllByEmployerIdAndStatus(employerId, status, pageRequest)
-                    .map(this::getInvoiceResponse);
+            return invoiceRepository.findAllByMemberIdAndStatus(memberId, status, pageRequest)
+                    .map(invoiceMapper::map);
         }
-        return invoiceRepository.findAllByEmployerId(employerId, pageRequest)
-                .map(this::getInvoiceResponse);
-    }
-
-    @Override
-    public Page<InvoiceResponse> findAllInvoicesByIndividualId(Long individualId, InvoiceStatus status,
-                                                               PageRequest pageRequest) {
-        if (nonNull(status)) {
-            return invoiceRepository.findAllByIndividualIdAndStatus(individualId, status, pageRequest)
-                    .map(this::getInvoiceResponse);
-        }
-        return invoiceRepository.findAllByIndividualId(individualId, pageRequest)
-                .map(this::getInvoiceResponse);
+        return invoiceRepository.findAllByMemberId(memberId, pageRequest)
+                .map(invoiceMapper::map);
     }
 
     @Override
     public Page<InvoiceResponse> findAll(InvoiceStatus status, PageRequest pageRequest) {
         if (nonNull(status)) {
             return invoiceRepository.findAllByStatus(status, pageRequest)
-                    .map(this::getInvoiceResponse);
+                    .map(invoiceMapper::map);
         }
         return invoiceRepository.findAll(pageRequest)
-                .map(this::getInvoiceResponse);
-    }
-
-    private InvoiceResponse getInvoiceResponse(Invoice invoice) {
-        val invoiceResponse = mapToEntity(invoice, InvoiceResponse.class);
-
-        val invoiceItems = invoiceItemRepository.findAllByInvoice(invoice)
-                .stream()
-                .map(invoiceItem -> {
-                    val invoiceItemResponse = mapToEntity(invoiceItem, InvoiceItemResponse.class);
-                    invoiceItemResponse.setPlanName(invoiceItem.getPlan().getName());
-                    return invoiceItemResponse;
-                }).toList();
-        invoiceResponse.setInvoiceItems(invoiceItems);
-        return invoiceResponse;
-    }
-
-    @Override
-    public void extractInvoiceItems(List<InvoiceItem> items, Member member) {
-
-        try {
-            val amount = getAmount(member.getPlan(), member.getDob());
-
-            val invoiceItem = InvoiceItem.with(member.getMemberNumber(), member.getName(), member.getPlan(), amount);
-            items.add(invoiceItem);
-
-            dependentService.findAllDependentsByMemberId(member.getId())
-                    .forEach(dependent -> {
-                        val decimalAmount = getAmount(dependent.getPlan(), dependent.getDateOfBirth());
-                        val item = InvoiceItem.with(dependent.getMemberNumber(), dependent.getName(),
-                                dependent.getPlan(), decimalAmount);
-                        items.add(item);
-                    });
-        } catch (InvalidRequestException e) {
-            log.info("---> Failed to generate invoice item for member number : [{}] due to : [{}] ",
-                    member.getMemberNumber(), e.getMessage());
-        }
-    }
-
-    @Override
-    public BigDecimal getAmount(Plan plan, LocalDate dob) {
-        int age = Period.between(dob, LocalDate.now()).getYears();
-        return plan.getRates()
-                .stream()
-                .filter(rate -> age >= rate.getMinAge() && age <= rate.getMaxAge())
-                .findFirst()
-                .orElseThrow(() -> new InvalidRequestException("No age band available for age : " + age))
-                .getPrice();
+                .map(invoiceMapper::map);
     }
 
     @Override
@@ -149,11 +90,111 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         applicationEventPublisher.publishEvent(new SendInvoiceEvent(this, invoice, servletRequest));
 
-        return getInvoiceResponse(invoice);
+        return invoiceMapper.map(invoice);
     }
 
     @Override
-    public Invoice save(Invoice invoice) {
-        return invoiceRepository.save(invoice);
+    public Page<InvoiceResponse> findAllMemberInvoices(final PageRequest pageRequest, InvoiceStatus status) {
+        final String memberNumber = authenticatedUserUtil.getUsername();
+        if (status != null) {
+            return invoiceRepository.findAllByMemberMemberNumberAndStatus(memberNumber, status, pageRequest)
+                    .map(invoiceMapper::map);
+        }
+        return invoiceRepository.findAllByMemberMemberNumber(memberNumber, pageRequest)
+                .map(invoiceMapper::map);
     }
+
+    @Override
+    @Transactional
+    public void processUpgradedMemberBilling(final Member primaryMember, final Member previousPrimaryMember) {
+        log.info("---> Processing billing for upgraded member [{}]", primaryMember.getId());
+
+        final LocalDate today = LocalDate.now();
+        final BillingCycle cycle = primaryMember.getPlan().getBillingCycle();
+        final String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(cycle, today);
+
+        final boolean anyPaid = invoiceRepository.existsByMemberIdAndPeriodBilledAndStatusAndInvoiceType(
+                previousPrimaryMember.getId(), billingPeriodKey, InvoiceStatus.PAID, InvoiceType.MEMBER_DEPENDENT);
+
+        if (!anyPaid) {
+            createMemberInvoice(primaryMember);
+        }
+    }
+
+    @Override
+    public void save(final Invoice invoice) {
+        invoiceRepository.save(invoice);
+    }
+
+    @Override
+    public Invoice processDependentBilling(final Member dependent, final Member primaryMember) {
+        log.info("---> Processing billing for new dependent [{}]", dependent.getId());
+
+        final Plan plan = dependent.getPlan();
+        final String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(plan.getBillingCycle(), LocalDate.now());
+
+        final Invoice invoice =
+                createBaseInvoice(primaryMember, plan.getName(), dependent, InvoiceType.MEMBER_DEPENDENT,
+                        billingPeriodKey, plan.getCurrency(), plan.getPrice());
+        final Invoice persisted = invoiceRepository.save(invoice);
+        persisted.setInvoiceNumber(String.format("%07d", persisted.getId()));
+        return invoiceRepository.save(persisted);
+    }
+
+    @Override
+    @Transactional
+    public Invoice createMemberInvoice(final Member member) {
+        log.info("---> Process invoice for member id [{}]", member.getId());
+
+        final Plan plan = member.getPlan();
+        final String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(plan.getBillingCycle(), LocalDate.now());
+
+        final Invoice invoice = createBaseInvoice(member, plan.getName(), member, InvoiceType.MEMBER_PRIMARY,
+                billingPeriodKey, plan.getCurrency(), plan.getPrice());
+        final Invoice persisted = invoiceRepository.save(invoice);
+        persisted.setInvoiceNumber(String.format("%07d", persisted.getId()));
+        return invoiceRepository.save(persisted);
+    }
+
+    @Override
+    public void createVendorInvoice(final Member member, final BillingCycle billingCycle) {
+        log.info("---> Process invoice for vendor id [{}]", member.getId());
+
+        final String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(billingCycle, LocalDate.now());
+
+        final String vendorSubscriptionFee = systemSettingsRepository.findByParameter(Constants.SUBSCRIPTION_FEE)
+                .orElse("10");
+
+        final String currency = systemSettingsRepository.findByParameter(Constants.SUBSCRIPTION_CURRENCY)
+                .orElse("USD");
+
+        final Invoice invoice = createBaseInvoice(member, null, member, InvoiceType.SME_SUBSCRIPTION,
+                billingPeriodKey, Currency.valueOf(currency), BigDecimal.valueOf(Long.parseLong(vendorSubscriptionFee)));
+
+        final Invoice persisted = invoiceRepository.save(invoice);
+        persisted.setInvoiceNumber(String.format("%07d", persisted.getId()));
+        invoiceRepository.save(persisted);
+    }
+
+    private Invoice createBaseInvoice(final Member billedMember, final PlanType planName,
+                                      final Member contextMember,
+                                      final InvoiceType type, final String billingPeriodKey,
+                                      final Currency currency, final BigDecimal amount) {
+        final Invoice invoice = new Invoice();
+        invoice.setMember(billedMember);
+        invoice.setStatus(InvoiceStatus.UNPAID);
+        invoice.setEmail(billedMember.getEmail());
+        invoice.setBilledTo(billedMember.getName());
+        invoice.setCurrency(currency);
+        invoice.setPeriodBilled(billingPeriodKey);
+        invoice.setInvoicingDate(LocalDate.now());
+        invoice.setDueDate(LocalDate.now().plusMonths(1).minusDays(5));
+        invoice.setTotal(amount);
+        invoice.setInvoiceType(type);
+        invoice.setPlanName(planName);
+        invoice.setMemberName(contextMember.getName());
+        invoice.setMemberNumber(contextMember.getMemberNumber());
+        return invoice;
+    }
+
 }

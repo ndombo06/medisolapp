@@ -3,6 +3,8 @@ package com.invenico.maas.usermanager.api;
 
 import static java.util.Objects.isNull;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.commons.exceptions.AccessDeniedException;
 import com.invenico.maas.usermanager.dto.ForgotPasswordCommand;
 import com.invenico.maas.usermanager.dto.ResetPasswordCommand;
@@ -27,19 +29,22 @@ public class PasswordRestController {
     private final UserService userService;
 
     @PostMapping("/users/forgot-password")
+    @Audit(resource = "User Manager", action = "Forgot Password", actionType = ActionType.UPDATE)
     public void forgotPassword(@RequestBody ForgotPasswordCommand forgotPasswordCommand, HttpServletRequest request) {
         userService.forgotPassword(forgotPasswordCommand, request);
     }
 
     @PostMapping("/users/reset-password")
+    @Audit(resource = "User Manager", action = "Reset Password", actionType = ActionType.UPDATE)
     public void resetPassword(@RequestBody ResetPasswordCommand resetPasswordCommand) {
         userService.resetPassword(resetPasswordCommand);
     }
 
     @PostMapping("/users/update-password")
+    @Audit(resource = "User Manager", action = "Change Password", actionType = ActionType.UPDATE)
     public User changePassword(@RequestBody UpdatePasswordCommand updatePasswordContext, Principal principal) {
         if (isNull(principal)) {
-            throw new AccessDeniedException("You need to be logged in to perform this action.");
+            throw new AccessDeniedException("Unauthorized.");
         }
         updatePasswordContext.setUsername(principal.getName());
         return userService.changePassword(updatePasswordContext);

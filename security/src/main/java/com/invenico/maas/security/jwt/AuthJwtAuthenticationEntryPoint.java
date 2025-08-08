@@ -9,9 +9,12 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.invenico.maas.commons.exceptions.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.Serializable;
+
+import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -19,6 +22,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component("authJwtAuthenticationEntryPoint")
 public class AuthJwtAuthenticationEntryPoint implements AuthenticationEntryPoint, Serializable {
 
@@ -29,9 +33,9 @@ public class AuthJwtAuthenticationEntryPoint implements AuthenticationEntryPoint
                          AuthenticationException authException) throws IOException {
 
         String message = (isNull(authException.getMessage()) || authException.getMessage().trim().isEmpty()) ? "Unauthorized" : authException.getMessage();
-        val apiResponse = ApiResponse.with(HttpStatus.UNAUTHORIZED.value(), message, authException.getLocalizedMessage());
+        val apiResponse = ApiResponse.with(HttpStatus.UNAUTHORIZED.value(), message);
 
-        authException.printStackTrace();
+        log.error("---> {} ", message);
 
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);

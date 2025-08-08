@@ -1,18 +1,21 @@
 package com.invenico.maas.billing.api;
 
-import com.invenico.maas.billing.dto.request.MakeIndividualPaymentRequest;
-import com.invenico.maas.billing.dto.request.MakePaymentRequest;
-import com.invenico.maas.billing.model.Payment;
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
+import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
+import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentRequest;
+import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
+import com.invenico.maas.billing.dto.response.PaymentResponse;
+import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
 import com.invenico.maas.billing.service.PaymentService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
+@Slf4j
 @RestController
 @RequestMapping("/v1/payments")
 public class PaymentRestController {
@@ -23,47 +26,70 @@ public class PaymentRestController {
         this.paymentService = paymentService;
     }
 
-    @PostMapping("/employer-payment")
-    public Payment makePayment(@RequestBody MakePaymentRequest makePaymentRequest) {
-        return paymentService.makePayment(makePaymentRequest);
+    @PostMapping("/member/invoice")
+    @Audit(resource = "Payments", action = "Pay Member Invoice", actionType = ActionType.CREATE)
+    public PaymentProcessingResponse makeInvoicePayment(@RequestBody MakeInvoicePaymentRequest request) {
+        return paymentService.makeInvoicePayment(request);
     }
 
-    @PostMapping("/individual-payment")
-    public Payment makePayment(@RequestBody MakeIndividualPaymentRequest request) {
-        return paymentService.makePayment(request);
+    @PostMapping("/vendor/registration-fee")
+    @PreAuthorize("hasAnyAuthority('VENDOR', 'MEMBER')")
+    @Audit(resource = "Payments", action = "Pay Vendor Registration Fee", actionType = ActionType.CREATE)
+    public PaymentProcessingResponse makeRegistrationPayment(
+            @RequestBody MakeVendorRegistrationPaymentRequest request) {
+        return paymentService.makeRegistrationPayment(request);
     }
 
     @GetMapping("/invoices/{invoiceId}/{page}/{size}")
-    public Page<Payment> getPaymentsByInvoice(@PathVariable Long invoiceId,
-                                              @PathVariable int page,
-                                              @PathVariable int size) {
+    public Page<PaymentResponse> getPaymentsByInvoice(@PathVariable Long invoiceId,
+                                                      @PathVariable int page,
+                                                      @PathVariable int size) {
         return paymentService.findAllPaymentsByInvoiceId(invoiceId, PageRequest.of(page, size));
     }
 
-    @GetMapping("/employers/{employerId}/{page}/{size}")
-    public Page<Payment> getPaymentsByEmployer(@PathVariable Long employerId,
-                                               @PathVariable int page,
-                                               @PathVariable int size) {
-        return paymentService.findAllPaymentsByEmployerId(employerId, PageRequest.of(page, size));
-    }
-
-    @GetMapping("/individual/{individualId}/{page}/{size}")
-    public Page<Payment> getPaymentsByIndividual(@PathVariable Long individualId,
-                                                 @PathVariable int page,
-                                                 @PathVariable int size) {
-        return paymentService.findAllPaymentsByIndividualId(individualId, PageRequest.of(page, size));
+    @GetMapping("/member/{memberId}/{page}/{size}")
+    @PreAuthorize("hasAnyAuthority('READ_PAYMENTS', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER', 'AGENT')")
+    public Page<PaymentResponse> getPaymentsByMember(@PathVariable Long memberId,
+                                                     @PathVariable int page,
+                                                     @PathVariable int size) {
+        return paymentService.findAllPaymentByMemberId(memberId, PageRequest.of(page, size));
     }
 
     @GetMapping("/{page}/{size}")
-    public Page<Payment> getAllPayments(@PathVariable int page,
-                                        @PathVariable int size) {
+    @PreAuthorize("hasAnyAuthority('READ_PAYMENTS', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
+    public Page<PaymentResponse> getAllPayments(@PathVariable int page,
+                                                @PathVariable int size) {
         return paymentService.findAllPayments(PageRequest.of(page, size));
     }
 
+    @GetMapping("/member-profile/{page}/{size}")
+    @PreAuthorize("hasAnyAuthority('MEMBER', 'VENDOR')")
+    public Page<PaymentResponse> getAllMemberPayments(@PathVariable int page,
+                                                      @PathVariable int size) {
+        return paymentService.findAllMemberPayments(PageRequest.of(page, size));
+    }
+
     @GetMapping("/{paymentId}")
-    public Payment getPaymentById(@PathVariable long paymentId){
+    public PaymentResponse getPaymentById(@PathVariable long paymentId) {
         return paymentService.findById(paymentId);
     }
 
+    @GetMapping("/service-provider/{page}/{size}")
+    @PreAuthorize("hasAnyAuthority('SERVICE_PROVIDER')")
+    public ResponseEntity<Page<PaymentResponse>> getServiceProviderPayments(
+            @PathVariable int page, @PathVariable int size, @RequestParam(required = false) String memberNumber) {
+        return ResponseEntity.ok(paymentService.findServiceProviderPayments(page, size, memberNumber));
+    }
+
+    @PostMapping("/webhook")
+    @Audit(resource = "Payments", action = "Receive Payment Response", actionType = ActionType.UPDATE)
+    public void receiveWebhook(@RequestBody PaymentStatusResponse response) {
+        log.info("--> Webhook received: {}", response);
+        try {
+            paymentService.processPaymentResponse(response);
+        } catch (final Exception e) {
+            log.error("---> Webhook processing failed {}", e.getMessage());
+        }
+    }
 
 }

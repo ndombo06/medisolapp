@@ -34,6 +34,8 @@ public class OnCreateUserListener extends EmailNotifierTemplate implements Appli
 
         log.info("----->User token {}", token);
 
+        emailFormatter = new EmailFormatter();
+
         subject = "New Account Successfully created";
 
         recipient.add(user.getEmail());

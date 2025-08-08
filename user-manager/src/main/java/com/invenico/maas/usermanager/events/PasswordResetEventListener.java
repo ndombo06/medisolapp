@@ -23,6 +23,8 @@ public class PasswordResetEventListener extends EmailNotifierTemplate implements
 
         subject = "Password was reset successfully";
 
+        emailFormatter = new EmailFormatter();
+
         recipient.add(user.getEmail());
 
         name = user.getName();

@@ -2,6 +2,8 @@ package com.invenico.maas.notifications.emails;
 
 import lombok.Data;
 
+import static java.util.Objects.nonNull;
+
 @Data
 public class EmailFormatter {
 
@@ -29,6 +31,11 @@ public class EmailFormatter {
 
     public static String italic(String text) {
         return "<i>" + text + "</i>";
+    }
+
+    void clearFields() {
+        if (nonNull(this.message))
+            this.message = new StringBuilder();
     }
 
 }

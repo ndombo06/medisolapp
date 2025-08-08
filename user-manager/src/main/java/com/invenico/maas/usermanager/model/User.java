@@ -1,39 +1,39 @@
 package com.invenico.maas.usermanager.model;
 
-import static java.util.Objects.nonNull;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.invenico.maas.commons.model.BaseEntity;
+import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.dto.CreateUserCommand;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.ForeignKey;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+import static java.util.Objects.nonNull;
+
 @Entity
-@Table(name = "user")
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@Table(name = "user",
+        indexes = {
+                @Index(name = "idx_user_id", columnList = "id"),
+                @Index(name = "idx_user_email", columnList = "email"),
+                @Index(name = "idx_user_service_provider_id", columnList = "service_provider_id"),
+                @Index(name = "idx_user_member_id", columnList = "member_id"),
+                @Index(name = "idx_user_username", columnList = "username"),
+                @Index(name = "idx_user_group_id", columnList = "group_id"),
+                @Index(name = "idx_user_date_created", columnList = "dateCreated")
+        }
+)
 public class User extends BaseEntity implements UserDetails {
 
     @Id
@@ -59,20 +59,24 @@ public class User extends BaseEntity implements UserDetails {
     @Column(name = "enabled")
     private boolean enabled;
 
-    private boolean verified;
+    private boolean verified = true;
 
     @Column(name = "account_non_locked")
     private boolean accountNonLocked;
 
     @JsonIgnoreProperties({"permissions"})
     @ManyToOne(optional = false)
-    @JoinColumn(foreignKey = @ForeignKey(name = "FK_user_group"))
+    @JoinColumn(foreignKey = @ForeignKey(name = "FK_user_group"), name = "group_id")
     private Group group;
 
+    @JsonIgnore
     private boolean passwordGenerated;
 
     @Column(name = "service_provider_id")
     private Long serviceProviderId;
+
+    @Column(name = "member_id")
+    private Long memberId;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -101,7 +105,7 @@ public class User extends BaseEntity implements UserDetails {
     }
 
     public String getName() {
-        String name = null;
+        String name = "";
         if (nonNull(getLastName())) {
             name = getLastName();
         }
@@ -118,6 +122,20 @@ public class User extends BaseEntity implements UserDetails {
                 .lastName(createDto.getLastName())
                 .username(createDto.getUsername().trim())
                 .enabled(true)
+                .verified(true)
+                .build();
+    }
+
+    public static User fromCommand(final CreateClientUserRequest request) {
+        return User.builder()
+                .email(request.getEmail())
+                .firstName(request.getName())
+                .lastName(request.getLastName())
+                .username(request.getUsername().trim())
+                .passwordGenerated(request.isPasswordGenerated())
+                .serviceProviderId(request.getServiceProviderId())
+                .enabled(true)
+                .verified(true)
                 .build();
     }
 

@@ -1,40 +1,37 @@
 package com.invenico.maas.members.api;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.CreateServiceProviderRequest;
 import com.invenico.maas.members.model.ServiceProvider;
 import com.invenico.maas.members.service.ServiceProviderService;
-import com.invenico.maas.usermanager.dto.CreateClientUserCommand;
-import java.util.Collection;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Collection;
 
 @RestController
 @RequestMapping("/v1/service-providers")
+@RequiredArgsConstructor
 public class ServiceProviderRestController {
 
     private final ServiceProviderService serviceProviderService;
 
-    public ServiceProviderRestController(ServiceProviderService serviceProviderService) {
-        this.serviceProviderService = serviceProviderService;
-    }
-
     @PostMapping
+    @PreAuthorize("hasAnyAuthority('CREATE_CLINIC', 'SUPER_ADMIN', 'ADMIN')")
+    @Audit(resource = "Clinics", action = "Create Clinic", actionType = ActionType.CREATE)
     public ServiceProvider createServiceProvider(@RequestBody CreateServiceProviderRequest request) {
         return serviceProviderService.createServiceProvider(request);
     }
 
     @PutMapping("/{serviceProviderId}")
+    @PreAuthorize("hasAnyAuthority('UPDATE_CLINIC', 'SUPER_ADMIN', 'ADMIN')")
+    @Audit(resource = "Clinic", action = "Update Clinic", actionType = ActionType.UPDATE)
     public ServiceProvider updateServiceProvider(@PathVariable long serviceProviderId,
                                                  @RequestBody CreateServiceProviderRequest request) {
         request.setId(serviceProviderId);
@@ -47,6 +44,8 @@ public class ServiceProviderRestController {
     }
 
     @DeleteMapping("/{serviceProviderId}")
+    @PreAuthorize("hasAnyAuthority('DELETE_CLINIC', 'SUPER_ADMIN', 'ADMIN')")
+    @Audit(resource = "Clinic", action = "Delete Clinic", actionType = ActionType.DELETE)
     public GenericResponse deleteServiceProvider(@PathVariable long serviceProviderId) {
         serviceProviderService.delete(serviceProviderId);
         return new GenericResponse("Service provider successfully deleted");
@@ -63,12 +62,5 @@ public class ServiceProviderRestController {
                                                               @RequestParam(required = false) String searchQuery) {
         return serviceProviderService.findAll(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC,
                 "createdDate")), searchQuery);
-    }
-
-    @PutMapping("/{serviceProviderId}/user")
-    public ServiceProvider updateAdminUser(@PathVariable long serviceProviderId,
-                                           @RequestBody CreateClientUserCommand command) {
-        command.setServiceProviderId(serviceProviderId);
-        return serviceProviderService.updateAdminUser(command);
     }
 }

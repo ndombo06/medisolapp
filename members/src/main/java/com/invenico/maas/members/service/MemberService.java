@@ -1,39 +1,70 @@
 package com.invenico.maas.members.service;
 
-import com.invenico.maas.commons.service.ReadBaseService;
-import com.invenico.maas.members.dto.request.CreateIndividualMemberRequest;
-import com.invenico.maas.members.dto.request.CreateMemberRequest;
-import com.invenico.maas.members.dto.request.UpdateStatusRequest;
+import com.invenico.maas.commons.GenericResponse;
+import com.invenico.maas.members.dto.request.*;
+import com.invenico.maas.members.dto.response.MemberProfileResponse;
+import com.invenico.maas.members.dto.response.MemberResponse;
 import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.model.Member;
-import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
-public interface MemberService extends ReadBaseService<Member> {
+import java.util.List;
+
+public interface MemberService {
     Member save(Member member);
 
-    Member createCorporateMember(CreateMemberRequest request);
+    MemberResponse updateMemberStatus(UpdateStatusRequest request);
 
-    Member createIndividualMember(CreateIndividualMemberRequest request);
+    MemberResponse updateMember(CreateMemberRequest request);
 
-    Member updateMemberStatus(UpdateStatusRequest request);
-
-    Member updateMember(CreateMemberRequest request);
-
-    Page<Member> findAllMembersByEmployerId(PageRequest pageRequest, long employerId, String searchQuery);
-
-    Page<Member> findAllMembersByPlanId(PageRequest pageRequest, long planId, String searchQuery);
+    Page<MemberResponse> findAllMembersByPlanId(PageRequest pageRequest, long planId, String searchQuery);
 
     Member findMemberByMemberNumber(String memberNumber);
-
-    List<Member> findAllMembersByEmployerId(Long id);
 
     List<Member> findAllMembersByPlanId(Long planId);
 
     void saveAll(List<Member> memberList);
 
-    Member findByIndividualId(Long individualId);
-
     List<MemberWaitingPeriodResponse> findBenefitsWaitingPeriods(Long memberId);
+
+    MemberResponse createMember(CreateMemberRequest request);
+
+    MemberResponse findMemberProfile();
+
+    List<MemberProfileResponse> searchMember(String searchValue);
+
+    Page<MemberResponse> findMembersByServiceProvider(PageRequest pageRequest);
+
+    Page<MemberResponse> findAllDependentsByMemberId(PageRequest pageRequest, Long memberId);
+
+    Page<MemberResponse> findAllDependentsByMemberProfile(PageRequest pageRequest);
+
+    Member findById(long memberId);
+
+    Page<MemberResponse> findAll(PageRequest pageRequest);
+
+    MemberResponse addDependent(CreateDependentRequest request);
+
+    GenericResponse addImages(CreateMemberImagesRequest request);
+
+    List<Member> findAll();
+
+    List<Member> findAllDependentsByMemberId(Long memberId);
+
+    GenericResponse uploadImage(UploadMemberImagesRequest request);
+
+    MemberResponse registerAgentMember(RegisterMemberRequest request);
+
+    Page<MemberResponse> findMembersByAgent(PageRequest pageRequest, String memberNumber);
+
+    Member createVendorMember(VendorRequestDto request);
+
+    MemberResponse upgradeToIndividualMember(DependentUpgradeRequest request);
+
+    MemberResponse updateDependent(CreateDependentRequest request);
+
+    Page<Member> findActiveVendors(PageRequest of);
+
+    Page<Member> findAllActiveMembers(PageRequest pageRequest);
 }

@@ -1,23 +1,35 @@
 package com.invenico.maas.billing.service;
 
-import com.invenico.maas.billing.dto.request.MakeIndividualPaymentRequest;
-import com.invenico.maas.billing.dto.request.MakePaymentRequest;
+import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
+import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentRequest;
+import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
+import com.invenico.maas.billing.dto.response.PaymentResponse;
+import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
 import com.invenico.maas.billing.model.Payment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
 public interface PaymentService {
-    Payment makePayment(MakePaymentRequest makePaymentRequest);
 
-    Payment makePayment(MakeIndividualPaymentRequest request);
+    Page<PaymentResponse> findAllPaymentsByInvoiceId(Long invoiceId, PageRequest pageRequest);
 
-    Page<Payment> findAllPaymentsByInvoiceId(Long invoiceId, PageRequest pageRequest);
+    Page<PaymentResponse> findAllPaymentByMemberId(Long memberId, PageRequest pageRequest);
 
-    Page<Payment> findAllPaymentsByEmployerId(Long employerId, PageRequest pageRequest);
+    Page<PaymentResponse> findAllPayments(PageRequest pageRequest);
 
-    Page<Payment> findAllPaymentsByIndividualId(Long individualId, PageRequest pageRequest);
+    PaymentResponse findById(long paymentId);
 
-    Page<Payment> findAllPayments(PageRequest pageRequest);
+    PaymentProcessingResponse makeInvoicePayment(MakeInvoicePaymentRequest request);
 
-    Payment findById(long paymentId);
+    Page<PaymentResponse> findAllMemberPayments(PageRequest pageRequest);
+
+    PaymentProcessingResponse makeRegistrationPayment(MakeVendorRegistrationPaymentRequest request);
+
+    Page<PaymentResponse> findServiceProviderPayments(int page, int size, String memberNumber);
+
+    void processPaymentResponse(PaymentStatusResponse response);
+
+    void processPaymentResponse(PaymentStatusResponse response, String transactionReference);
+
+    Page<Payment> findAllPendingPayments(PageRequest pageRequest);
 }

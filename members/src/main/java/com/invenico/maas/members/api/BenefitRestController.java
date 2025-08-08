@@ -1,5 +1,7 @@
 package com.invenico.maas.members.api;
 
+import com.invenico.maas.auditlibrary.annotations.Audit;
+import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.CreateBenefitRequest;
 import com.invenico.maas.members.model.Benefit;
@@ -7,6 +9,7 @@ import com.invenico.maas.members.service.BenefitService;
 import java.util.Collection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,11 +31,15 @@ public class BenefitRestController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyAuthority('CREATE_BENEFIT', 'SUPER_ADMIN', 'ADMIN')")
+    @Audit(resource = "Member Plans", action = "Create Benefit", actionType = ActionType.CREATE)
     public Benefit createBenefit(@RequestBody CreateBenefitRequest request) {
         return benefitService.createBenefit(request);
     }
 
     @PutMapping("/{benefitId}")
+    @PreAuthorize("hasAnyAuthority('UPDATE_BENEFIT', 'SUPER_ADMIN', 'ADMIN')")
+    @Audit(resource = "Member Plans", action = "Update Benefit", actionType = ActionType.UPDATE)
     public Benefit updateBenefit(@RequestBody CreateBenefitRequest request,
                                  @PathVariable long benefitId) {
         request.setId(benefitId);
@@ -40,6 +47,8 @@ public class BenefitRestController {
     }
 
     @DeleteMapping("/{benefitId}")
+    @PreAuthorize("hasAnyAuthority('DELETE_BENEFIT', 'SUPER_ADMIN', 'ADMIN')")
+    @Audit(resource = "Member Plans", action = "Delete Benefit", actionType = ActionType.DELETE)
     public GenericResponse deleteBenefit(@PathVariable long benefitId) {
         benefitService.delete(benefitId);
         return new GenericResponse("Benefit successfully deleted");
