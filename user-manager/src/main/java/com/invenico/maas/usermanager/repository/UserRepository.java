@@ -26,7 +26,7 @@ public interface UserRepository extends BaseRepository<User> {
         SELECT u.id AS id, u.first_name AS firstName, u.last_name AS lastName, u.username AS username,
                u.email AS email, u.enabled AS enabled, u.verified AS verified, u.account_non_locked AS accountNonLocked,
                g.id AS groupId, g.name AS groupName, g.description AS groupDescription,
-               u.service_provider_id AS serviceProviderId, u.member_id AS memberId,
+               u.service_provider_id AS serviceProviderId,
                u.date_created as dateCreated,
                CONCAT(u.first_name, ' ', u.last_name) AS name
         FROM user u
@@ -50,7 +50,7 @@ public interface UserRepository extends BaseRepository<User> {
             SELECT u.id AS id, u.first_name AS firstName, u.last_name AS lastName, u.username AS username,
                    u.email AS email, u.enabled AS enabled, u.verified AS verified, u.account_non_locked AS accountNonLocked,
                    g.id AS groupId, g.name AS groupName, g.description AS groupDescription,
-                   u.service_provider_id AS serviceProviderId, u.member_id AS memberId,
+                   u.service_provider_id AS serviceProviderId,
                    u.date_created as dateCreated,
                    CONCAT(u.first_name, ' ', u.last_name) AS name
             FROM user u
@@ -63,4 +63,13 @@ public interface UserRepository extends BaseRepository<User> {
 
     @Query(value = "select u.service_provider_id from user u where u.username =:username", nativeQuery = true)
     Long findServiceProviderIdByUsername(@Param("username") String username);
+
+    @Query(value = """
+            SELECT u.*
+            FROM user u
+                     JOIN member m ON u.id = m.user_id
+            WHERE m.mobile_number =:mobileNumber
+              AND u.enabled = true limit 1
+            """, nativeQuery = true)
+    Optional<User> findByMobileNumber(@Param("mobileNumber") String mobileNumber);
 }

@@ -11,7 +11,8 @@ public interface TokenRepository extends BaseRepository<Token> {
 
     Token findByUserId(Long id);
 
-    Optional<Token> findByUser(User user);
-
     boolean existsByToken(String tokenValue);
+
+    Optional<Token> findTopByUserAndExpiredFalseAndUsedFalseOrderByDateCreatedDesc(User user);
+
 }

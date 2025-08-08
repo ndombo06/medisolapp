@@ -28,7 +28,6 @@ import static java.util.Objects.nonNull;
                 @Index(name = "idx_user_id", columnList = "id"),
                 @Index(name = "idx_user_email", columnList = "email"),
                 @Index(name = "idx_user_service_provider_id", columnList = "service_provider_id"),
-                @Index(name = "idx_user_member_id", columnList = "member_id"),
                 @Index(name = "idx_user_username", columnList = "username"),
                 @Index(name = "idx_user_group_id", columnList = "group_id"),
                 @Index(name = "idx_user_date_created", columnList = "dateCreated")
@@ -74,9 +73,6 @@ public class User extends BaseEntity implements UserDetails {
 
     @Column(name = "service_provider_id")
     private Long serviceProviderId;
-
-    @Column(name = "member_id")
-    private Long memberId;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

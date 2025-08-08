@@ -7,7 +7,9 @@ import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.usermanager.model.Token;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.repository.TokenRepository;
+
 import java.time.LocalDateTime;
+
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import org.springframework.stereotype.Component;
@@ -19,17 +21,13 @@ public class TokenService {
     private final TokenRepository tokenRepository;
 
     public Token getTokenByUser(User user) {
-        val token = tokenRepository.findByUser(user)
+        val token = tokenRepository.findTopByUserAndExpiredFalseAndUsedFalseOrderByDateCreatedDesc(user)
                 .orElse(null);
 
         if (nonNull(token)) {
-            if (!token.isExpired()) {
-                return token;
-            } else {
-                token.setToken(generateTokenValue());
-                token.setExpiryDate(LocalDateTime.now().plusHours(6));
-                return tokenRepository.save(token);
-            }
+            token.setToken(generateTokenValue());
+            token.setExpiryDate(LocalDateTime.now().plusHours(6));
+            return tokenRepository.save(token);
         }
 
         return createToken(user);
@@ -38,12 +36,6 @@ public class TokenService {
     public Token findTokenByValue(String value) {
         return tokenRepository.findByToken(value)
                 .orElseThrow(() -> new RecordNotFoundException("Token record was not found"));
-    }
-
-    public void expireToken(String value) {
-        val token = findTokenByValue(value);
-        token.setExpiryDate(LocalDateTime.now());
-        tokenRepository.save(token);
     }
 
     private Token createToken(User user) {

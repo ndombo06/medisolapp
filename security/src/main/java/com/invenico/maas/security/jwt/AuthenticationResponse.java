@@ -1,7 +1,7 @@
 package com.invenico.maas.security.jwt;
 
 
-import com.invenico.maas.usermanager.model.Group;
+import com.invenico.maas.usermanager.dto.response.GroupResponse;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,8 +25,6 @@ public class AuthenticationResponse {
 
     private String email;
 
-    private boolean enabled;
-
-    private Group group;
+    private GroupResponse group;
 
 }

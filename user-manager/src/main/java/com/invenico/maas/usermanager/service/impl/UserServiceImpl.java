@@ -171,11 +171,14 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         val retrievedToken = tokenService.findTokenByValue(token);
 
         LocalDateTime dateTime = LocalDateTime.now();
-        if (retrievedToken.getExpiryDate().isBefore(dateTime)) {
+        if (retrievedToken.getExpiryDate().isBefore(dateTime) || retrievedToken.isUsed()) {
             throw new InvalidRequestException("Verification token expired");
         }
 
         val user = retrievedToken.getUser();
+
+        retrievedToken.setUsed(false);
+        tokenService.save(retrievedToken);
 
         user.setVerified(true);
         user.setEnabled(true);
@@ -274,7 +277,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
 
         val token = tokenService.findTokenByValue(resetPasswordCommand.getToken());
 
-        if (token.isExpired()) {
+        if (token.isExpired() || token.isUsed()) {
             throw new InvalidRequestException("Token is expired");
         }
 
