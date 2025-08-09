@@ -63,4 +63,6 @@ public interface MemberRepository extends BaseRepository<Member> {
     @Query(value = "select m from Member m where m.status ='ACTIVE'",
     countQuery = "select count(m.id) from Member m where m.status ='ACTIVE'")
     Page<Member> findAllActiveMembers(Pageable pageRequest);
+
+    boolean existsByMobileNumber(String mobileNumber);
 }

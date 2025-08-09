@@ -29,6 +29,10 @@ public class WalletServiceImpl implements WalletService {
     @Override
     public void register(final Member member) {
         try {
+            if (member.getMobileNumber() == null) {
+                return;
+            }
+
             log.info("Register wallet account for member : {}", member.getMemberNumber());
             final RegisterSubscriberReq registerSubscriberReq = walletMapper.map(member);
             registerSubscriberReq.setSource(SOURCE_SYSTEM);

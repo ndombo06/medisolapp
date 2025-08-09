@@ -6,6 +6,7 @@ import com.invenico.maas.commons.PasswordGenerator;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
+import com.invenico.maas.commons.utils.MobileNumberUtil;
 import com.invenico.maas.members.dto.request.*;
 import com.invenico.maas.members.dto.response.*;
 import com.invenico.maas.members.enums.FileTypes;
@@ -100,6 +101,8 @@ public class MemberServiceImpl implements MemberService {
             throw new InvalidRequestException("Member with National ID " + request.getIdNumber() + " already exists");
         }
 
+        final String mobileNumber = getMobileNumber(request.getMobileNumber());
+
         val plan = planService.findById(request.getPlanId());
 
         validatePlan(plan, request.getGender());
@@ -108,6 +111,7 @@ public class MemberServiceImpl implements MemberService {
 
         final Member member = mapToEntity(request, Member.class);
 
+        member.setMobileNumber(mobileNumber);
         member.setPlan(plan);
         member.setStatus(MemberStatus.ACTIVE);
         member.setJoinDate(LocalDate.now());
@@ -125,6 +129,18 @@ public class MemberServiceImpl implements MemberService {
         walletService.register(updateMember);
 
         return memberMapper.toResponse(updateMember);
+    }
+
+    private String getMobileNumber(final String mobile) {
+        String mobileNumber = null;
+        if (mobile != null) {
+             mobileNumber = MobileNumberUtil.formatAndValidate(mobile);
+            final boolean phoneNumberExists = memberRepository.existsByMobileNumber(mobileNumber);
+            if (phoneNumberExists) {
+                throw new InvalidRequestException("MobileNumber " + mobileNumber + " already exists");
+            }
+        }
+        return mobileNumber;
     }
 
     @Override
@@ -302,6 +318,8 @@ public class MemberServiceImpl implements MemberService {
             throw new InvalidRequestException("Member with National ID " + request.getIdNumber() + " already exists");
         }
 
+        final String mobileNumber = getMobileNumber(request.getMobileNumber());
+
         val plan = planService.findById(request.getPlanId());
 
         validatePlan(plan, request.getGender());
@@ -314,6 +332,7 @@ public class MemberServiceImpl implements MemberService {
         final Member member = mapToEntity(request, Member.class);
 
         member.setPlan(plan);
+        member.setMobileNumber(mobileNumber);
         member.setAgent(agent);
         member.setStatus(MemberStatus.ACTIVE);
         member.setJoinDate(LocalDate.now());
@@ -463,6 +482,8 @@ public class MemberServiceImpl implements MemberService {
             throw new InvalidRequestException("Member with National ID " + request.getIdNumber() + " already exists");
         }
 
+        final String mobileNumber = getMobileNumber(request.getMobileNumber());
+
         val plan = planService.findById(request.getPlanId());
 
         validatePlan(plan, request.getGender());
@@ -477,6 +498,7 @@ public class MemberServiceImpl implements MemberService {
         member.setServiceProvider(serviceProvider);
         member.setMemberNumber(generateMemberNumber());
         member.setRelationship(SELF);
+        member.setMobileNumber(mobileNumber);
 
         final User user = createUserAccount(member, SystemGroups.VENDOR);
         member.setUser(user);
@@ -500,6 +522,8 @@ public class MemberServiceImpl implements MemberService {
             throw new InvalidRequestException("The member is already a primary member");
         }
 
+        final String mobileNumber = getMobileNumber(request.getMobileNumber());
+
         applyUpgradeFields(member, request);
 
         final Member primaryMember = member.getHouseholdHead();
@@ -518,6 +542,7 @@ public class MemberServiceImpl implements MemberService {
         member.setUpgradedFromDependent(true);
         member.setUpgradeDate(LocalDate.now());
         member.setMobileNumber(request.getMobileNumber());
+        member.setMobileNumber(mobileNumber);
 
         final Member updatedMember = memberRepository.save(member);
 
