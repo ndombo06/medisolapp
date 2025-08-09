@@ -7,6 +7,7 @@ import com.invenico.maas.members.enums.SpecialQuota;
 import com.invenico.maas.members.model.Address;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -14,6 +15,7 @@ import java.time.LocalDate;
 @Data
 public class VendorRequestDto {
 
+    @Past(message = "Invalid date of birth")
     @NotNull(message = "Date of birth is required")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDate dob;

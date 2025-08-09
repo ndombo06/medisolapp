@@ -21,10 +21,7 @@ import com.invenico.maas.members.repository.AgentRepository;
 import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.repository.VendorRepository;
-import com.invenico.maas.members.service.MemberService;
-import com.invenico.maas.members.service.PlanService;
-import com.invenico.maas.members.service.ServiceProviderService;
-import com.invenico.maas.members.service.VendorRequestDto;
+import com.invenico.maas.members.service.*;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
@@ -87,6 +84,8 @@ public class MemberServiceImpl implements MemberService {
 
     private final VendorRepository vendorRepository;
 
+    private final WalletService walletService;
+
     @Override
     public Member save(Member member) {
         return memberRepository.save(member);
@@ -122,6 +121,8 @@ public class MemberServiceImpl implements MemberService {
         final Member updateMember = memberRepository.save(persistedMember);
 
         applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, updateMember));
+
+        walletService.register(updateMember);
 
         return memberMapper.toResponse(updateMember);
     }
@@ -326,6 +327,8 @@ public class MemberServiceImpl implements MemberService {
         final Member updatedMember = memberRepository.save(persistedMember);
 
         applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, updatedMember));
+
+        walletService.register(updatedMember);
 
         return memberMapper.toResponse(updatedMember);
     }
