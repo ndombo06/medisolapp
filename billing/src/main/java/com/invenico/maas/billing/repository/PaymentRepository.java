@@ -25,5 +25,5 @@ public interface PaymentRepository extends BaseRepository<Payment> {
 
     Optional<Payment> findByTransactionReference(String reference);
 
-    Page<Payment> findAllByPaymentStatusIsIn(List<PaymentStatus> processing, Pageable pageRequest);
+    Page<Payment> findAllByPaymentStatusIsIn(List<PaymentStatus> statuses, Pageable pageRequest);
 }

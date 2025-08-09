@@ -9,7 +9,10 @@ import lombok.ToString;
 @Setter
 @ToString
 @Entity
-@Table(name = "integration_details")
+@Table(name = "integration_details", indexes = {
+        @Index(name = "idx_integration_details_id", columnList = "id"),
+        @Index(name = "idx_integration_details_service_provider_id", columnList = "serviceProviderId")
+})
 public class IntegrationDetails {
 
     @Id

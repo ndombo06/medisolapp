@@ -10,7 +10,11 @@ import lombok.Setter;
 @Setter
 @Entity
 @NoArgsConstructor
-@Table(name = "system_setting")
+@Table(name = "system_setting", indexes = {
+        @Index(name = "idx_system_setting_id", columnList = "id"),
+        @Index(name = "idx_system_setting_created_date", columnList = "createdDate"),
+        @Index(name = "idx_system_setting_parameter", columnList = "parameter"),
+})
 public class SystemSettings extends AbstractAuditingEntity {
 
     @Id

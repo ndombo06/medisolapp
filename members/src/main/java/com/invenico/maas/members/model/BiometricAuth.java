@@ -2,10 +2,7 @@ package com.invenico.maas.members.model;
 
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.dto.request.BiometricData;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -14,7 +11,10 @@ import lombok.Setter;
 @Setter
 @Entity
 @NoArgsConstructor
-@Table(name = "biometric_auth")
+@Table(name = "biometric_auth", indexes = {
+        @Index(name = "idx_biometric_auth_authId", columnList = "authId"),
+        @Index(name = "idx_biometric_auth_used", columnList = "used")
+})
 public class BiometricAuth extends AbstractAuditingEntity {
 
     @Id

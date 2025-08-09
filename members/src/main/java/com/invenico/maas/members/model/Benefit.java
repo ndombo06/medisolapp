@@ -1,13 +1,8 @@
 package com.invenico.maas.members.model;
 
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
-import jakarta.persistence.Column;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+
 import java.util.Objects;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,7 +14,9 @@ import org.hibernate.Hibernate;
 @Setter
 @ToString
 @Entity
-@Table(name = "benefit")
+@Table(name = "benefit", indexes = {
+        @Index(name = "idx_benefit_id", columnList = "id"),
+})
 public class Benefit extends AbstractAuditingEntity {
 
     @Id

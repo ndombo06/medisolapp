@@ -11,6 +11,7 @@ import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,7 +21,15 @@ import lombok.ToString;
 @Setter
 @ToString
 @Entity
-@Table(name = "payment")
+@Table(name = "payment", indexes = {
+        @Index(name = "idx_payment_id", columnList = "id"),
+        @Index(name = "idx_payment_created_date", columnList = "createdDate"),
+        @Index(name = "idx_payment_invoice_id", columnList = "invoice_id"),
+        @Index(name = "idx_payment_member_id", columnList = "member_id"),
+        @Index(name = "idx_payment_service_provider_id", columnList = "serviceProviderId"),
+        @Index(name = "idx_payment_transaction_reference", columnList = "transactionReference"),
+        @Index(name = "idx_payment_payment_status", columnList = "paymentStatus"),
+})
 public class Payment extends AbstractAuditingEntity {
 
     @Id
