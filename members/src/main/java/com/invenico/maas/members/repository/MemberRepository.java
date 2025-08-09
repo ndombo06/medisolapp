@@ -65,4 +65,6 @@ public interface MemberRepository extends BaseRepository<Member> {
     Page<Member> findAllActiveMembers(Pageable pageRequest);
 
     boolean existsByMobileNumber(String mobileNumber);
+
+    boolean existsByMemberNumber(String memberNumber);
 }

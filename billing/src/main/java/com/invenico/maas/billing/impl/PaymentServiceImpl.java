@@ -119,55 +119,10 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentProcessingResponse makeInvoicePayment(MakeInvoicePaymentRequest request) {
         validate(request);
 
-        Invoice invoice = invoiceService.findInvoice(request.getInvoiceId());
+        final Invoice invoice = invoiceService.findInvoice(request.getInvoiceId());
         validateInvoice(invoice);
 
-        val member = invoice.getMember();
-
-        Payment payment = new Payment();
-        payment.setPaymentDate(LocalDate.now());
-        payment.setPaymentMethod(PaymentMethod.ONLINE_PAYMENT);
-        payment.setAmount(invoice.getTotal());
-        payment.setMember(member);
-        payment.setCurrency(invoice.getCurrency());
-        payment.setInvoice(invoice);
-        payment.setPaymentStatus(PaymentStatus.PROCESSING);
-        payment.setPaymentType(PaymentType.MEMBER_SUBSCRIPTION);
-        payment.setTransactionReference(UUID.randomUUID().toString());
-
-        final Long serviceProviderId = member.getServiceProvider().getId();
-
-        payment.setServiceProviderId(serviceProviderId);
-
-        payment = paymentRepository.save(payment);
-
-        final PaymentGatewayRequest paymentGatewayRequest = getPaymentGatewayRequest(payment, invoice, member);
-
-        try {
-            final PaymentGatewayResponse response = initiatePaymentGateway(paymentGatewayRequest, serviceProviderId);
-
-            payment.setGatewayResponseMessage(response.getResponseMessage());
-            payment.setGatewayResponseCode(response.getResponseCode());
-            payment.setPaymentUrl(response.getPaymentUrl());
-            payment.setGatewayTransactionReference(response.getTransactionReference());
-            paymentRepository.save(payment);
-
-            return PaymentProcessingResponse.builder()
-                    .transactionReference(paymentGatewayRequest.getOrderReference())
-                    .paymentStatus(PaymentStatus.PROCESSING)
-                    .gatewayTransactionReference(response.getTransactionReference())
-                    .paymentUrl(response.getPaymentUrl())
-                    .build();
-
-        } catch (Exception e) {
-            log.error("---> Error initiating payment gateway {}", e.getMessage());
-            payment.setPaymentStatus(PaymentStatus.FAILED);
-            paymentRepository.save(payment);
-            return PaymentProcessingResponse.builder()
-                    .transactionReference(paymentGatewayRequest.getOrderReference())
-                    .paymentStatus(PaymentStatus.FAILED)
-                    .build();
-        }
+        return makeInvoicePayment(invoice);
     }
 
     @Override
@@ -300,6 +255,64 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public Page<Payment> findAllPendingPayments(PageRequest pageRequest) {
         return paymentRepository.findAllByPaymentStatusIsIn(List.of(PROCESSING, PENDING), pageRequest);
+    }
+
+    @Override
+    public PaymentProcessingResponse makeInvoicePayment(final Invoice invoice) {
+
+        val member = invoice.getMember();
+
+        Payment payment = new Payment();
+        payment.setPaymentDate(LocalDate.now());
+        payment.setPaymentMethod(PaymentMethod.ONLINE_PAYMENT);
+        payment.setAmount(invoice.getTotal());
+        payment.setMember(member);
+        payment.setCurrency(invoice.getCurrency());
+        payment.setInvoice(invoice);
+        payment.setPaymentStatus(PaymentStatus.PROCESSING);
+        payment.setPaymentType(PaymentType.MEMBER_SUBSCRIPTION);
+        payment.setTransactionReference(UUID.randomUUID().toString());
+
+        final Long serviceProviderId = member.getServiceProvider().getId();
+
+        payment.setServiceProviderId(serviceProviderId);
+
+        payment = paymentRepository.save(payment);
+
+        final PaymentGatewayRequest paymentGatewayRequest = getPaymentGatewayRequest(payment, invoice, member);
+
+        try {
+            final PaymentGatewayResponse response = initiatePaymentGateway(paymentGatewayRequest, serviceProviderId);
+
+            payment.setGatewayResponseMessage(response.getResponseMessage());
+            payment.setGatewayResponseCode(response.getResponseCode());
+            payment.setPaymentUrl(response.getPaymentUrl());
+            payment.setGatewayTransactionReference(response.getTransactionReference());
+            paymentRepository.save(payment);
+
+            return PaymentProcessingResponse.builder()
+                    .transactionReference(paymentGatewayRequest.getOrderReference())
+                    .paymentStatus(PaymentStatus.PROCESSING)
+                    .gatewayTransactionReference(response.getTransactionReference())
+                    .paymentUrl(response.getPaymentUrl())
+                    .build();
+
+        } catch (Exception e) {
+            log.error("---> Error initiating payment gateway {}", e.getMessage());
+            payment.setPaymentStatus(PaymentStatus.FAILED);
+            paymentRepository.save(payment);
+            return PaymentProcessingResponse.builder()
+                    .transactionReference(paymentGatewayRequest.getOrderReference())
+                    .paymentStatus(PaymentStatus.FAILED)
+                    .build();
+        }
+    }
+
+    @Override
+    public PaymentResponse findByTransactionReference(final String transactionReference) {
+        return paymentRepository.findByTransactionReference(transactionReference)
+                .map(paymentMapper::map)
+                .orElseThrow(() -> new RecordNotFoundException("Payment not found"));
     }
 
     private void resetVisitsForMemberAndDependents(final Member member) {
