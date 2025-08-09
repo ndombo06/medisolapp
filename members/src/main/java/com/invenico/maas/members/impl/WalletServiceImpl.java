@@ -7,6 +7,7 @@ import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.service.WalletService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +17,9 @@ import org.springframework.stereotype.Service;
 public class WalletServiceImpl implements WalletService {
 
     private static final String SOURCE_SYSTEM = "CHEF";
+
+    @Value("${payment-gateway.registration.api-key}")
+    private String apiKey;
 
     private final WalletServiceClient walletServiceClient;
 
@@ -29,7 +33,7 @@ public class WalletServiceImpl implements WalletService {
             final RegisterSubscriberReq registerSubscriberReq = walletMapper.map(member);
             registerSubscriberReq.setSource(SOURCE_SYSTEM);
 
-            walletServiceClient.register(registerSubscriberReq);
+            walletServiceClient.register(registerSubscriberReq, apiKey);
 
             log.info("Register wallet account for member : {} completed", member.getMemberNumber());
         } catch (Exception e) {

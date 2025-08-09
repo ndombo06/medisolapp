@@ -102,3 +102,5 @@ payment-gateway:
   memberReturnUrl: https://maas.jugaad.co.zw
   apiKey: 38fc1f96-00f1-4647-b001-b1815fd3823b
   apiSecret: 38f0590b-1f9c-4d4b-bd5b-553f8015afae
+  registration:
+    api-key: 492301c9-4c25-4727-b95b-dfac8bc19763
