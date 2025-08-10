@@ -24,7 +24,7 @@ public class AuthenticateBotController {
 
     private final AuthenticateBotService authenticateBotService;
 
-    @PostMapping("/authenticate/bot")
+    @PostMapping("/authenticate/login")
     @Audit(resource = "Authentication", action = "Member Login", actionType = ActionType.UPDATE)
     public GenericResponse authenticateBotMember(@RequestBody @Valid AuthenticateBotRequest request) {
         return authenticateBotService.authenticateBotMember(request);
