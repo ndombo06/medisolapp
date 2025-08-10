@@ -9,6 +9,7 @@ import com.invenico.maas.members.repository.*;
 import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +31,7 @@ public class DashboardServiceImpl implements DashboardService {
 
     @Transactional(readOnly = true)
     @Override
+    @Cacheable(value = "adminDashboardStats")
     public AdminDashboardStatsDTO getAdminDashboardStats() {
 
         CompletableFuture<Long> members = CompletableFuture.supplyAsync(
@@ -60,6 +62,7 @@ public class DashboardServiceImpl implements DashboardService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "clinicDashboardStats", key = "#providerId")
     public ClinicDashboardStatsDTO getClinicDashboardStats(Long providerId) {
 
         CompletableFuture<Long> totalMembersFuture =
