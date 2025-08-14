@@ -184,10 +184,9 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public Page<PaymentResponse> findServiceProviderPayments(int page, int size, String memberNumber) {
+    public Page<PaymentResponse> findServiceProviderPayments(PageRequest pageRequest, String memberNumber) {
         final String username = authenticatedUserUtil.getUsername();
         final User user = userService.findByUsername(username);
-        final PageRequest pageRequest = PageRequest.of(page, size);
 
         if (nonNull(memberNumber)) {
             return paymentRepository.findAllByServiceProviderIdAndMemberMemberNumber(user.getServiceProviderId(),
