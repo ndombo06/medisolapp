@@ -343,7 +343,7 @@ public class PaymentServiceImpl implements PaymentService {
         log.info("---> Result url: {}", paymentProperties.getResultUrl());
         final PaymentGatewayRequest paymentGatewayRequest = new PaymentGatewayRequest();
         paymentGatewayRequest.setOrderReference(payment.getTransactionReference());
-        paymentGatewayRequest.setAmount(invoice.getAmount());
+        paymentGatewayRequest.setAmount(payment.getAmount());
         paymentGatewayRequest.setReturnUrl(paymentProperties.getMemberReturnUrl());
         paymentGatewayRequest.setResultUrl(paymentProperties.getResultUrl());
         paymentGatewayRequest.setItemName(invoice.getInvoiceNumber() + ":" + invoice.getPeriodBilled());
