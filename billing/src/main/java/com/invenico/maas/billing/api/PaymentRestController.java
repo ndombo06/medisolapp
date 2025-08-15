@@ -3,7 +3,7 @@ package com.invenico.maas.billing.api;
 import com.invenico.maas.auditlibrary.annotations.Audit;
 import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
-import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentRequest;
+import com.invenico.maas.billing.dto.request.MakeRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
@@ -35,10 +35,18 @@ public class PaymentRestController {
 
     @PostMapping("/vendor/registration-fee")
     @PreAuthorize("hasAnyAuthority('VENDOR', 'MEMBER')")
-    @Audit(resource = "Payments", action = "Pay Vendor Registration Fee", actionType = ActionType.CREATE)
-    public PaymentProcessingResponse makeRegistrationPayment(
-            @RequestBody MakeVendorRegistrationPaymentRequest request) {
-        return paymentService.makeRegistrationPayment(request);
+    @Audit(resource = "Payments", action = "Pay Registration Fee", actionType = ActionType.CREATE)
+    public PaymentProcessingResponse makeSmeRegistrationPayment(
+            @RequestBody MakeRegistrationPaymentRequest request) {
+        return paymentService.makeSmeRegistrationPayment(request);
+    }
+
+    @PostMapping("/member/registration-fee")
+    @PreAuthorize("hasAnyAuthority('VENDOR', 'MEMBER')")
+    @Audit(resource = "Payments", action = "Pay Registration Fee", actionType = ActionType.CREATE)
+    public PaymentProcessingResponse makeMemberRegistrationPayment(
+            @RequestBody MakeRegistrationPaymentRequest request) {
+        return paymentService.makeMemberRegistrationPayment(request);
     }
 
     @GetMapping("/invoices/{invoiceId}/{page}/{size}")

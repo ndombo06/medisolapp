@@ -9,13 +9,13 @@ import com.invenico.maas.billing.model.Invoice;
 import com.invenico.maas.billing.repository.InvoiceRepository;
 import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
-import com.invenico.maas.commons.utils.Constants;
 import com.invenico.maas.members.enums.BillingCycle;
 import com.invenico.maas.members.enums.Currency;
+import com.invenico.maas.members.enums.Parameters;
 import com.invenico.maas.members.enums.PlanType;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.Plan;
-import com.invenico.maas.members.repository.SystemSettingsRepository;
+import com.invenico.maas.members.repository.SystemConfigsRepository;
 import com.invenico.maas.members.utils.BillingCycleUtil;
 import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,7 +46,7 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     private final InvoiceMapper invoiceMapper;
 
-    private final SystemSettingsRepository systemSettingsRepository;
+    private final SystemConfigsRepository systemConfigsRepository;
 
     @Override
     public InvoiceResponse findInvoiceById(Long invoiceId) {
@@ -162,10 +162,10 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         final String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(billingCycle, LocalDate.now());
 
-        final String vendorSubscriptionFee = systemSettingsRepository.findByParameter(Constants.SUBSCRIPTION_FEE)
+        final String vendorSubscriptionFee = systemConfigsRepository.findValueByParameter(Parameters.SME_SUBSCRIPTION_FEE)
                 .orElse("10");
 
-        final String currency = systemSettingsRepository.findByParameter(Constants.SUBSCRIPTION_CURRENCY)
+        final String currency = systemConfigsRepository.findValueByParameter(Parameters.SME_SUBSCRIPTION_CURRENCY)
                 .orElse("USD");
 
         final Invoice invoice = createBaseInvoice(member, null, member, InvoiceType.SME_SUBSCRIPTION,

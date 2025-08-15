@@ -1,7 +1,7 @@
 package com.invenico.maas.billing.service;
 
 import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
-import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentRequest;
+import com.invenico.maas.billing.dto.request.MakeRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
@@ -24,7 +24,7 @@ public interface PaymentService {
 
     Page<PaymentResponse> findAllMemberPayments(PageRequest pageRequest);
 
-    PaymentProcessingResponse makeRegistrationPayment(MakeVendorRegistrationPaymentRequest request);
+    PaymentProcessingResponse makeSmeRegistrationPayment(MakeRegistrationPaymentRequest request);
 
     Page<PaymentResponse> findServiceProviderPayments(PageRequest pageRequest, String memberNumber);
 
@@ -37,4 +37,6 @@ public interface PaymentService {
     PaymentProcessingResponse makeInvoicePayment(Invoice invoice);
 
     PaymentResponse findByTransactionReference(String transactionReference);
+
+    PaymentProcessingResponse makeMemberRegistrationPayment(MakeRegistrationPaymentRequest request);
 }

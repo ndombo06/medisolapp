@@ -1,0 +1,12 @@
+package com.invenico.maas.members.enums;
+
+public enum Parameters {
+    SME_SUBSCRIPTION_CURRENCY,
+    SME_SUBSCRIPTION_FEE,
+
+    MEMBER_REGISTRATION_CURRENCY,
+    MEMBER_REGISTRATION_FEE,
+
+    SME_REGISTRATION_CURRENCY,
+    SME_REGISTRATION_FEE,
+}

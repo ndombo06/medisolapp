@@ -4,7 +4,7 @@ import com.invenico.maas.billing.clients.PaymentClient;
 import com.invenico.maas.billing.clients.PaymentGatewayRequest;
 import com.invenico.maas.billing.clients.PaymentGatewayResponse;
 import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
-import com.invenico.maas.billing.dto.request.MakeVendorRegistrationPaymentRequest;
+import com.invenico.maas.billing.dto.request.MakeRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.ApiCredentials;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
@@ -24,8 +24,12 @@ import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.members.dto.response.VendorResponse;
 import com.invenico.maas.members.enums.Currency;
+import com.invenico.maas.members.enums.MemberStatus;
+import com.invenico.maas.members.enums.Parameters;
 import com.invenico.maas.members.enums.VendorStatus;
 import com.invenico.maas.members.model.Member;
+import com.invenico.maas.members.model.Vendor;
+import com.invenico.maas.members.repository.SystemConfigsRepository;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.VendorService;
 import com.invenico.maas.usermanager.model.User;
@@ -77,11 +81,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final UserService userService;
 
-    private static final BigDecimal REGISTRATION_FEE = BigDecimal.valueOf(10);
-
-    private static final Currency CURRENCY = Currency.USD;
-
-    private static final String REG_DESCRIPTION = "Registration fee";
+    private final SystemConfigsRepository systemConfigsRepository;
 
     private List<PaymentResponse> findAllPaymentsByInvoiceId(Long invoiceId) {
         return paymentRepository.findAllByInvoiceId(invoiceId)
@@ -133,32 +133,73 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public PaymentProcessingResponse makeRegistrationPayment(MakeVendorRegistrationPaymentRequest request) {
+    @Transactional
+    public PaymentProcessingResponse makeSmeRegistrationPayment(MakeRegistrationPaymentRequest request) {
         validate(request);
 
-        final VendorResponse vendor = vendorService.findByMemberId(request.getMemberId());
+        final Vendor vendor = vendorService.findByMemberId(request.getMemberId());
         if (vendor.getVendorStatus() != VendorStatus.PAYMENT_PENDING) {
-            String err = String.format("Vendor %s in status %s cannot make registration payment",
-                    vendor.getId(), vendor.getVendorStatus());
-            throw new InvalidRequestException(err);
+            throw new InvalidRequestException(String.format(
+                    "SME %s in status %s cannot make registration payment",
+                    vendor.getId(), vendor.getVendorStatus()));
         }
+
+        final Member member = vendor.getMember();
+
+        final String fee = systemConfigsRepository.findValueByParameter(Parameters.SME_REGISTRATION_FEE)
+                .orElse("10");
+        final String currency = systemConfigsRepository.findValueByParameter(Parameters.SME_REGISTRATION_CURRENCY).orElse("USD");
+
+        return processRegistrationPayment(member, fee, currency, PaymentType.VENDOR_REGISTRATION, vendor.getId());
+    }
+
+    @Override
+    @Transactional
+    public PaymentProcessingResponse makeMemberRegistrationPayment(MakeRegistrationPaymentRequest request) {
+        validate(request);
+
+        final Member member = memberService.findById(request.getMemberId());
+        if (member.getStatus() != MemberStatus.PAYMENT_PENDING) {
+            throw new InvalidRequestException(String.format(
+                    "Membership in status %s cannot make registration payment",
+                    member.getStatus()));
+        }
+
+        final String fee = systemConfigsRepository.findValueByParameter(Parameters.MEMBER_REGISTRATION_FEE)
+                .orElse("1");
+        final String currency = systemConfigsRepository.findValueByParameter(Parameters.MEMBER_REGISTRATION_CURRENCY)
+                .orElse("USD");
+
+        return processRegistrationPayment(member, fee, currency, PaymentType.MEMBER_REGISTRATION, null);
+    }
+
+    private PaymentProcessingResponse processRegistrationPayment(
+            final Member member, final String fee, final String currency, final PaymentType paymentType,
+            final String vendorId) {
+
         Payment payment = new Payment();
+        payment.setMember(member);
         payment.setPaymentDate(LocalDate.now());
         payment.setPaymentMethod(PaymentMethod.ONLINE_PAYMENT);
-        payment.setAmount(REGISTRATION_FEE);
-        payment.setVendorId(vendor.getId());
-        payment.setVendorName(vendor.getFirstName() + " " + vendor.getLastName());
-        payment.setCurrency(CURRENCY);
-        payment.setPaymentType(PaymentType.VENDOR_REGISTRATION);
+        payment.setAmount(BigDecimal.valueOf(Double.parseDouble(fee)));
+        payment.setCurrency(Currency.valueOf(currency));
+        payment.setPaymentType(paymentType);
         payment.setPaymentStatus(PaymentStatus.PROCESSING);
         payment.setTransactionReference(UUID.randomUUID().toString());
+        payment.setServiceProviderId(member.getServiceProvider().getId());
+
+        if (vendorId != null) {
+            payment.setVendorId(vendorId);
+            payment.setVendorName(member.getName());
+        }
 
         payment = paymentRepository.save(payment);
 
-        final PaymentGatewayRequest paymentGatewayRequest = getPaymentGatewayRequest(payment, vendor);
+        final PaymentGatewayRequest gatewayRequest = getPaymentGatewayRequest(payment, member);
 
         try {
-            final PaymentGatewayResponse response = initiatePaymentGateway(paymentGatewayRequest, null);
+            final PaymentGatewayResponse response = initiatePaymentGateway(gatewayRequest, member.getServiceProvider().getId());
+
             payment.setPaymentUrl(response.getPaymentUrl());
             payment.setGatewayTransactionReference(response.getTransactionReference());
             payment.setGatewayResponseMessage(response.getResponseMessage());
@@ -166,22 +207,24 @@ public class PaymentServiceImpl implements PaymentService {
             paymentRepository.save(payment);
 
             return PaymentProcessingResponse.builder()
-                    .transactionReference(paymentGatewayRequest.getOrderReference())
+                    .transactionReference(gatewayRequest.getOrderReference())
                     .paymentStatus(PaymentStatus.PROCESSING)
                     .gatewayTransactionReference(response.getTransactionReference())
                     .paymentUrl(response.getPaymentUrl())
                     .build();
 
-        } catch (Exception e) {
-            log.error("Payment gateway error for orderRef {}: {}", paymentGatewayRequest.getOrderReference(), e.getMessage());
+        } catch (final Exception e) {
+            log.error("Payment gateway error for orderRef {}: {}", gatewayRequest.getOrderReference(), e.getMessage());
             payment.setPaymentStatus(PaymentStatus.FAILED);
             paymentRepository.save(payment);
+
             return PaymentProcessingResponse.builder()
-                    .transactionReference(paymentGatewayRequest.getOrderReference())
+                    .transactionReference(gatewayRequest.getOrderReference())
                     .paymentStatus(PaymentStatus.FAILED)
                     .build();
         }
     }
+
 
     @Override
     public Page<PaymentResponse> findServiceProviderPayments(PageRequest pageRequest, String memberNumber) {
@@ -229,6 +272,13 @@ public class PaymentServiceImpl implements PaymentService {
                 invoice.setStatus(PAYMENT_FAILED);
             }
             invoiceService.save(invoice);
+        }
+
+        if (PaymentType.MEMBER_REGISTRATION.equals(payment.getPaymentType())
+                && payment.getPaymentStatus() == SUCCESS) {
+            final Member member = payment.getMember();
+            member.setStatus(MemberStatus.ACTIVE);
+            memberService.save(member);
         }
 
         if (PaymentType.VENDOR_REGISTRATION.equals(payment.getPaymentType())) {
@@ -356,17 +406,17 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     private PaymentGatewayRequest getPaymentGatewayRequest(final Payment payment,
-                                                           final VendorResponse vendor) {
+                                                           final Member vendor) {
         final PaymentGatewayRequest paymentGatewayRequest = new PaymentGatewayRequest();
         paymentGatewayRequest.setOrderReference(payment.getTransactionReference());
         paymentGatewayRequest.setAmount(payment.getAmount());
         paymentGatewayRequest.setReturnUrl(paymentProperties.getMemberReturnUrl());
         paymentGatewayRequest.setResultUrl(paymentProperties.getResultUrl());
-        paymentGatewayRequest.setItemName(REG_DESCRIPTION);
-        paymentGatewayRequest.setItemDescription(REG_DESCRIPTION);
+        paymentGatewayRequest.setItemName(payment.getPaymentType().name());
+        paymentGatewayRequest.setItemDescription(payment.getPaymentType().name());
         paymentGatewayRequest.setCurrencyCode(payment.getCurrency().getCode());
         paymentGatewayRequest.setFirstName(vendor.getFirstName());
-        paymentGatewayRequest.setLastName(vendor.getLastName());
+        paymentGatewayRequest.setLastName(vendor.getSurname());
         paymentGatewayRequest.setMobilePhoneNumber(vendor.getMobileNumber());
         paymentGatewayRequest.setEmail(vendor.getEmail());
         return paymentGatewayRequest;

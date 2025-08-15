@@ -134,9 +134,8 @@ public class VendorServiceImpl implements VendorService {
     }
 
     @Override
-    public VendorResponse findByMemberId(Long memberId) {
-        final Vendor vendor = vendorRepository.findByMemberId(memberId)
+    public Vendor findByMemberId(Long memberId) {
+         return vendorRepository.findByMemberId(memberId)
                 .orElseThrow(() -> new RecordNotFoundException("Vendor not found"));
-        return vendorMapper.map(vendor);
     }
 }
