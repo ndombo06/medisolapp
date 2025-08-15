@@ -32,7 +32,8 @@ import java.util.Set;
         @Index(name = "idx_member_mobile_number", columnList = "mobileNumber"),
         @Index(name = "idx_member_surname", columnList = "surname"),
         @Index(name = "idx_member_relationship", columnList = "relationship"),
-        @Index(name = "idx_member_created_date", columnList = "createdDate")
+        @Index(name = "idx_member_created_date", columnList = "createdDate"),
+        @Index(name = "idx_member_status", columnList = "status")
 })
 public class Member extends AbstractAuditingEntity {
 

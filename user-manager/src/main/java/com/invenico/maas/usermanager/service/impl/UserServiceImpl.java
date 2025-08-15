@@ -171,11 +171,14 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         val retrievedToken = tokenService.findTokenByValue(token);
 
         LocalDateTime dateTime = LocalDateTime.now();
-        if (retrievedToken.getExpiryDate().isBefore(dateTime)) {
+        if (retrievedToken.getExpiryDate().isBefore(dateTime) || retrievedToken.isUsed()) {
             throw new InvalidRequestException("Verification token expired");
         }
 
         val user = retrievedToken.getUser();
+
+        retrievedToken.setUsed(false);
+        tokenService.save(retrievedToken);
 
         user.setVerified(true);
         user.setEnabled(true);
@@ -257,7 +260,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         val origin = request.getHeader(HttpHeaders.ORIGIN);
         log.debug("### Request origin :{}", origin);
 
-        val token = tokenService.getTokenByUser(user);
+        val token = tokenService.getTokenByUser(user, 8);
 
         val forgotPasswordEvent = new ForgotPasswordEvent(this, token);
 
@@ -274,7 +277,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
 
         val token = tokenService.findTokenByValue(resetPasswordCommand.getToken());
 
-        if (token.isExpired()) {
+        if (token.isExpired() || token.isUsed()) {
             throw new InvalidRequestException("Token is expired");
         }
 
@@ -294,25 +297,8 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     }
 
     @Override
-    public User changePassword(UpdatePasswordCommand updatePasswordCommand) {
-        validate(updatePasswordCommand);
-
-        if (!updatePasswordCommand.getPassword().equals(updatePasswordCommand.getConfirmPassword())) {
-            throw new InvalidRequestException("Password and confirm password do not match");
-        }
-
-        val oldPassword = updatePasswordCommand.getOldPassword();
-        val password = updatePasswordCommand.getPassword();
-
-        val user = findByUsername(updatePasswordCommand.getUsername());
-
-        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
-            throw new InvalidRequestException("Invalid old password");
-        }
-
-        val newPassword = passwordEncoder.encode(password);
-
-        user.setPassword(newPassword);
+    public User updatePassword(UpdatePasswordCommand updatePasswordCommand) {
+        final User user = setPassword(updatePasswordCommand);
 
         return userRepository.save(user);
     }
@@ -480,5 +466,38 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     @Override
     public Page<UserResponse> findAll(Pageable pageable) {
         return userRepository.findAllUsers(pageable);
+    }
+
+    @Override
+    public User changePassword(UpdatePasswordCommand updatePasswordCommand) {
+
+        final User user = setPassword(updatePasswordCommand);
+
+        user.setPasswordGenerated(false);
+
+        return userRepository.save(user);
+    }
+
+    private User setPassword(UpdatePasswordCommand updatePasswordCommand) {
+        validate(updatePasswordCommand);
+
+        if (!updatePasswordCommand.getPassword().equals(updatePasswordCommand.getConfirmPassword())) {
+            throw new InvalidRequestException("Password and confirm password do not match");
+        }
+
+        val oldPassword = updatePasswordCommand.getOldPassword();
+        val password = updatePasswordCommand.getPassword();
+
+        val user = findByUsername(updatePasswordCommand.getUsername());
+
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new InvalidRequestException("Invalid old password");
+        }
+
+        val newPassword = passwordEncoder.encode(password);
+
+        user.setPassword(newPassword);
+
+        return user;
     }
 }

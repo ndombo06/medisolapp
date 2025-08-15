@@ -30,7 +30,7 @@ public class OnCreateUserListener extends EmailNotifierTemplate implements Appli
 
         User user = onUserCreateEvent.getUser();
 
-        val token = tokenService.getTokenByUser(user);
+        val token = tokenService.getTokenByUser(user, 8);
 
         log.info("----->User token {}", token);
 

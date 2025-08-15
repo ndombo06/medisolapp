@@ -45,6 +45,13 @@ public class Token extends BaseEntity {
 
     private boolean expired;
 
+    private boolean used;
+
+    public boolean isExpired() {
+        final LocalDateTime dateTime = LocalDateTime.now();
+        return this.getExpiryDate().isBefore(dateTime);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

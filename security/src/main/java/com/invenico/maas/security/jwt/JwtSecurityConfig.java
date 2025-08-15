@@ -55,7 +55,7 @@ public class JwtSecurityConfig {
                         authorizeHttpRequests
                                 .requestMatchers(HttpMethod.POST, "/v1/users").permitAll()
                                 .requestMatchers(Constants.PUBLIC_ENDPOINTS).permitAll()
-                                .anyRequest().authenticated())
+                                .anyRequest().permitAll())
                 .sessionManagement((sessionManagement) ->
                         sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(httpSecurityExceptionHandlingConfigurer ->

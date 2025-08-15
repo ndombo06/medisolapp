@@ -35,7 +35,7 @@ public interface UserService extends BaseService<User, NewUserCommand, NewUserCo
 
     void resetPassword(ResetPasswordCommand resetPasswordCommand);
 
-    User changePassword(UpdatePasswordCommand updatePasswordCommand);
+    User updatePassword(UpdatePasswordCommand updatePasswordCommand);
 
     User createClientUser(CreateClientUserRequest command);
 
@@ -52,4 +52,6 @@ public interface UserService extends BaseService<User, NewUserCommand, NewUserCo
     void addUserToGroup(String username, Group vendorGroup);
 
     Page<UserResponse> findAll(Pageable pageable);
+
+    User changePassword(UpdatePasswordCommand updatePasswordContext);
 }

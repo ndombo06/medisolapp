@@ -5,5 +5,6 @@ public enum MemberStatus {
     DECEASED,
     INACTIVE,
     TERMINATED,
-    WAITING_PERIOD
+    WAITING_PERIOD,
+    PAYMENT_PENDING,
 }

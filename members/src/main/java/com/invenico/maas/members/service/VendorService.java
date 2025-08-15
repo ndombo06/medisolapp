@@ -18,5 +18,5 @@ public interface VendorService {
 
     VendorResponse upgradeToVendor(UpgradeMemberToVendorRequest request);
 
-    VendorResponse findByMemberId(Long memberId);
+    Vendor findByMemberId(Long memberId);
 }

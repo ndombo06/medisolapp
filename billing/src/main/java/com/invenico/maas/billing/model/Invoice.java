@@ -22,7 +22,16 @@ import java.util.Objects;
 @Setter
 @ToString
 @Entity
-@Table(name = "invoice")
+@Table(name = "invoice", indexes = {
+        @Index(name = "idx_invoice_id", columnList = "id"),
+        @Index(name = "idx_invoice_created_date", columnList = "createdDate"),
+        @Index(name = "idx_invoice_status", columnList = "status"),
+        @Index(name = "idx_invoice_member_id", columnList = "member_id"),
+        @Index(name = "idx_invoice_member_number", columnList = "member_number"),
+        @Index(name = "idx_invoice_period_billed", columnList = "periodBilled"),
+        @Index(name = "idx_invoice_invoice_type", columnList = "invoiceType"),
+        @Index(name = "idx_invoice_invoice_number", columnList = "invoiceNumber"),
+})
 public class Invoice extends AbstractAuditingEntity {
 
     @Id

@@ -41,6 +41,16 @@ public class PasswordRestController {
     }
 
     @PostMapping("/users/update-password")
+    @Audit(resource = "User Manager", action = "Update Password", actionType = ActionType.UPDATE)
+    public User updatePassword(@RequestBody UpdatePasswordCommand updatePasswordContext, Principal principal) {
+        if (isNull(principal)) {
+            throw new AccessDeniedException("Unauthorized.");
+        }
+        updatePasswordContext.setUsername(principal.getName());
+        return userService.updatePassword(updatePasswordContext);
+    }
+
+    @PostMapping("/users/change-password")
     @Audit(resource = "User Manager", action = "Change Password", actionType = ActionType.UPDATE)
     public User changePassword(@RequestBody UpdatePasswordCommand updatePasswordContext, Principal principal) {
         if (isNull(principal)) {
@@ -49,5 +59,4 @@ public class PasswordRestController {
         updatePasswordContext.setUsername(principal.getName());
         return userService.changePassword(updatePasswordContext);
     }
-
 }

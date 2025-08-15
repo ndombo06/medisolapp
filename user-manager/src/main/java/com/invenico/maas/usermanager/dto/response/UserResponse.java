@@ -25,8 +25,6 @@ public interface UserResponse {
 
     Long getServiceProviderId();
 
-    Long getMemberId();
-
     String getName();
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm", locale = "en_ZW", timezone = "Africa/Harare")

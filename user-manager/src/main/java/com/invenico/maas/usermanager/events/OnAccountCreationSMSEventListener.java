@@ -34,7 +34,7 @@ public class OnAccountCreationSMSEventListener implements ApplicationListener<On
             return;
         }
 
-        final String message = "Your CBHI account has been activated. Here are your account credentials. " +
+        final String message = "Your CHEF account has been activated. Here are your account credentials. " +
                 "Username " + event.getUsername() + " Password " + event.getPassword() +
                 ". For your security, please change this password after you log in.";
 

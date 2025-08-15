@@ -1,6 +1,8 @@
 package com.invenico.maas.members.repository;
 
 import com.invenico.maas.commons.jpa.BaseRepository;
+import com.invenico.maas.members.dto.response.ClinicDashboardStatsDTO;
+import com.invenico.maas.members.dto.response.MemberDashboardStatsDTO;
 import com.invenico.maas.members.enums.Relationship;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.usermanager.model.User;
@@ -63,4 +65,41 @@ public interface MemberRepository extends BaseRepository<Member> {
     @Query(value = "select m from Member m where m.status ='ACTIVE'",
     countQuery = "select count(m.id) from Member m where m.status ='ACTIVE'")
     Page<Member> findAllActiveMembers(Pageable pageRequest);
+
+    boolean existsByMobileNumber(String mobileNumber);
+
+    boolean existsByMemberNumber(String memberNumber);
+
+    @Query("SELECT COUNT(m.id) FROM Member m where m.householdHead is null and m.relationship ='SELF'")
+    long countAll();
+
+    @Query(value = "select m.id from member m where m.member_number=:memberNumber", nativeQuery = true)
+    Long findMemberIdByMemberNumber(@Param("memberNumber") String memberNumber);
+
+    @Query(value = "SELECT COUNT(m.id) FROM member m WHERE m.household_head_id IS NULL and m.relationship = 'SELF' and m.service_provider_id = :providerId", nativeQuery = true)
+    long countByProvider(@Param("providerId") Long providerId);
+
+    @Query(value = "SELECT COUNT(m.id) FROM member m WHERE m.household_head_id IS NULL and m.relationship = 'SELF' and m.service_provider_id = :providerId AND m.status = 'ACTIVE'", nativeQuery = true)
+    long countActiveByProvider(@Param("providerId") Long providerId);
+
+    @Query(value = """
+        SELECT
+            COALESCE(d.dependants, 0) AS numberOfDependants,
+            COALESCE(v.visits, 0) AS numberOfVisits,
+            COALESCE(i.pending_invoices, 0) AS pendingInvoices
+        FROM
+            (SELECT COUNT(*) AS dependants
+             FROM member
+             WHERE household_head_id = :memberId) d
+        CROSS JOIN
+            (SELECT COUNT(*) AS visits
+             FROM clinic_visit
+             WHERE member_id = :memberId) v
+        CROSS JOIN
+            (SELECT COUNT(*) AS pending_invoices
+             FROM invoice
+             WHERE member_id = :memberId
+               AND status in ('PAYMENT_FAILED', 'UNPAID')) i
+        """, nativeQuery = true)
+    MemberDashboardStatsDTO getMemberDashboardStats(@Param("memberId") Long memberId);
 }

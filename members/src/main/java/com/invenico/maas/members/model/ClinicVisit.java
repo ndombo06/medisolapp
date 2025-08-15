@@ -11,6 +11,13 @@ import java.time.LocalDateTime;
 @EqualsAndHashCode(callSuper = true)
 @Entity
 @Data
+@Table(indexes = {
+        @Index(name = "idx_clinic_visit_member_id", columnList = "member_id"),
+        @Index(name = "idx_clinic_visit_created_date", columnList = "createdDate"),
+        @Index(name = "idx_clinic_visit_id", columnList = "id"),
+        @Index(name = "idx_clinic_visit_service_provider_id", columnList = "service_provider_id"),
+        @Index(name = "idx_clinic_visit_biometric_auth", columnList = "biometric_auth")
+})
 public class ClinicVisit extends AbstractAuditingEntity {
 
     @Id
@@ -22,17 +29,17 @@ public class ClinicVisit extends AbstractAuditingEntity {
     @Lob
     private String reason;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id", nullable = false)
     private Member member;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "service_provider_id", nullable = false)
     private ServiceProvider serviceProvider;
 
     private int visitNumber;
 
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "biometric_auth", unique = true, nullable = false)
     private BiometricAuth biometricAuth;
 }

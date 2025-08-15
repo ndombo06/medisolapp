@@ -129,7 +129,6 @@ public class FakerPopulationService {
         u.setVerified(true);
         u.setAccountNonLocked(true);
         u.setServiceProviderId(provider.getId());
-        u.setMemberId(member.getId());
         u.setGroup(group);
         return u;
     }

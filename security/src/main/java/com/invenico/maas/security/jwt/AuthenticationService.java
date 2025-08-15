@@ -1,6 +1,8 @@
 package com.invenico.maas.security.jwt;
 
 import com.invenico.maas.commons.exceptions.AccessDeniedException;
+import com.invenico.maas.usermanager.dto.response.GroupResponse;
+import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.*;
@@ -27,10 +29,7 @@ public class AuthenticationService {
 
             authenticate(request.getLogin(), request.getPassword());
 
-            final String token = jwtTokenService.generateToken(user);
-            accessTokenService.storeToken(user.getUsername(), token);
-
-            return buildResponse(user, token);
+            return generateAccessToken(user);
 
         } catch (Exception e) {
             throw new AccessDeniedException("Invalid username or password");
@@ -49,16 +48,21 @@ public class AuthenticationService {
         }
     }
 
-    private AuthenticationResponse buildResponse(User user, String token) {
+    public AuthenticationResponse generateAccessToken(final User user) {
+        final String token = jwtTokenService.generateToken(user);
+        accessTokenService.storeToken(user.getUsername(), token);
+
+        final Group group = user.getGroup();
+
         return AuthenticationResponse.builder()
                 .username(user.getUsername())
                 .email(user.getEmail())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
-                .enabled(user.isEnabled())
-                .group(user.getGroup())
+                .group(new GroupResponse(group.getId(), group.getName(), group.getDescription()))
                 .serviceProviderId(user.getServiceProviderId())
                 .accessToken(token)
+                .forcePasswordChange(user.isPasswordGenerated())
                 .build();
     }
 }

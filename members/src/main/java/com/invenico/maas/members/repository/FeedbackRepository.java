@@ -11,6 +11,6 @@ import java.util.Optional;
 public interface FeedbackRepository extends BaseRepository<Feedback> {
     Optional<Feedback> findByReference(String reference);
 
-    @Query("select f from Feedback f where f.memberNumber =:memberNumber")
+    @Query("select f from Feedback f where f.memberNumber =:memberNumber order by f.id desc")
     List<Feedback> findAllByMemberNumber(@Param("memberNumber") String memberNumber);
 }
