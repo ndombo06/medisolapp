@@ -160,7 +160,7 @@ public class PaymentServiceImpl implements PaymentService {
         validate(request);
 
         final Member member = memberService.findById(request.getMemberId());
-        if (member.getStatus() != MemberStatus.PAYMENT_PENDING) {
+        if (member.getStatus() != MemberStatus.INACTIVE) {
             throw new InvalidRequestException(String.format(
                     "Membership in status %s cannot make registration payment",
                     member.getStatus()));
