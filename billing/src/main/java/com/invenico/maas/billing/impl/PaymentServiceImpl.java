@@ -45,6 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -256,7 +257,7 @@ public class PaymentServiceImpl implements PaymentService {
                         "Payment not found for reference: " + response.getOrderReference()
                 ));
 
-        final PaymentStatus newStatus = getPaymentStatus(response);
+        final PaymentStatus newStatus = getPaymentStatus(response, payment);
 
         payment.setGatewayTransactionStatus(response.getStatus());
         payment.setGatewayTransactionReference(response.getReference());
@@ -288,13 +289,22 @@ public class PaymentServiceImpl implements PaymentService {
         }
     }
 
-    private static PaymentStatus getPaymentStatus(PaymentStatusResponse response) {
+    static boolean isOlderThan30Minutes(Date createDate) {
+        long thirtyMinutesInMillis = 30 * 60 * 1000;
+        return System.currentTimeMillis() - createDate.getTime() > thirtyMinutesInMillis;
+    }
+
+    private static PaymentStatus getPaymentStatus(PaymentStatusResponse response, Payment payment) {
 
         if ("PAID".equalsIgnoreCase(response.getStatus())) {
             return SUCCESS;
         }
         try {
-            return PaymentStatus.valueOf(response.getStatus());
+            final PaymentStatus paymentStatus = PaymentStatus.valueOf(response.getStatus());
+            if (PENDING == paymentStatus && isOlderThan30Minutes(payment.getCreatedDate())) {
+                return FAILED;
+            }
+            return paymentStatus;
         } catch (Exception e) {
             log.error("Payment status error: {}", e.getMessage());
             return PaymentStatus.FAILED;
