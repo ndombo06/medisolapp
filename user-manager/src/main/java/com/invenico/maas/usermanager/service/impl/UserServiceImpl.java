@@ -473,7 +473,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
 
         final User user = setPassword(updatePasswordCommand);
 
-        user.setEnforcePasswordChange(false);
+        user.setPasswordGenerated(false);
 
         return userRepository.save(user);
     }

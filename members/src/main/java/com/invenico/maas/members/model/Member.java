@@ -5,6 +5,7 @@ import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.enums.Relationship;
+import com.invenico.maas.members.helpers.MemberStatusConverter;
 import com.invenico.maas.usermanager.model.User;
 import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
@@ -104,7 +105,7 @@ public class Member extends AbstractAuditingEntity {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDate nextBillingDate;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = MemberStatusConverter.class)
     private MemberStatus status;
 
     @Embedded
