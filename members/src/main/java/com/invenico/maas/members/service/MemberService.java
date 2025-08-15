@@ -4,7 +4,6 @@ import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.*;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
-import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.model.Member;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -25,8 +24,6 @@ public interface MemberService {
     List<Member> findAllMembersByPlanId(Long planId);
 
     void saveAll(List<Member> memberList);
-
-    List<MemberWaitingPeriodResponse> findBenefitsWaitingPeriods(Long memberId);
 
     MemberResponse createMember(CreateMemberRequest request);
 

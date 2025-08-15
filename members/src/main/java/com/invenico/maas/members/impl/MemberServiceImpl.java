@@ -20,7 +20,6 @@ import com.invenico.maas.members.mappers.MemberMapper;
 import com.invenico.maas.members.model.*;
 import com.invenico.maas.members.repository.AgentRepository;
 import com.invenico.maas.members.repository.MemberRepository;
-import com.invenico.maas.members.repository.MemberWaitingPeriodRepository;
 import com.invenico.maas.members.repository.VendorRepository;
 import com.invenico.maas.members.service.*;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
@@ -64,8 +63,6 @@ public class MemberServiceImpl implements MemberService {
     private final MemberRepository memberRepository;
 
     private final PlanService planService;
-
-    private final MemberWaitingPeriodRepository memberWaitingPeriodRepository;
 
     private final ServiceProviderService serviceProviderService;
 
@@ -448,14 +445,6 @@ public class MemberServiceImpl implements MemberService {
     @Override
     public void saveAll(List<Member> memberList) {
         memberRepository.saveAll(memberList);
-    }
-
-    @Override
-    public List<MemberWaitingPeriodResponse> findBenefitsWaitingPeriods(Long memberId) {
-        return memberWaitingPeriodRepository.findAllByMemberId(memberId)
-                .stream()
-                .map(MemberWaitingPeriodResponse::fromEntity)
-                .toList();
     }
 
     private String generateMemberNumber() {

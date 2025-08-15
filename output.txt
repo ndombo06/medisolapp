@@ -1,1 +1,0 @@
-Invoice(id=1, status=PAID, invoiceFileName=test, subTotal=null, taxAmount=null, taxRate=null, total=null, monthBilled=null)
