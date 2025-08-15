@@ -1,0 +1,21 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="5a6f22a4-b0a1-4f3b-9a7b-5f2a3b8c7d04" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists
+                        indexName="idx_member_fulltext_search"
+                        tableName="member"/>
+            </not>
+        </preConditions>
+
+        <sql>
+            ALTER TABLE member ADD FULLTEXT idx_member_fulltext_search(member_number, id_number,
+                first_name, mobile_number, surname)
+        </sql>
+    </changeSet>
+</databaseChangeLog>
