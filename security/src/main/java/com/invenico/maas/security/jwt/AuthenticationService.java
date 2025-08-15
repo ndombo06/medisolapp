@@ -62,6 +62,7 @@ public class AuthenticationService {
                 .group(new GroupResponse(group.getId(), group.getName(), group.getDescription()))
                 .serviceProviderId(user.getServiceProviderId())
                 .accessToken(token)
+                .forcePasswordChange(user.isEnforcePasswordChange())
                 .build();
     }
 }

@@ -74,6 +74,9 @@ public class User extends BaseEntity implements UserDetails {
     @Column(name = "service_provider_id")
     private Long serviceProviderId;
 
+    @JsonIgnore
+    private boolean enforcePasswordChange;
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         List<GrantedAuthority> grantedAuthorities = new ArrayList<>();
@@ -129,6 +132,7 @@ public class User extends BaseEntity implements UserDetails {
                 .lastName(request.getLastName())
                 .username(request.getUsername().trim())
                 .passwordGenerated(request.isPasswordGenerated())
+                .enforcePasswordChange(request.isPasswordGenerated())
                 .serviceProviderId(request.getServiceProviderId())
                 .enabled(true)
                 .verified(true)

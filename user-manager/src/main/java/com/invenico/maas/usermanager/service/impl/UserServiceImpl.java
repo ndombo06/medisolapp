@@ -297,25 +297,8 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     }
 
     @Override
-    public User changePassword(UpdatePasswordCommand updatePasswordCommand) {
-        validate(updatePasswordCommand);
-
-        if (!updatePasswordCommand.getPassword().equals(updatePasswordCommand.getConfirmPassword())) {
-            throw new InvalidRequestException("Password and confirm password do not match");
-        }
-
-        val oldPassword = updatePasswordCommand.getOldPassword();
-        val password = updatePasswordCommand.getPassword();
-
-        val user = findByUsername(updatePasswordCommand.getUsername());
-
-        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
-            throw new InvalidRequestException("Invalid old password");
-        }
-
-        val newPassword = passwordEncoder.encode(password);
-
-        user.setPassword(newPassword);
+    public User updatePassword(UpdatePasswordCommand updatePasswordCommand) {
+        final User user = setPassword(updatePasswordCommand);
 
         return userRepository.save(user);
     }
@@ -483,5 +466,38 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     @Override
     public Page<UserResponse> findAll(Pageable pageable) {
         return userRepository.findAllUsers(pageable);
+    }
+
+    @Override
+    public User changePassword(UpdatePasswordCommand updatePasswordCommand) {
+
+        final User user = setPassword(updatePasswordCommand);
+
+        user.setEnforcePasswordChange(false);
+
+        return userRepository.save(user);
+    }
+
+    private User setPassword(UpdatePasswordCommand updatePasswordCommand) {
+        validate(updatePasswordCommand);
+
+        if (!updatePasswordCommand.getPassword().equals(updatePasswordCommand.getConfirmPassword())) {
+            throw new InvalidRequestException("Password and confirm password do not match");
+        }
+
+        val oldPassword = updatePasswordCommand.getOldPassword();
+        val password = updatePasswordCommand.getPassword();
+
+        val user = findByUsername(updatePasswordCommand.getUsername());
+
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new InvalidRequestException("Invalid old password");
+        }
+
+        val newPassword = passwordEncoder.encode(password);
+
+        user.setPassword(newPassword);
+
+        return user;
     }
 }

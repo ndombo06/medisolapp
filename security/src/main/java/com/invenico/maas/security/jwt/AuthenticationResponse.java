@@ -27,4 +27,6 @@ public class AuthenticationResponse {
 
     private GroupResponse group;
 
+    private boolean forcePasswordChange;
+
 }
