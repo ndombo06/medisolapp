@@ -1,0 +1,1400 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+       http://www.liquibase.org/xml/ns/dbchangelog
+       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.15.xsd">
+
+    <!-- ============================== -->
+    <!-- access_token                   -->
+    <!-- ============================== -->
+    <changeSet id="3a3e5c7b-7a35-4b9a-9e8b-30b5a0c1f101" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="access_token"/></not>
+        </preConditions>
+
+        <createTable tableName="access_token">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_access_token"/>
+            </column>
+            <column name="created_at" type="DATETIME(6)"/>
+            <column name="token" type="LONGTEXT"/>
+            <column name="username" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="UK_litrh06x2benn6mduj49i3hj8"/>
+            </column>
+        </createTable>
+
+        <!-- Explicit PK index (as requested) -->
+        <createIndex indexName="idx_access_token_pk" tableName="access_token" unique="true">
+            <column name="id"/>
+        </createIndex>
+
+        <!-- Indexes from script -->
+        <createIndex indexName="idx_access_token_id" tableName="access_token">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_access_token_username" tableName="access_token">
+            <column name="username"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- audit                          -->
+    <!-- ============================== -->
+    <changeSet id="0b5c3a41-9f58-4e2a-8d76-7d8abf2e6d02" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="audit"/></not>
+        </preConditions>
+
+        <createTable tableName="audit">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_audit"/>
+            </column>
+            <column name="action_performed" type="TINYTEXT"/>
+            <column name="action_type" type="VARCHAR(255)"/>
+            <column name="arguments" type="LONGTEXT"/>
+            <column name="browser" type="VARCHAR(255)"/>
+            <column name="country" type="VARCHAR(255)"/>
+            <column name="date_created" type="DATETIME(6)"/>
+            <column name="host" type="VARCHAR(255)"/>
+            <column name="operating_system" type="VARCHAR(255)"/>
+            <column name="performed_by" type="VARCHAR(255)"/>
+            <column name="remote_user" type="VARCHAR(255)"/>
+            <column name="resource" type="TINYTEXT"/>
+            <column name="returned_data" type="TINYTEXT"/>
+            <column name="sourceip" type="VARCHAR(255)"/>
+            <column name="time_zone" type="VARCHAR(255)"/>
+            <column name="user_agent" type="VARCHAR(255)"/>
+        </createTable>
+
+        <createIndex indexName="idx_audit_pk" tableName="audit" unique="true">
+            <column name="id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- benefit                        -->
+    <!-- ============================== -->
+    <changeSet id="f0e4b4b9-1a0d-4b7a-9f64-3e2f7a9b1e03" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="benefit"/></not>
+        </preConditions>
+
+        <createTable tableName="benefit">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_benefit"/>
+            </column>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_benefit_pk" tableName="benefit" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_benefit_id" tableName="benefit">
+            <column name="id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- biometric_auth                 -->
+    <!-- ============================== -->
+    <changeSet id="5a6f22a4-b0a1-4f3b-9a7b-5f2a3b8c7d04" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="biometric_auth"/></not>
+        </preConditions>
+
+        <createTable tableName="biometric_auth">
+            <column name="auth_id" type="VARCHAR(255)">
+                <constraints primaryKey="true" primaryKeyName="pk_biometric_auth" nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
+            <column name="data" type="LONGTEXT"/>
+            <column name="indicator" type="VARCHAR(255)"/>
+            <column name="sequence_number" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="VARCHAR(255)"/>
+            <column name="membership_number" type="VARCHAR(255)"/>
+            <column name="used" type="BIT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_biometric_auth_pk" tableName="biometric_auth" unique="true">
+            <column name="auth_id"/>
+        </createIndex>
+        <createIndex indexName="idx_biometric_auth_authId" tableName="biometric_auth">
+            <column name="auth_id"/>
+        </createIndex>
+        <createIndex indexName="idx_biometric_auth_used" tableName="biometric_auth">
+            <column name="used"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- feedbacks                      -->
+    <!-- ============================== -->
+    <changeSet id="e7b6e9e2-2df7-4a9c-9f5a-0d0e3a9a6f05" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="feedbacks"/></not>
+        </preConditions>
+
+        <createTable tableName="feedbacks">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_feedbacks"/>
+            </column>
+            <column name="description" type="VARCHAR(1000)"/>
+            <column name="member_name" type="VARCHAR(255)"/>
+            <column name="member_number" type="VARCHAR(255)"/>
+            <column name="reference" type="VARCHAR(255)">
+                <constraints unique="true" uniqueConstraintName="idx_feedbacks_reference"/>
+            </column>
+            <column name="service_provider_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="service_provider_name" type="VARCHAR(255)"/>
+            <column name="status" type="VARCHAR(255)"/>
+            <column name="submitted_at" type="DATETIME(6)"/>
+            <column name="type" type="VARCHAR(255)"/>
+            <column name="visit_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_feedbacks_pk" tableName="feedbacks" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_feedbacks_id" tableName="feedbacks">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_feedbacks_member_number" tableName="feedbacks">
+            <column name="member_number"/>
+        </createIndex>
+        <createIndex indexName="idx_feedbacks_service_provider_id" tableName="feedbacks">
+            <column name="service_provider_id"/>
+        </createIndex>
+        <createIndex indexName="idx_feedbacks_submitted_at" tableName="feedbacks">
+            <column name="submitted_at"/>
+        </createIndex>
+        <createIndex indexName="idx_feedbacks_type" tableName="feedbacks">
+            <column name="type"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- feedback_messages              -->
+    <!-- ============================== -->
+    <changeSet id="a2d4f9a1-3b7c-43c6-8f5f-9f4a1a9c8d06" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <not><tableExists tableName="feedback_messages"/></not>
+                <tableExists tableName="feedbacks"/>
+            </and>
+        </preConditions>
+
+        <createTable tableName="feedback_messages">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_feedback_messages"/>
+            </column>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
+            <column name="message" type="TEXT"/>
+            <column name="sender_id" type="VARCHAR(255)"/>
+            <column name="sender_role" type="VARCHAR(255)"/>
+            <column name="sent_at" type="DATETIME(6)"/>
+            <column name="username" type="VARCHAR(255)"/>
+            <column name="feedback_id" type="BIGINT"/>
+        </createTable>
+
+        <createIndex indexName="idx_feedback_messages_pk" tableName="feedback_messages" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_feedback_messages_feedback_id" tableName="feedback_messages">
+            <column name="feedback_id"/>
+        </createIndex>
+        <createIndex indexName="idx_feedback_messages_id" tableName="feedback_messages">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_feedback_messages_sentAt" tableName="feedback_messages">
+            <column name="sent_at"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+                baseTableName="feedback_messages"
+                baseColumnNames="feedback_id"
+                constraintName="FKdsbsyokyoki2dtetd2y65889f"
+                referencedTableName="feedbacks"
+                referencedColumnNames="id"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- integration_details            -->
+    <!-- ============================== -->
+    <changeSet id="c7c4a6e2-6d8a-4c5c-8a4c-1e8d2a5b7c07" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="integration_details"/></not>
+        </preConditions>
+
+        <createTable tableName="integration_details">
+            <column name="id" type="VARCHAR(255)">
+                <constraints primaryKey="true" primaryKeyName="pk_integration_details" nullable="false"/>
+            </column>
+            <column name="api_key" type="VARCHAR(255)"/>
+            <column name="api_secret" type="VARCHAR(255)"/>
+            <column name="service_provider_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_integration_details_pk" tableName="integration_details" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_integration_details_id" tableName="integration_details">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_integration_details_service_provider_id" tableName="integration_details">
+            <column name="service_provider_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- member_biometrics              -->
+    <!-- ============================== -->
+    <changeSet id="7b5f1c2d-4b6a-4f4a-9a9a-0f1a2b3c4d08" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="member_biometrics"/></not>
+        </preConditions>
+
+        <createTable tableName="member_biometrics">
+            <column name="id" type="VARCHAR(255)">
+                <constraints primaryKey="true" primaryKeyName="pk_member_biometrics" nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
+            <column name="data" type="LONGTEXT"/>
+            <column name="indicator" type="VARCHAR(255)"/>
+            <column name="member_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sequence_number" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="VARCHAR(255)"/>
+        </createTable>
+
+        <createIndex indexName="idx_member_biometrics_pk" tableName="member_biometrics" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_member_biometrics_created_date" tableName="member_biometrics">
+            <column name="created_date"/>
+        </createIndex>
+        <createIndex indexName="idx_member_biometrics_id" tableName="member_biometrics">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_member_biometrics_indicator" tableName="member_biometrics">
+            <column name="indicator"/>
+        </createIndex>
+        <createIndex indexName="idx_member_biometrics_member_id" tableName="member_biometrics">
+            <column name="member_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- member_seq                     -->
+    <!-- ============================== -->
+    <changeSet id="d1a0b3c4-5e6f-7a8b-9c0d-1e2f3a4b5c09" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="member_seq"/></not>
+        </preConditions>
+
+        <createTable tableName="member_seq">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_member_seq"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_member_seq_pk" tableName="member_seq" unique="true">
+            <column name="id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- permission                     -->
+    <!-- ============================== -->
+    <changeSet id="b4c3d2e1-0f9e-4a8b-8c7d-6e5f4a3b2c10" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="permission"/></not>
+        </preConditions>
+
+        <createTable tableName="permission">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_permission"/>
+            </column>
+            <column name="authority" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="category" type="VARCHAR(255)"/>
+            <column name="description" type="TINYTEXT"/>
+        </createTable>
+
+        <createIndex indexName="idx_permission_pk" tableName="permission" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_permission_authority" tableName="permission">
+            <column name="authority"/>
+        </createIndex>
+        <createIndex indexName="idx_permission_id" tableName="permission">
+            <column name="id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- plan                           -->
+    <!-- ============================== -->
+    <changeSet id="e2f1a0b9-c8d7-46e5-b4a3-21d0cfe1ab11" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="plan"/></not>
+        </preConditions>
+
+        <createTable tableName="plan">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_plan"/>
+            </column>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
+            <column name="billing_cycle" type="VARCHAR(255)"/>
+            <column name="currency" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="price" type="DECIMAL(38,2)"/>
+            <column name="visit_limit" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint tableName="plan" columnNames="currency,name" constraintName="UKdr24wr6iyotsdk00h08l2l2a0"/>
+
+        <createIndex indexName="idx_plan_pk" tableName="plan" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_plan_currency" tableName="plan">
+            <column name="currency"/>
+        </createIndex>
+        <createIndex indexName="idx_plan_id" tableName="plan">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_plan_name" tableName="plan">
+            <column name="name"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- plan_benefit (join)            -->
+    <!-- ============================== -->
+    <changeSet id="1f0e9d8c-7b6a-45a4-93b2-1a0f9e8d7c12" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <not><tableExists tableName="plan_benefit"/></not>
+                <tableExists tableName="plan"/>
+                <tableExists tableName="benefit"/>
+            </and>
+        </preConditions>
+
+        <createTable tableName="plan_benefit">
+            <column name="benefit_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="plan_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey tableName="plan_benefit" columnNames="benefit_id,plan_id" constraintName="pk_plan_benefit"/>
+
+        <createIndex indexName="idx_plan_benefit_pk" tableName="plan_benefit" unique="true">
+            <column name="benefit_id"/><column name="plan_id"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+                baseTableName="plan_benefit" baseColumnNames="plan_id"
+                referencedTableName="plan" referencedColumnNames="id"
+                constraintName="FK44aybkbvr3mjfoann2xx7cl58"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+
+        <addForeignKeyConstraint
+                baseTableName="plan_benefit" baseColumnNames="benefit_id"
+                referencedTableName="benefit" referencedColumnNames="id"
+                constraintName="FKr9xcpg05g0ep10gdfbsjlqdwx"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- system_config                  -->
+    <!-- ============================== -->
+    <changeSet id="8c7d6e5f-4a3b-2c1d-0e9f-8a7b6c5d4e13" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="system_config"/></not>
+        </preConditions>
+
+        <createTable tableName="system_config">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_system_config"/>
+            </column>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
+            <column name="parameter" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="UK_b113gae5ouvqid06i8e1ff6cw"/>
+            </column>
+            <column name="value" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_system_config_pk" tableName="system_config" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_system_config_created_date" tableName="system_config">
+            <column name="created_date"/>
+        </createIndex>
+        <createIndex indexName="idx_system_config_id" tableName="system_config">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_system_config_parameter" tableName="system_config">
+            <column name="parameter"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- user_group                     -->
+    <!-- ============================== -->
+    <changeSet id="6d5c4b3a-2918-47c6-8b5a-7c6d5e4f3a14" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="user_group"/></not>
+        </preConditions>
+
+        <createTable tableName="user_group">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_user_group"/>
+            </column>
+            <column name="date_created" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_modified" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted" type="BIT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TINYTEXT"/>
+            <column name="name" type="VARCHAR(255)"/>
+        </createTable>
+
+        <addUniqueConstraint tableName="user_group" columnNames="name" constraintName="UK_kas9w8ead0ska5n3csefp2bpp"/>
+
+        <createIndex indexName="idx_user_group_pk" tableName="user_group" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_user_group_date_created" tableName="user_group">
+            <column name="date_created"/>
+        </createIndex>
+        <createIndex indexName="idx_user_group_id" tableName="user_group">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_user_group_name" tableName="user_group">
+            <column name="name"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- permission_group               -->
+    <!-- ============================== -->
+    <changeSet id="4f3e2d1c-0b9a-48c7-8d6e-5f4a3b2c1d15" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <not><tableExists tableName="permission_group"/></not>
+                <tableExists tableName="permission"/>
+                <tableExists tableName="user_group"/>
+            </and>
+        </preConditions>
+
+        <createTable tableName="permission_group">
+            <column name="group_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="permission_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_permission_group_group_id" tableName="permission_group">
+            <column name="group_id"/>
+        </createIndex>
+        <createIndex indexName="idx_permission_group_permission_id" tableName="permission_group">
+            <column name="permission_id"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+                baseTableName="permission_group" baseColumnNames="permission_id"
+                referencedTableName="permission" referencedColumnNames="id"
+                constraintName="FKcn775l61gpimtyac31up3vbg5"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+
+        <addForeignKeyConstraint
+                baseTableName="permission_group" baseColumnNames="group_id"
+                referencedTableName="user_group" referencedColumnNames="id"
+                constraintName="F Kevmnf071dxatipfymoohrph11"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- user                            -->
+    <!-- ============================== -->
+    <changeSet id="a8a7b6c5-d4e3-42f1-9a80-b7c6d5e4f316" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <not><tableExists tableName="user"/></not>
+                <tableExists tableName="user_group"/>
+            </and>
+        </preConditions>
+
+        <createTable tableName="user">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_user"/>
+            </column>
+            <column name="date_created" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_modified" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted" type="BIT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="account_non_locked" type="BIT"/>
+            <column name="email" type="VARCHAR(255)"/>
+            <column name="enabled" type="BIT"/>
+            <column name="first_name" type="VARCHAR(255)"/>
+            <column name="last_name" type="VARCHAR(255)"/>
+            <column name="password" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="password_generated" type="BIT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="service_provider_id" type="BIGINT"/>
+            <column name="username" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="UK_sb8bbouer5wak8vyiiy4pf2bx"/>
+            </column>
+            <column name="verified" type="BIT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="group_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_user_pk" tableName="user" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_user_date_created" tableName="user">
+            <column name="date_created"/>
+        </createIndex>
+        <createIndex indexName="idx_user_email" tableName="user">
+            <column name="email"/>
+        </createIndex>
+        <createIndex indexName="idx_user_group_id" tableName="user">
+            <column name="group_id"/>
+        </createIndex>
+        <createIndex indexName="idx_user_id" tableName="user">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_user_service_provider_id" tableName="user">
+            <column name="service_provider_id"/>
+        </createIndex>
+        <createIndex indexName="idx_user_username" tableName="user">
+            <column name="username"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+                baseTableName="user" baseColumnNames="group_id"
+                referencedTableName="user_group" referencedColumnNames="id"
+                constraintName="FK_user_group"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- service_provider               -->
+    <!-- ============================== -->
+    <changeSet id="c1b2a3d4-e5f6-47a8-9b0c-d1e2f3a4b517" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <not><tableExists tableName="service_provider"/></not>
+                <tableExists tableName="user"/>
+            </and>
+        </preConditions>
+
+        <createTable tableName="service_provider">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_service_provider"/>
+            </column>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
+            <column name="ah_foz" type="VARCHAR(255)"/>
+            <column name="email" type="VARCHAR(255)"/>
+            <column name="mobile_number" type="VARCHAR(16)"/>
+            <column name="name" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="physical_address_city" type="VARCHAR(255)"/>
+            <column name="physical_address_street" type="VARCHAR(255)"/>
+            <column name="physical_address_suburb" type="VARCHAR(255)"/>
+            <column name="postal_address_city" type="VARCHAR(255)"/>
+            <column name="postal_address_street" type="VARCHAR(255)"/>
+            <column name="postal_address_suburb" type="VARCHAR(255)"/>
+            <column name="type" type="VARCHAR(255)"/>
+            <column name="speciality" type="VARCHAR(255)"/>
+            <column name="telephone_number" type="VARCHAR(16)"/>
+            <column name="user_id" type="BIGINT"/>
+        </createTable>
+
+        <addUniqueConstraint tableName="service_provider" columnNames="user_id" constraintName="UK_mdml3t139l6kfghvw3ha5sqd0"/>
+
+        <createIndex indexName="idx_service_provider_pk" tableName="service_provider" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_service_provider_created_date" tableName="service_provider">
+            <column name="created_date"/>
+        </createIndex>
+        <createIndex indexName="idx_service_provider_id" tableName="service_provider">
+            <column name="id"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+                baseTableName="service_provider" baseColumnNames="user_id"
+                referencedTableName="user" referencedColumnNames="id"
+                constraintName="FKn8ubq09rtfj4ngj39s07bv5w4"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- agent                          -->
+    <!-- ============================== -->
+    <changeSet id="f5e4d3c2-b1a0-49fe-8d7c-6e5f4a3b2c18" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <not><tableExists tableName="agent"/></not>
+                <tableExists tableName="user"/>
+                <tableExists tableName="service_provider"/>
+            </and>
+        </preConditions>
+
+        <createTable tableName="agent">
+            <column name="id" type="VARCHAR(255)">
+                <constraints primaryKey="true" primaryKeyName="pk_agent" nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
+            <column name="city" type="VARCHAR(255)"/>
+            <column name="street" type="VARCHAR(255)"/>
+            <column name="suburb" type="VARCHAR(255)"/>
+            <column name="reason" type="TEXT"/>
+            <column name="status" type="VARCHAR(255)"/>
+            <column name="service_provider_id" type="BIGINT"/>
+            <column name="user_id" type="BIGINT"/>
+        </createTable>
+
+        <addUniqueConstraint tableName="agent" columnNames="user_id" constraintName="UK_1cnslwhtfglbvv3mxvlakf258"/>
+
+        <createIndex indexName="idx_agent_pk" tableName="agent" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_agent_created_date" tableName="agent">
+            <column name="created_date"/>
+        </createIndex>
+        <createIndex indexName="idx_agent_id" tableName="agent">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_agent_service_provider_id" tableName="agent">
+            <column name="service_provider_id"/>
+        </createIndex>
+        <createIndex indexName="idx_agent_user_id" tableName="agent">
+            <column name="user_id"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+                baseTableName="agent" baseColumnNames="user_id"
+                referencedTableName="user" referencedColumnNames="id"
+                constraintName="FKneqbqf7p5lfvciwroct25kasc"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+
+        <addForeignKeyConstraint
+                baseTableName="agent" baseColumnNames="service_provider_id"
+                referencedTableName="service_provider" referencedColumnNames="id"
+                constraintName="FKq38uybi1ml0qsos390psdw3xj"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- member                         -->
+    <!-- ============================== -->
+    <changeSet id="1a2b3c4d-5e6f-47a8-9b0c-d1e2f3a4b619" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <not><tableExists tableName="member"/></not>
+                <tableExists tableName="service_provider"/>
+                <tableExists tableName="agent"/>
+                <tableExists tableName="plan"/>
+                <tableExists tableName="user"/>
+            </and>
+        </preConditions>
+
+        <createTable tableName="member">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_member"/>
+            </column>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
+            <column name="deceased_date" type="DATE"/>
+            <column name="dob" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(255)"/>
+            <column name="first_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="gender" type="TINYINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_back_image_file_name" type="VARCHAR(255)"/>
+            <column name="id_front_image_file_name" type="VARCHAR(255)"/>
+            <column name="id_number" type="VARCHAR(16)"/>
+            <column name="join_date" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_reset_date" type="DATE"/>
+            <column name="member_image_file_name" type="VARCHAR(255)"/>
+            <column name="member_number" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="UK_pcibn0qh07jfgav7waltdysgc"/>
+            </column>
+            <column name="mobile_number" type="VARCHAR(255)"/>
+            <column name="next_billing_date" type="DATE"/>
+            <column name="physical_address_city" type="VARCHAR(255)"/>
+            <column name="physical_address_street" type="VARCHAR(255)"/>
+            <column name="physical_address_suburb" type="VARCHAR(255)"/>
+            <column name="pre_existing_condition" type="BIT"/>
+            <column name="relationship" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="remaining_visits" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(255)"/>
+            <column name="surname" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reason_for_termination" type="VARCHAR(255)"/>
+            <column name="termination_date" type="DATE"/>
+            <column name="upgrade_date" type="DATE"/>
+            <column name="upgraded_from_dependent" type="BIT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="agent_id" type="VARCHAR(255)"/>
+            <column name="household_head_id" type="BIGINT"/>
+            <column name="plan_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="service_provider_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="BIGINT"/>
+        </createTable>
+
+        <addUniqueConstraint tableName="member" columnNames="user_id" constraintName="UK_a9bw6sk85ykh4bacjpu0ju5f6"/>
+
+        <createIndex indexName="idx_member_pk" tableName="member" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_member_agent_id" tableName="member">
+            <column name="agent_id"/>
+        </createIndex>
+        <createIndex indexName="idx_member_created_date" tableName="member">
+            <column name="created_date"/>
+        </createIndex>
+        <createIndex indexName="idx_member_first_name" tableName="member">
+            <column name="first_name"/>
+        </createIndex>
+        <createIndex indexName="idx_member_household_head_id" tableName="member">
+            <column name="household_head_id"/>
+        </createIndex>
+        <createIndex indexName="idx_member_id" tableName="member">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_member_id_number" tableName="member">
+            <column name="id_number"/>
+        </createIndex>
+        <createIndex indexName="idx_member_member_number" tableName="member">
+            <column name="member_number"/>
+        </createIndex>
+        <createIndex indexName="idx_member_mobile_number" tableName="member">
+            <column name="mobile_number"/>
+        </createIndex>
+        <createIndex indexName="idx_member_plan_id" tableName="member">
+            <column name="plan_id"/>
+        </createIndex>
+        <createIndex indexName="idx_member_relationship" tableName="member">
+            <column name="relationship"/>
+        </createIndex>
+        <createIndex indexName="idx_member_service_provider_id" tableName="member">
+            <column name="service_provider_id"/>
+        </createIndex>
+        <createIndex indexName="idx_member_status" tableName="member">
+            <column name="status"/>
+        </createIndex>
+        <createIndex indexName="idx_member_surname" tableName="member">
+            <column name="surname"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+                baseTableName="member" baseColumnNames="service_provider_id"
+                referencedTableName="service_provider" referencedColumnNames="id"
+                constraintName="FK2e532dpey92vgc7o5vgb12tjr"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+
+        <addForeignKeyConstraint
+                baseTableName="member" baseColumnNames="agent_id"
+                referencedTableName="agent" referencedColumnNames="id"
+                constraintName="FK5f204b8003wm0g1vkiy1ib5l4"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+
+        <addForeignKeyConstraint
+                baseTableName="member" baseColumnNames="household_head_id"
+                referencedTableName="member" referencedColumnNames="id"
+                constraintName="FKfce72fknruch77hoa3gv01biv"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+
+        <addForeignKeyConstraint
+                baseTableName="member" baseColumnNames="plan_id"
+                referencedTableName="plan" referencedColumnNames="id"
+                constraintName="FKoii07qtxwpyuraw6fu0ojs03"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+
+        <addForeignKeyConstraint
+                baseTableName="member" baseColumnNames="user_id"
+                referencedTableName="user" referencedColumnNames="id"
+                constraintName="FKswb523yn1xw3806ojrfpcyadl"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- clinic_visit                   -->
+    <!-- ============================== -->
+    <changeSet id="2b3c4d5e-6f70-41a8-9b0c-d1e2f3a4b71a" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <not><tableExists tableName="clinic_visit"/></not>
+                <tableExists tableName="service_provider"/>
+                <tableExists tableName="biometric_auth"/>
+                <tableExists tableName="member"/>
+            </and>
+        </preConditions>
+
+        <createTable tableName="clinic_visit">
+            <column name="id" type="VARCHAR(255)">
+                <constraints primaryKey="true" primaryKeyName="pk_clinic_visit" nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
+            <column name="reason" type="TINYTEXT"/>
+            <column name="visit_date" type="DATETIME(6)"/>
+            <column name="visit_number" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="biometric_auth" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="UK_jusbavxao534pfgj5e8ynrtd8"/>
+            </column>
+            <column name="member_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="service_provider_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_clinic_visit_pk" tableName="clinic_visit" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_clinic_visit_biometric_auth" tableName="clinic_visit">
+            <column name="biometric_auth"/>
+        </createIndex>
+        <createIndex indexName="idx_clinic_visit_created_date" tableName="clinic_visit">
+            <column name="created_date"/>
+        </createIndex>
+        <createIndex indexName="idx_clinic_visit_id" tableName="clinic_visit">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_clinic_visit_member_id" tableName="clinic_visit">
+            <column name="member_id"/>
+        </createIndex>
+        <createIndex indexName="idx_clinic_visit_service_provider_id" tableName="clinic_visit">
+            <column name="service_provider_id"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+                baseTableName="clinic_visit" baseColumnNames="service_provider_id"
+                referencedTableName="service_provider" referencedColumnNames="id"
+                constraintName="FKhanfm0cvdxoh2anvfddxgjna6"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+
+        <addForeignKeyConstraint
+                baseTableName="clinic_visit" baseColumnNames="biometric_auth"
+                referencedTableName="biometric_auth" referencedColumnNames="auth_id"
+                constraintName="FKmb6mv4y776el6j5lokbxgraui"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+
+        <addForeignKeyConstraint
+                baseTableName="clinic_visit" baseColumnNames="member_id"
+                referencedTableName="member" referencedColumnNames="id"
+                constraintName="FKsougnc2al8b7wqgrnmheeg2sv"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- invoice                        -->
+    <!-- ============================== -->
+    <changeSet id="3c4d5e6f-7081-42a8-9b0c-d1e2f3a4b81b" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <not><tableExists tableName="invoice"/></not>
+                <tableExists tableName="member"/>
+            </and>
+        </preConditions>
+
+        <createTable tableName="invoice">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_invoice"/>
+            </column>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
+            <column name="amount" type="DECIMAL(38,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="billed_to" type="VARCHAR(255)"/>
+            <column name="currency" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="due_date" type="DATE"/>
+            <column name="email" type="VARCHAR(255)"/>
+            <column name="invoice_number" type="VARCHAR(255)"/>
+            <column name="invoice_type" type="VARCHAR(255)"/>
+            <column name="invoicing_date" type="DATE"/>
+            <column name="member_name" type="VARCHAR(255)"/>
+            <column name="member_number" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="period_billed" type="VARCHAR(255)"/>
+            <column name="plan_name" type="VARCHAR(255)"/>
+            <column name="status" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tax_amount" type="DECIMAL(38,2)"/>
+            <column name="tax_rate" type="DECIMAL(38,2)"/>
+            <column name="total" type="DECIMAL(38,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="member_id" type="BIGINT"/>
+        </createTable>
+
+        <createIndex indexName="idx_invoice_pk" tableName="invoice" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_invoice_created_date" tableName="invoice">
+            <column name="created_date"/>
+        </createIndex>
+        <createIndex indexName="idx_invoice_id" tableName="invoice">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_invoice_invoice_number" tableName="invoice">
+            <column name="invoice_number"/>
+        </createIndex>
+        <createIndex indexName="idx_invoice_invoice_type" tableName="invoice">
+            <column name="invoice_type"/>
+        </createIndex>
+        <createIndex indexName="idx_invoice_member_id" tableName="invoice">
+            <column name="member_id"/>
+        </createIndex>
+        <createIndex indexName="idx_invoice_member_number" tableName="invoice">
+            <column name="member_number"/>
+        </createIndex>
+        <createIndex indexName="idx_invoice_period_billed" tableName="invoice">
+            <column name="period_billed"/>
+        </createIndex>
+        <createIndex indexName="idx_invoice_status" tableName="invoice">
+            <column name="status"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+                baseTableName="invoice" baseColumnNames="member_id"
+                referencedTableName="member" referencedColumnNames="id"
+                constraintName="FK9mgjds63m99hhuwk66k3lyxq5"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- payment                        -->
+    <!-- ============================== -->
+    <changeSet id="4d5e6f70-8192-43a8-9b0c-d1e2f3a4b91c" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <not><tableExists tableName="payment"/></not>
+                <tableExists tableName="member"/>
+                <tableExists tableName="invoice"/>
+            </and>
+        </preConditions>
+
+        <createTable tableName="payment">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_payment"/>
+            </column>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
+            <column name="amount" type="DECIMAL(38,2)"/>
+            <column name="currency" type="VARCHAR(255)"/>
+            <column name="gateway_response_code" type="VARCHAR(255)"/>
+            <column name="gateway_response_message" type="VARCHAR(255)"/>
+            <column name="gateway_transaction_reference" type="VARCHAR(255)"/>
+            <column name="gateway_transaction_status" type="VARCHAR(255)"/>
+            <column name="payment_date" type="DATE"/>
+            <column name="payment_method" type="VARCHAR(255)"/>
+            <column name="payment_status" type="VARCHAR(255)"/>
+            <column name="payment_type" type="VARCHAR(255)"/>
+            <column name="payment_url" type="TINYTEXT"/>
+            <column name="service_provider_id" type="BIGINT"/>
+            <column name="transaction_reference" type="VARCHAR(255)"/>
+            <column name="vendor_id" type="VARCHAR(255)"/>
+            <column name="vendor_name" type="VARCHAR(255)"/>
+            <column name="invoice_id" type="BIGINT"/>
+            <column name="member_id" type="BIGINT"/>
+        </createTable>
+
+        <createIndex indexName="idx_payment_pk" tableName="payment" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_payment_created_date" tableName="payment">
+            <column name="created_date"/>
+        </createIndex>
+        <createIndex indexName="idx_payment_id" tableName="payment">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_payment_invoice_id" tableName="payment">
+            <column name="invoice_id"/>
+        </createIndex>
+        <createIndex indexName="idx_payment_member_id" tableName="payment">
+            <column name="member_id"/>
+        </createIndex>
+        <createIndex indexName="idx_payment_payment_status" tableName="payment">
+            <column name="payment_status"/>
+        </createIndex>
+        <createIndex indexName="idx_payment_service_provider_id" tableName="payment">
+            <column name="service_provider_id"/>
+        </createIndex>
+        <createIndex indexName="idx_payment_transaction_reference" tableName="payment">
+            <column name="transaction_reference"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+                baseTableName="payment" baseColumnNames="member_id"
+                referencedTableName="member" referencedColumnNames="id"
+                constraintName="FK4pswry4r5sx6j57cdeulh1hx8"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+
+        <addForeignKeyConstraint
+                baseTableName="payment" baseColumnNames="invoice_id"
+                referencedTableName="invoice" referencedColumnNames="id"
+                constraintName="FKsb24p8f52refbb80qwp4gem9n"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- plan_history                   -->
+    <!-- ============================== -->
+    <changeSet id="5e6f7081-92a3-44a8-9b0c-d1e2f3a4ba1d" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <not><tableExists tableName="plan_history"/></not>
+                <tableExists tableName="plan"/>
+                <tableExists tableName="member"/>
+            </and>
+        </preConditions>
+
+        <createTable tableName="plan_history">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_plan_history"/>
+            </column>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
+            <column name="start_date" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="termination_date" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="member_id" type="BIGINT"/>
+            <column name="new_plan_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="old_plan_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_plan_history_pk" tableName="plan_history" unique="true">
+            <column name="id"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+                baseTableName="plan_history" baseColumnNames="new_plan_id"
+                referencedTableName="plan" referencedColumnNames="id"
+                constraintName="FK7etlk3ebaaxg6h9634e062fyt"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+
+        <addForeignKeyConstraint
+                baseTableName="plan_history" baseColumnNames="member_id"
+                referencedTableName="member" referencedColumnNames="id"
+                constraintName="FKallyynjgb6l6rmcyekev7cjr3"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+
+        <addForeignKeyConstraint
+                baseTableName="plan_history" baseColumnNames="old_plan_id"
+                referencedTableName="plan" referencedColumnNames="id"
+                constraintName="FKn17bjgqpswsg9upql4roxju6b"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- previous_membership_scheme     -->
+    <!-- ============================== -->
+    <changeSet id="6f708192-a3b4-45a8-9b0c-d1e2f3a4bb1e" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <not><tableExists tableName="previous_membership_scheme"/></not>
+                <tableExists tableName="member"/>
+            </and>
+        </preConditions>
+
+        <createTable tableName="previous_membership_scheme">
+            <column name="member_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ps_end_date" type="DATE"/>
+            <column name="ps_membership_number" type="VARCHAR(255)"/>
+            <column name="ps_scheme_name" type="VARCHAR(255)"/>
+            <column name="ps_start_date" type="DATE"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="previous_membership_scheme" baseColumnNames="member_id"
+                referencedTableName="member" referencedColumnNames="id"
+                constraintName="FK8gr50clxin0witwrms9k8xvpg"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- token                          -->
+    <!-- ============================== -->
+    <changeSet id="708192a3-b4c5-46a8-9b0c-d1e2f3a4bc1f" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <not><tableExists tableName="token"/></not>
+                <tableExists tableName="user"/>
+            </and>
+        </preConditions>
+
+        <createTable tableName="token">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_token"/>
+            </column>
+            <column name="date_created" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_modified" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted" type="BIT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expired" type="BIT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expiry_date" type="DATETIME(6)"/>
+            <column name="token" type="VARCHAR(255)"/>
+            <column name="used" type="BIT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="BIGINT"/>
+        </createTable>
+
+        <addUniqueConstraint tableName="token" columnNames="user_id" constraintName="UK_g7im3j7f0g31yhl6qco2iboy5"/>
+
+        <createIndex indexName="idx_token_pk" tableName="token" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_token_id" tableName="token">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_token_token" tableName="token">
+            <column name="token"/>
+        </createIndex>
+        <createIndex indexName="idx_token_user_id" tableName="token">
+            <column name="user_id"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+                baseTableName="token" baseColumnNames="user_id"
+                referencedTableName="user" referencedColumnNames="id"
+                constraintName="FK_token_user"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+    </changeSet>
+
+    <!-- ============================== -->
+    <!-- vendor                         -->
+    <!-- ============================== -->
+    <changeSet id="8192a3b4-c5d6-47a8-9b0c-d1e2f3a4bd20" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <not><tableExists tableName="vendor"/></not>
+                <tableExists tableName="member"/>
+            </and>
+        </preConditions>
+
+        <createTable tableName="vendor">
+            <column name="id" type="VARCHAR(255)">
+                <constraints primaryKey="true" primaryKeyName="pk_vendor" nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
+            <column name="approval_date" type="DATETIME(6)"/>
+            <column name="place_of_trade" type="VARCHAR(255)"/>
+            <column name="place_of_trade_type" type="VARCHAR(255)"/>
+            <column name="remarks" type="TINYTEXT"/>
+            <column name="special_quota" type="VARCHAR(255)"/>
+            <column name="end_date" type="DATE"/>
+            <column name="start_date" type="DATE"/>
+            <column name="type_of_trade" type="VARCHAR(255)"/>
+            <column name="vendor_status" type="VARCHAR(255)"/>
+            <column name="member_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint tableName="vendor" columnNames="member_id" constraintName="UK_3eqssv8amrssso6g9ex9xtt1a"/>
+
+        <createIndex indexName="idx_vendor_pk" tableName="vendor" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_vendor_created_date" tableName="vendor">
+            <column name="created_date"/>
+        </createIndex>
+        <createIndex indexName="idx_vendor_id" tableName="vendor">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_vendor_member_id" tableName="vendor">
+            <column name="member_id"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+                baseTableName="vendor" baseColumnNames="member_id"
+                referencedTableName="member" referencedColumnNames="id"
+                constraintName="FKdskh0nl2paqe920ir7sb9nu42"
+                deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"/>
+    </changeSet>
+
+</databaseChangeLog>

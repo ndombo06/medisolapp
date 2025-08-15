@@ -2,12 +2,12 @@ package com.invenico.maas.members.model;
 
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import jakarta.persistence.*;
-
-import java.util.Objects;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import org.hibernate.Hibernate;
+
+import java.util.Objects;
 
 
 @Getter
@@ -25,12 +25,6 @@ public class Benefit extends AbstractAuditingEntity {
 
     @Column(name = "name", nullable = false)
     private String name;
-
-    @Column(name = "pre_auth_required")
-    private boolean preAuthRequired = false;
-
-    @Embedded
-    private WaitingPeriod waitingPeriod;
 
     @Override
     public boolean equals(Object o) {

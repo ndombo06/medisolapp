@@ -6,7 +6,6 @@ import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.*;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
-import com.invenico.maas.members.dto.response.MemberWaitingPeriodResponse;
 import com.invenico.maas.members.mappers.MemberMapper;
 import com.invenico.maas.members.service.MemberService;
 import lombok.RequiredArgsConstructor;
@@ -132,11 +131,6 @@ public class MemberRestController {
                                                     @PathVariable int size,
                                                     @RequestParam(required = false) String searchQuery) {
         return memberService.findAllMembersByPlanId(PageRequest.of(page, size), planId, searchQuery);
-    }
-
-    @GetMapping("/{memberId}/waiting-period")
-    public List<MemberWaitingPeriodResponse> getBenefitsWaitingPeriods(@PathVariable Long memberId) {
-        return memberService.findBenefitsWaitingPeriods(memberId);
     }
 
     @GetMapping("/profile")
