@@ -62,6 +62,7 @@ public class AgentServiceImpl implements AgentService {
 
         agent.setUser(user);
         agent.setStatus(AgentStatus.ACTIVE);
+        agent.setMobileNumber(request.getMobileNumber());
 
         final Agent savedAgent = agentRepository.save(agent);
 

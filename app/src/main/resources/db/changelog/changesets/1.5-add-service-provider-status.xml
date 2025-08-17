@@ -1,0 +1,33 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.15.xsd">
+
+    <changeSet id="f7a3dbe1-3c14-4e2a-9a8a-0c7d8f5e9a6f" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="service_provider" columnName="status"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="service_provider">
+            <column name="status" type="VARCHAR(50)" defaultValue="ACTIVE">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="a91e1db8-5221-42d7-9a22-8d8a79e5a5c7" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="service_provider" indexName="idx_service_provider_status"/>
+            </not>
+        </preConditions>
+
+        <createIndex indexName="idx_service_provider_status" tableName="service_provider">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

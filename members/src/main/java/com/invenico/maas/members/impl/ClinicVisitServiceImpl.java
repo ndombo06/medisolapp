@@ -82,6 +82,7 @@ public class ClinicVisitServiceImpl implements ClinicVisitService {
         visit.setId(UUID.randomUUID().toString());
         visit.setVisitNumber((int) count + 1);
         visit.setBiometricAuth(auth);
+        visit.setNumberOfVisitsLeft(member.getRemainingVisits());
 
         visit.setMember(member);
         visit.setServiceProvider(serviceProvider);

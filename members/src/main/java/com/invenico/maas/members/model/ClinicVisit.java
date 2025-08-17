@@ -39,6 +39,9 @@ public class ClinicVisit extends AbstractAuditingEntity {
 
     private int visitNumber;
 
+    @Column(name = "number_of_visits_left")
+    private int numberOfVisitsLeft;
+
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "biometric_auth", unique = true, nullable = false)
     private BiometricAuth biometricAuth;

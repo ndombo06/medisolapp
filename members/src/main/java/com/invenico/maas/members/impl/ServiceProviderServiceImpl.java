@@ -4,6 +4,7 @@ import com.invenico.maas.commons.PasswordGenerator;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.service.ReadBaseServiceImpl;
 import com.invenico.maas.members.dto.request.CreateServiceProviderRequest;
+import com.invenico.maas.members.enums.AgentStatus;
 import com.invenico.maas.members.model.ServiceProvider;
 import com.invenico.maas.members.repository.ServiceProviderRepository;
 import com.invenico.maas.members.service.ServiceProviderService;
@@ -49,12 +50,13 @@ public class ServiceProviderServiceImpl extends ReadBaseServiceImpl<ServiceProvi
 
         ServiceProvider serviceProvider = mapToEntity(request, ServiceProvider.class);
         serviceProvider.setAdminUser(null);
+        serviceProvider.setStatus(AgentStatus.ACTIVE);
 
         val adminUserRequest = request.getAdminUser();
         if (adminUserRequest != null) {
             validateAdminUserRequest(adminUserRequest);
 
-            serviceProvider = serviceProviderRepository.save(serviceProvider); // Save early to get ID
+            serviceProvider = serviceProviderRepository.save(serviceProvider);
             adminUserRequest.setServiceProviderId(serviceProvider.getId());
 
             final Group group = groupService.findByName(SystemGroups.SERVICE_PROVIDER.name());

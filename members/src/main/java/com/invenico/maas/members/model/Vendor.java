@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
         @Index(name = "idx_vendor_id", columnList = "id"),
         @Index(name = "idx_vendor_created_date", columnList = "createdDate"),
         @Index(name = "idx_vendor_member_id", columnList = "member_id"),
+        @Index(name = "idx_vendor_vendor_status", columnList = "vendorStatus"),
 })
 public class Vendor extends AbstractAuditingEntity {
 

@@ -1,28 +1,13 @@
 package com.invenico.maas.commons.reports;
 
-import static java.util.Objects.nonNull;
-
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.nio.file.Files;
-import java.sql.Connection;
-import java.sql.SQLException;
-import javax.sql.DataSource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
-import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JasperCompileManager;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
-import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.*;
 import net.sf.jasperreports.engine.export.ooxml.JRXlsxExporter;
+import net.sf.jasperreports.engine.fill.JRSwapFileVirtualizer;
+import net.sf.jasperreports.engine.util.JRSwapFile;
 import net.sf.jasperreports.export.SimpleExporterInput;
 import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
 import net.sf.jasperreports.export.SimpleXlsxReportConfiguration;
@@ -33,6 +18,14 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+
+import javax.sql.DataSource;
+import java.io.*;
+import java.nio.file.Files;
+import java.sql.Connection;
+import java.sql.SQLException;
+
+import static java.util.Objects.nonNull;
 
 @Slf4j
 @Service
@@ -72,6 +65,11 @@ public class JasperReportGeneratorImpl implements JasperReportGenerator {
     private byte[] compileReport(JasperReportDTO reportRequest) throws IOException, JRException {
         val reportName = reportRequest.getReportName();
         val parameters = reportRequest.getParameters();
+
+        JRSwapFile swapFile = new JRSwapFile("/tmp", 1024, 100);
+        JRSwapFileVirtualizer visualizer = new JRSwapFileVirtualizer(100, swapFile, true);
+        parameters.put(JRParameter.REPORT_VIRTUALIZER, visualizer);
+
         val connection = reportRequest.getConnection();
         val jrBeanCollectionDataSource = reportRequest.getDataSource();
         val reportFormat = reportRequest.getReportType();
@@ -109,6 +107,11 @@ public class JasperReportGeneratorImpl implements JasperReportGenerator {
         configuration.setDetectCellType(true);
         configuration.setIgnoreCellBorder(true);
         configuration.setOnePagePerSheet(false);
+
+        configuration.setWhitePageBackground(false); // lighter memory footprint
+        configuration.setIgnoreGraphics(true);       // skip borders/lines
+        configuration.setMaxRowsPerSheet(1048576);   // Excel sheet limit
+
         exporter.setConfiguration(configuration);
         exporter.exportReport();
         return Files.readAllBytes(tempFile.toPath());
