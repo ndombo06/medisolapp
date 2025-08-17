@@ -5,10 +5,7 @@ import com.invenico.maas.billing.clients.PaymentGatewayRequest;
 import com.invenico.maas.billing.clients.PaymentGatewayResponse;
 import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakeRegistrationPaymentRequest;
-import com.invenico.maas.billing.dto.response.ApiCredentials;
-import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
-import com.invenico.maas.billing.dto.response.PaymentResponse;
-import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
+import com.invenico.maas.billing.dto.response.*;
 import com.invenico.maas.billing.enums.PaymentMethod;
 import com.invenico.maas.billing.enums.PaymentStatus;
 import com.invenico.maas.billing.enums.PaymentType;
@@ -32,6 +29,7 @@ import com.invenico.maas.members.model.Vendor;
 import com.invenico.maas.members.repository.SystemConfigsRepository;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.VendorService;
+import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.UserService;
 import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
@@ -172,6 +170,37 @@ public class PaymentServiceImpl implements PaymentService {
                 .orElse("USD");
 
         return processRegistrationPayment(member, fee, currency, PaymentType.MEMBER_REGISTRATION, null);
+    }
+
+    @Override
+    public RegistrationFeeResponse findRegistrationFee() {
+
+        String username = authenticatedUserUtil.getUsername();
+
+        final User user = userService.findByUsername(username);
+
+        final String groupName = user.getGroup().getName();
+
+        final RegistrationFeeResponse response =new RegistrationFeeResponse();
+
+        final String fee;
+        final String currency;
+        if (SystemGroups.MEMBER.name().equals(groupName)){
+            fee = systemConfigsRepository.findValueByParameter(Parameters.MEMBER_REGISTRATION_FEE)
+                    .orElse("1");
+            currency = systemConfigsRepository.findValueByParameter(Parameters.MEMBER_REGISTRATION_CURRENCY)
+                    .orElse("USD");
+
+        } else {
+            fee = systemConfigsRepository.findValueByParameter(Parameters.SME_REGISTRATION_FEE)
+                    .orElse("10");
+            currency = systemConfigsRepository.findValueByParameter(Parameters.SME_REGISTRATION_CURRENCY)
+                    .orElse("USD");
+        }
+        response.setAmount(new BigDecimal(fee));
+        response.setCurrency(Currency.valueOf(currency));
+
+        return response;
     }
 
     private PaymentProcessingResponse processRegistrationPayment(

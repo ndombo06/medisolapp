@@ -7,6 +7,7 @@ import com.invenico.maas.billing.dto.request.MakeRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
+import com.invenico.maas.billing.dto.response.RegistrationFeeResponse;
 import com.invenico.maas.billing.service.PaymentService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -104,6 +105,11 @@ public class PaymentRestController {
         } catch (final Exception e) {
             log.error("---> Webhook processing failed {}", e.getMessage());
         }
+    }
+
+    @GetMapping("/registration-fee")
+    public RegistrationFeeResponse getRegistrationFee() {
+        return paymentService.findRegistrationFee();
     }
 
 }

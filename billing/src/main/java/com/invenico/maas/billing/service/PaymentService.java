@@ -5,6 +5,7 @@ import com.invenico.maas.billing.dto.request.MakeRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
+import com.invenico.maas.billing.dto.response.RegistrationFeeResponse;
 import com.invenico.maas.billing.model.Invoice;
 import com.invenico.maas.billing.model.Payment;
 import org.springframework.data.domain.Page;
@@ -39,4 +40,6 @@ public interface PaymentService {
     PaymentResponse findByTransactionReference(String transactionReference);
 
     PaymentProcessingResponse makeMemberRegistrationPayment(MakeRegistrationPaymentRequest request);
+
+    RegistrationFeeResponse findRegistrationFee();
 }
