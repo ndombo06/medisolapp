@@ -149,7 +149,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .orElse("10");
         final String currency = systemConfigsRepository.findValueByParameter(Parameters.SME_REGISTRATION_CURRENCY).orElse("USD");
 
-        return processRegistrationPayment(member, fee, currency, PaymentType.VENDOR_REGISTRATION, vendor.getId());
+        return processRegistrationPayment(member, fee, currency, PaymentType.SME_REGISTRATION, vendor.getId());
     }
 
     @Override
@@ -311,7 +311,7 @@ public class PaymentServiceImpl implements PaymentService {
             memberService.save(member);
         }
 
-        if (PaymentType.VENDOR_REGISTRATION.equals(payment.getPaymentType())) {
+        if (PaymentType.SME_REGISTRATION.equals(payment.getPaymentType())) {
             Optional.ofNullable(payment.getVendorId())
                     .map(vendorService::getVendorById)
                     .ifPresent(vendor -> updateVendorStatus(vendor, newStatus));
