@@ -110,7 +110,7 @@ public class MemberServiceImpl implements MemberService {
 
         member.setMobileNumber(mobileNumber);
         member.setPlan(plan);
-        member.setStatus(MemberStatus.ACTIVE);
+        member.setStatus(MemberStatus.PAYMENT_PENDING);
         member.setJoinDate(LocalDate.now());
         member.setServiceProvider(serviceProvider);
         member.setMemberNumber(generateMemberNumber());
@@ -243,7 +243,7 @@ public class MemberServiceImpl implements MemberService {
 
         final Member dependent = mapToEntity(request, Member.class);
 
-        dependent.setStatus(MemberStatus.ACTIVE);
+        dependent.setStatus(MemberStatus.PAYMENT_PENDING);
         dependent.setJoinDate(LocalDate.now());
         dependent.setServiceProvider(householdHead.getServiceProvider());
         dependent.setPlan(plan);
@@ -331,7 +331,7 @@ public class MemberServiceImpl implements MemberService {
         member.setPlan(plan);
         member.setMobileNumber(mobileNumber);
         member.setAgent(agent);
-        member.setStatus(MemberStatus.ACTIVE);
+        member.setStatus(MemberStatus.PAYMENT_PENDING);
         member.setJoinDate(LocalDate.now());
         member.setServiceProvider(serviceProvider);
         member.setMemberNumber(generateMemberNumber());
@@ -482,7 +482,7 @@ public class MemberServiceImpl implements MemberService {
         final Member member = memberMapper.map(request);
 
         member.setPlan(plan);
-        member.setStatus(MemberStatus.ACTIVE);
+        member.setStatus(MemberStatus.PAYMENT_PENDING);
         member.setJoinDate(LocalDate.now());
         member.setServiceProvider(serviceProvider);
         member.setMemberNumber(generateMemberNumber());
