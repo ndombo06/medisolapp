@@ -42,4 +42,10 @@ public class AuthenticationRestController {
     public AuthenticationResponse authenticateMember(@RequestBody @Valid AuthenticationRequest request) {
         return authenticationService.authenticateUser(request, List.of(MEMBER.name(), VENDOR.name()));
     }
+
+    @PostMapping("/authenticate/agent")
+    @Audit(resource = "Authentication", action = "Agent Login", actionType = ActionType.UPDATE)
+    public AuthenticationResponse authenticateAgent(@RequestBody @Valid AuthenticationRequest request) {
+        return authenticationService.authenticateUser(request, List.of(AGENT.name()));
+    }
 }
