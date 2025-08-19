@@ -1,5 +1,7 @@
 package com.invenico.maas.reports.service;
 
+import com.invenico.maas.billing.enums.PaymentStatus;
+import com.invenico.maas.billing.enums.PaymentType;
 import com.invenico.maas.commons.reports.ReportType;
 import com.invenico.maas.members.enums.AgentStatus;
 import com.invenico.maas.members.enums.MemberStatus;
@@ -19,4 +21,8 @@ public interface ReportService {
     ResponseEntity<Resource> generateVisitsReport(ReportType type, LocalDate fromDate, LocalDate toDate);
 
     ResponseEntity<Resource> generateAgentsReport(ReportType type, AgentStatus status, LocalDate fromDate, LocalDate toDate);
+
+    ResponseEntity<Resource> generatePaymentsReport(ReportType type, LocalDate fromDate, LocalDate toDate,
+                                                    PaymentType paymentType, PaymentStatus paymentStatus,
+                                                    Long serviceProviderId, String customerType);
 }

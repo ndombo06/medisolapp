@@ -1,5 +1,7 @@
 package com.invenico.maas.reports.api;
 
+import com.invenico.maas.billing.enums.PaymentStatus;
+import com.invenico.maas.billing.enums.PaymentType;
 import com.invenico.maas.commons.reports.ReportType;
 import com.invenico.maas.members.enums.AgentStatus;
 import com.invenico.maas.members.enums.MemberStatus;
@@ -65,5 +67,18 @@ public class ReportRestController {
             @RequestParam @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate fromDate,
             @RequestParam @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate toDate) {
         return reportService.generateVisitsReport(type, fromDate, toDate);
+    }
+
+    @GetMapping("/visits")
+    public ResponseEntity<Resource> generatePaymentsReport(
+            @RequestParam(defaultValue = "XLSX") ReportType type,
+            @RequestParam(required = false) PaymentType paymentType,
+            @RequestParam(required = false) PaymentStatus paymentStatus,
+            @RequestParam(required = false) Long serviceProviderId,
+            @RequestParam(required = false) String customerType,
+            @RequestParam @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate fromDate,
+            @RequestParam @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate toDate) {
+        return reportService.generatePaymentsReport(type, fromDate, toDate, paymentType,
+                paymentStatus, serviceProviderId, customerType);
     }
 }

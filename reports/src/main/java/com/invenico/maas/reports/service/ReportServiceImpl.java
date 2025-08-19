@@ -1,5 +1,7 @@
 package com.invenico.maas.reports.service;
 
+import com.invenico.maas.billing.enums.PaymentStatus;
+import com.invenico.maas.billing.enums.PaymentType;
 import com.invenico.maas.commons.reports.JasperReportDTO;
 import com.invenico.maas.commons.reports.JasperReportGenerator;
 import com.invenico.maas.commons.reports.ReportType;
@@ -8,6 +10,7 @@ import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.enums.VendorStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -27,6 +30,7 @@ public class ReportServiceImpl implements ReportService {
     private static final String SMES_REPORT_NAME = "smes_report";
     private static final String VISIT_REPORT_NAME = "visit_report";
     private static final String AGENT_REPORT_NAME = "agent_report";
+    private static final String PAYMENT_REPORT_NAME = "payment_report";
 
     private final JasperReportGenerator jasperReportGenerator;
 
@@ -92,6 +96,27 @@ public class ReportServiceImpl implements ReportService {
 
         val jasperReportDTO = JasperReportDTO.builder()
                 .reportName(AGENT_REPORT_NAME)
+                .reportType(type)
+                .parameters(parameters)
+                .build();
+
+        return jasperReportGenerator.generate(jasperReportDTO);
+    }
+
+    @Override
+    public ResponseEntity<Resource> generatePaymentsReport(ReportType type, LocalDate fromDate,
+                                                           LocalDate toDate,
+                                                           PaymentType paymentType,
+                                                           PaymentStatus paymentStatus,
+                                                           Long serviceProviderId, String customerType) {
+        final Map<String, Object> parameters = setParameters(fromDate, toDate);
+        parameters.put("paymentStatus", paymentStatus == null ? null : paymentStatus.name());
+        parameters.put("providerId", serviceProviderId);
+        parameters.put("groupName", StringUtils.isBlank(customerType) ? null : customerType);
+        parameters.put("paymentType", paymentType == null ? null : paymentType.name());
+
+        val jasperReportDTO = JasperReportDTO.builder()
+                .reportName(PAYMENT_REPORT_NAME)
                 .reportType(type)
                 .parameters(parameters)
                 .build();
