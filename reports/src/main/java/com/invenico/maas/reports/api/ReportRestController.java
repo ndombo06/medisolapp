@@ -69,7 +69,7 @@ public class ReportRestController {
         return reportService.generateVisitsReport(type, fromDate, toDate);
     }
 
-    @GetMapping("/visits")
+    @GetMapping("/payments")
     public ResponseEntity<Resource> generatePaymentsReport(
             @RequestParam(defaultValue = "XLSX") ReportType type,
             @RequestParam(required = false) PaymentType paymentType,
