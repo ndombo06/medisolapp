@@ -3,7 +3,7 @@ package com.invenico.maas.members.api;
 import com.invenico.maas.auditlibrary.annotations.Audit;
 import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.members.dto.request.SystemConfigsRequest;
-import com.invenico.maas.members.model.SystemConfigs;
+import com.invenico.maas.commons.model.SystemConfigs;
 import com.invenico.maas.members.service.SystemConfigsService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;

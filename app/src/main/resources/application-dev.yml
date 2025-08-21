@@ -94,8 +94,15 @@ email3:
   signature: "https://my.jugaad.co.zw"
 
 sms:
-  api-key: "KZ0qttSbSk-HxrTndkTM_A=="
-  url: "https://platform.clickatell.com/messages/http/send"
+  clickatell:
+    api-key: "KZ0qttSbSk-HxrTndkTM_A=="
+    api-url: "https://platform.clickatell.com/messages/http/send"
+  zb:
+    api-url: http://10.132.195.22:2000
+  infobip:
+    api-url: https://69v36d.api.infobip.com
+    api-key: App e92fd1b582bee0254c0ab8b4ff5eb728-b6f2bc0b-fa09-4728-9c08-2f59df4d09b9
+    sender: InfoSMS
 
 cron:
 

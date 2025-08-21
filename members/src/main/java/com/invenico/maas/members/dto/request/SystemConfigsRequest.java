@@ -1,6 +1,6 @@
 package com.invenico.maas.members.dto.request;
 
-import com.invenico.maas.members.enums.Parameters;
+import com.invenico.maas.commons.enums.Parameters;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;

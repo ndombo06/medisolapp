@@ -1,7 +1,6 @@
-package com.invenico.maas.members.model;
+package com.invenico.maas.commons.model;
 
-import com.invenico.maas.commons.model.AbstractAuditingEntity;
-import com.invenico.maas.members.enums.Parameters;
+import com.invenico.maas.commons.enums.Parameters;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

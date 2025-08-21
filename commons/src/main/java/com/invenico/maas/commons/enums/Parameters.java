@@ -1,4 +1,4 @@
-package com.invenico.maas.members.enums;
+package com.invenico.maas.commons.enums;
 
 public enum Parameters {
     SME_SUBSCRIPTION_CURRENCY,
@@ -9,4 +9,6 @@ public enum Parameters {
 
     SME_REGISTRATION_CURRENCY,
     SME_REGISTRATION_FEE,
+
+    SMS_GATEWAY,
 }

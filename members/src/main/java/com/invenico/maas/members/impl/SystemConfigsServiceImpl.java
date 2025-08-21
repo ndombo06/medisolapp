@@ -1,8 +1,8 @@
 package com.invenico.maas.members.impl;
 
 import com.invenico.maas.members.dto.request.SystemConfigsRequest;
-import com.invenico.maas.members.model.SystemConfigs;
-import com.invenico.maas.members.repository.SystemConfigsRepository;
+import com.invenico.maas.commons.model.SystemConfigs;
+import com.invenico.maas.commons.jpa.SystemConfigsRepository;
 import com.invenico.maas.members.service.SystemConfigsService;
 import org.springframework.stereotype.Service;
 

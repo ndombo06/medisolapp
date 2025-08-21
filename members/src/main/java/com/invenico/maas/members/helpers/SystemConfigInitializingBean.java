@@ -1,9 +1,10 @@
 package com.invenico.maas.members.helpers;
 
+import com.invenico.maas.commons.enums.SmsGatewayValues;
 import com.invenico.maas.members.enums.Currency;
-import com.invenico.maas.members.enums.Parameters;
-import com.invenico.maas.members.model.SystemConfigs;
-import com.invenico.maas.members.repository.SystemConfigsRepository;
+import com.invenico.maas.commons.enums.Parameters;
+import com.invenico.maas.commons.model.SystemConfigs;
+import com.invenico.maas.commons.jpa.SystemConfigsRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -38,6 +39,7 @@ public class SystemConfigInitializingBean implements InitializingBean {
 
             case SME_SUBSCRIPTION_FEE, SME_REGISTRATION_FEE -> "10";
             case MEMBER_REGISTRATION_FEE -> "1";
+            case SMS_GATEWAY -> SmsGatewayValues.INFOBIP.name();
         };
     }
 }

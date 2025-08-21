@@ -1,7 +1,7 @@
 package com.invenico.maas.members.service;
 
 import com.invenico.maas.members.dto.request.SystemConfigsRequest;
-import com.invenico.maas.members.model.SystemConfigs;
+import com.invenico.maas.commons.model.SystemConfigs;
 
 import java.util.List;
 
