@@ -55,13 +55,13 @@ public interface MemberService {
 
     Page<MemberResponse> findMembersByAgent(PageRequest pageRequest, String memberNumber);
 
-    Member createVendorMember(VendorRequestDto request);
+    Member createSmeMember(SmeRequestDto request);
 
     MemberResponse upgradeToIndividualMember(DependentUpgradeRequest request);
 
     MemberResponse updateDependent(CreateDependentRequest request);
 
-    Page<Member> findActiveVendors(PageRequest of);
+    Page<Member> findActiveSmes(PageRequest pageRequest);
 
     Page<Member> findAllActiveMembers(PageRequest pageRequest);
 }

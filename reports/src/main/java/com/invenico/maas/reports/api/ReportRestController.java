@@ -5,7 +5,7 @@ import com.invenico.maas.billing.enums.PaymentType;
 import com.invenico.maas.commons.reports.ReportType;
 import com.invenico.maas.members.enums.AgentStatus;
 import com.invenico.maas.members.enums.MemberStatus;
-import com.invenico.maas.members.enums.VendorStatus;
+import com.invenico.maas.members.enums.SmeStatus;
 import com.invenico.maas.reports.service.ReportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
@@ -55,7 +55,7 @@ public class ReportRestController {
     @GetMapping("/smes")
     public ResponseEntity<Resource> generateSmesReport(
             @RequestParam(defaultValue = "XLSX") ReportType type,
-            @RequestParam VendorStatus status,
+            @RequestParam SmeStatus status,
             @RequestParam @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate fromDate,
             @RequestParam @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate toDate) {
         return reportService.generateSmesReport(type, status, fromDate, toDate);

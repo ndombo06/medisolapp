@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.PlaceOfTradeType;
 import com.invenico.maas.members.enums.SpecialQuota;
-import com.invenico.maas.members.enums.VendorStatus;
+import com.invenico.maas.members.enums.SmeStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,13 +20,13 @@ import java.time.LocalDateTime;
         @Index(name = "idx_vendor_member_id", columnList = "member_id"),
         @Index(name = "idx_vendor_vendor_status", columnList = "vendorStatus"),
 })
-public class Vendor extends AbstractAuditingEntity {
+public class SmeMember extends AbstractAuditingEntity {
 
     @Id
     private String id;
 
     @Enumerated(EnumType.STRING)
-    private VendorStatus vendorStatus;
+    private SmeStatus vendorStatus;
 
     @Embedded
     private SubscriptionDetails subscription;

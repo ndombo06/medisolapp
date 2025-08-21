@@ -19,16 +19,16 @@ import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.billing.service.PaymentService;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
-import com.invenico.maas.members.dto.response.VendorResponse;
+import com.invenico.maas.members.dto.response.SmeResponse;
 import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.commons.enums.Parameters;
-import com.invenico.maas.members.enums.VendorStatus;
+import com.invenico.maas.members.enums.SmeStatus;
 import com.invenico.maas.members.model.Member;
-import com.invenico.maas.members.model.Vendor;
+import com.invenico.maas.members.model.SmeMember;
 import com.invenico.maas.commons.jpa.SystemConfigsRepository;
 import com.invenico.maas.members.service.MemberService;
-import com.invenico.maas.members.service.VendorService;
+import com.invenico.maas.members.service.SmeService;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.UserService;
@@ -76,7 +76,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final PaymentMapper paymentMapper;
 
-    private final VendorService vendorService;
+    private final SmeService smeService;
 
     private final UserService userService;
 
@@ -136,20 +136,20 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentProcessingResponse makeSmeRegistrationPayment(MakeRegistrationPaymentRequest request) {
         validate(request);
 
-        final Vendor vendor = vendorService.findByMemberId(request.getMemberId());
-        if (vendor.getVendorStatus() != VendorStatus.PAYMENT_PENDING) {
+        final SmeMember smeMember = smeService.findByMemberId(request.getMemberId());
+        if (smeMember.getVendorStatus() != SmeStatus.PAYMENT_PENDING) {
             throw new InvalidRequestException(String.format(
                     "SME %s in status %s cannot make registration payment",
-                    vendor.getId(), vendor.getVendorStatus()));
+                    smeMember.getId(), smeMember.getVendorStatus()));
         }
 
-        final Member member = vendor.getMember();
+        final Member member = smeMember.getMember();
 
         final String fee = systemConfigsRepository.findValueByParameter(Parameters.SME_REGISTRATION_FEE)
                 .orElse("10");
         final String currency = systemConfigsRepository.findValueByParameter(Parameters.SME_REGISTRATION_CURRENCY).orElse("USD");
 
-        return processRegistrationPayment(member, fee, currency, PaymentType.SME_REGISTRATION, vendor.getId());
+        return processRegistrationPayment(member, fee, currency, PaymentType.SME_REGISTRATION, smeMember.getId());
     }
 
     @Override
@@ -205,7 +205,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     private PaymentProcessingResponse processRegistrationPayment(
             final Member member, final String fee, final String currency, final PaymentType paymentType,
-            final String vendorId) {
+            final String smeId) {
 
         Payment payment = new Payment();
         payment.setMember(member);
@@ -218,8 +218,8 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setTransactionReference(UUID.randomUUID().toString());
         payment.setServiceProviderId(member.getServiceProvider().getId());
 
-        if (vendorId != null) {
-            payment.setVendorId(vendorId);
+        if (smeId != null) {
+            payment.setVendorId(smeId);
             payment.setVendorName(member.getName());
         }
 
@@ -313,8 +313,8 @@ public class PaymentServiceImpl implements PaymentService {
 
         if (PaymentType.SME_REGISTRATION.equals(payment.getPaymentType())) {
             Optional.ofNullable(payment.getVendorId())
-                    .map(vendorService::getVendorById)
-                    .ifPresent(vendor -> updateVendorStatus(vendor, newStatus));
+                    .map(smeService::getSmeById)
+                    .ifPresent(sme -> updateSmeStatus(sme, newStatus));
         }
     }
 
@@ -418,11 +418,11 @@ public class PaymentServiceImpl implements PaymentService {
         memberService.save(member);
     }
 
-    private void updateVendorStatus(final VendorResponse vendor, final PaymentStatus paymentStatus) {
-        final VendorStatus targetStatus = (paymentStatus == PaymentStatus.SUCCESS)
-                ? VendorStatus.PENDING_APPROVAL
-                : VendorStatus.PAYMENT_PENDING;
-        vendorService.updateVendorStatus(vendor.getId(), targetStatus);
+    private void updateSmeStatus(final SmeResponse sme, final PaymentStatus paymentStatus) {
+        final SmeStatus targetStatus = (paymentStatus == PaymentStatus.SUCCESS)
+                ? SmeStatus.PENDING_APPROVAL
+                : SmeStatus.PAYMENT_PENDING;
+        smeService.updateSmeStatus(sme.getId(), targetStatus);
     }
 
 
@@ -445,7 +445,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     private PaymentGatewayRequest getPaymentGatewayRequest(final Payment payment,
-                                                           final Member vendor) {
+                                                           final Member member) {
         final PaymentGatewayRequest paymentGatewayRequest = new PaymentGatewayRequest();
         paymentGatewayRequest.setOrderReference(payment.getTransactionReference());
         paymentGatewayRequest.setAmount(payment.getAmount());
@@ -454,10 +454,10 @@ public class PaymentServiceImpl implements PaymentService {
         paymentGatewayRequest.setItemName(payment.getPaymentType().name());
         paymentGatewayRequest.setItemDescription(payment.getPaymentType().name());
         paymentGatewayRequest.setCurrencyCode(payment.getCurrency().getCode());
-        paymentGatewayRequest.setFirstName(vendor.getFirstName());
-        paymentGatewayRequest.setLastName(vendor.getSurname());
-        paymentGatewayRequest.setMobilePhoneNumber(vendor.getMobileNumber());
-        paymentGatewayRequest.setEmail(vendor.getEmail());
+        paymentGatewayRequest.setFirstName(member.getFirstName());
+        paymentGatewayRequest.setLastName(member.getSurname());
+        paymentGatewayRequest.setMobilePhoneNumber(member.getMobileNumber());
+        paymentGatewayRequest.setEmail(member.getEmail());
         return paymentGatewayRequest;
     }
 

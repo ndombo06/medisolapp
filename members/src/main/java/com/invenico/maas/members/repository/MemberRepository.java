@@ -1,7 +1,6 @@
 package com.invenico.maas.members.repository;
 
 import com.invenico.maas.commons.jpa.BaseRepository;
-import com.invenico.maas.members.dto.response.ClinicDashboardStatsDTO;
 import com.invenico.maas.members.dto.response.MemberDashboardStatsDTO;
 import com.invenico.maas.members.enums.Relationship;
 import com.invenico.maas.members.model.Member;
@@ -60,7 +59,7 @@ public interface MemberRepository extends BaseRepository<Member> {
                     "INNER JOIN vendor v ON v.member_id = m.id WHERE v.vendor_status = 'ACTIVE'",
             nativeQuery = true
     )
-    Page<Member> findAllActiveVendors(Pageable pageable);
+    Page<Member> findAllActiveSmes(Pageable pageable);
 
     @Query(value = "select m from Member m where m.status ='ACTIVE'",
     countQuery = "select count(m.id) from Member m where m.status ='ACTIVE'")

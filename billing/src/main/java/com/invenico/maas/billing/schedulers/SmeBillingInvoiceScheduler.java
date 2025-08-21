@@ -19,7 +19,7 @@ import java.time.LocalDate;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class VendorBillingInvoiceScheduler {
+public class SmeBillingInvoiceScheduler {
 
     private final MemberService memberService;
     private final InvoiceService invoiceService;
@@ -30,7 +30,7 @@ public class VendorBillingInvoiceScheduler {
 
     @Scheduled(cron = "0 30 1 * * *") // Daily at 12:30 AM
     public void generateInvoicesByBillingCycle() {
-        log.info("Starting vendor billing cycle invoice generation...");
+        log.info("Starting SME billing cycle invoice generation...");
 
         int page = 0;
         Page<Member> memberPage;
@@ -38,7 +38,7 @@ public class VendorBillingInvoiceScheduler {
         final LocalDate today = LocalDate.now();
 
         do {
-            memberPage = memberService.findActiveVendors(PageRequest.of(page, MAX_SIZE));
+            memberPage = memberService.findActiveSmes(PageRequest.of(page, MAX_SIZE));
 
             for (final Member member : memberPage.getContent()) {
 
@@ -53,9 +53,9 @@ public class VendorBillingInvoiceScheduler {
 
                 if (!alreadyInvoiced) {
                     try {
-                        invoiceService.createVendorInvoice(member, billingCycle);
+                        invoiceService.createSmeInvoice(member, billingCycle);
 
-                        log.info("Invoice created for vendor [{}] for [{}]", member.getId(), billingPeriodKey);
+                        log.info("Invoice created for sme [{}] for [{}]", member.getId(), billingPeriodKey);
                     } catch (Exception e) {
                         log.error("Failed to create invoice for member [{}]: {}", member.getId(), e.getMessage(), e);
                     }

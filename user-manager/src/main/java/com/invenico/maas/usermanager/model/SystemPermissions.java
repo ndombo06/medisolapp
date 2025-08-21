@@ -46,7 +46,7 @@ public enum SystemPermissions {
     READ_PAYMENTS("Payment", "Payment", "Read"),
     UPDATE_PAYMENTS("Payment", "Payment", "Update"),
     READ_INVOICE("Invoice", "Invoice", "Read"),
-    APPROVE_VENDOR("Vendor", "Vendor", "Approve"),
+    APPROVE_SME("SME", "SME", "Approve"),
 
     CHANGE_CONFIGS("Config", "Config", "Change");
 

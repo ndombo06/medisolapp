@@ -7,7 +7,7 @@ import com.invenico.maas.commons.reports.JasperReportGenerator;
 import com.invenico.maas.commons.reports.ReportType;
 import com.invenico.maas.members.enums.AgentStatus;
 import com.invenico.maas.members.enums.MemberStatus;
-import com.invenico.maas.members.enums.VendorStatus;
+import com.invenico.maas.members.enums.SmeStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import org.apache.commons.lang3.StringUtils;
@@ -49,7 +49,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    public ResponseEntity<Resource> generateSmesReport(ReportType type, VendorStatus status, LocalDate fromDate, LocalDate toDate) {
+    public ResponseEntity<Resource> generateSmesReport(ReportType type, SmeStatus status, LocalDate fromDate, LocalDate toDate) {
         Map<String, Object> parameters = setParameters(fromDate, toDate);
         parameters.put("status", status.name());
 

@@ -3,8 +3,8 @@ package com.invenico.maas.members.mappers;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
 import com.invenico.maas.members.model.Member;
-import com.invenico.maas.members.model.Vendor;
-import com.invenico.maas.members.service.VendorRequestDto;
+import com.invenico.maas.members.model.SmeMember;
+import com.invenico.maas.members.dto.request.SmeRequestDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
@@ -47,9 +47,9 @@ public interface MemberMapper {
     @Mapping(target = "deceasedDate", ignore = true)
     @Mapping(target = "upgradedFromDependent", ignore = true)
     @Mapping(target = "upgradeDate", ignore = true)
-    Member map(VendorRequestDto request);
+    Member map(SmeRequestDto request);
 
     @Mapping(target = "id", source = "member.id")
-    @Mapping(target = "vendorDetails", source = "vendor")
-    MemberResponse toResponse(Member member, Vendor vendor);
+    @Mapping(target = "vendorDetails", source = "smeMember")
+    MemberResponse toResponse(Member member, SmeMember smeMember);
 }

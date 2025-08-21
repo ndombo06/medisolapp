@@ -1,4 +1,4 @@
-package com.invenico.maas.members.service;
+package com.invenico.maas.members.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.members.enums.Gender;
@@ -13,7 +13,7 @@ import lombok.Data;
 import java.time.LocalDate;
 
 @Data
-public class VendorRequestDto {
+public class SmeRequestDto {
 
     @Past(message = "Invalid date of birth")
     @NotNull(message = "Date of birth is required")

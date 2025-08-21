@@ -1,6 +1,6 @@
 package com.invenico.maas.members.enums;
 
-public enum VendorStatus {
+public enum SmeStatus {
     PENDING_APPROVAL,
     PAYMENT_PENDING,
     ACTIVE,

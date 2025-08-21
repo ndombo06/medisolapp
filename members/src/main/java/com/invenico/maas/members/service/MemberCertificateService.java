@@ -10,16 +10,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.invenico.maas.members.enums.Relationship;
-import com.invenico.maas.members.model.Vendor;
+import com.invenico.maas.members.model.SmeMember;
 import com.invenico.maas.members.repository.MemberRepository;
-import com.invenico.maas.members.repository.VendorRepository;
+import com.invenico.maas.members.repository.SmeRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
-import static com.invenico.maas.members.enums.VendorStatus.ACTIVE;
+import static com.invenico.maas.members.enums.SmeStatus.ACTIVE;
 
 @Component
 @RequiredArgsConstructor
@@ -29,7 +29,7 @@ public class MemberCertificateService {
 
     private final MemberRepository memberRepository;
 
-    private final VendorRepository vendorRepository;
+    private final SmeRepository smeRepository;
 
     public ResponseEntity<Resource> generateMemberCertificate(Long memberId) throws IOException {
 
@@ -51,12 +51,12 @@ public class MemberCertificateService {
 
     }
 
-    public ResponseEntity<Resource> generateVendorCertificate(final Long memberId) throws IOException {
-        final Vendor vendor = vendorRepository.findByMemberId(memberId)
-                .orElseThrow(() -> new InvalidRequestException("Vendor does not exist"));
+    public ResponseEntity<Resource> generateSmeCertificate(final Long memberId) throws IOException {
+        final SmeMember smeMember = smeRepository.findByMemberId(memberId)
+                .orElseThrow(() -> new InvalidRequestException("Sme does not exist"));
 
-        if (ACTIVE != vendor.getVendorStatus()) {
-            throw new InvalidRequestException("Vendor status is not ACTIVE");
+        if (ACTIVE != smeMember.getVendorStatus()) {
+            throw new InvalidRequestException("Sme status is not ACTIVE");
         }
 
         final Map<String, Object> parameters = new HashMap<>();

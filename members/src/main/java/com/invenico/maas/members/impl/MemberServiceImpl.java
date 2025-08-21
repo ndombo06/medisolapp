@@ -20,7 +20,7 @@ import com.invenico.maas.members.mappers.MemberMapper;
 import com.invenico.maas.members.model.*;
 import com.invenico.maas.members.repository.AgentRepository;
 import com.invenico.maas.members.repository.MemberRepository;
-import com.invenico.maas.members.repository.VendorRepository;
+import com.invenico.maas.members.repository.SmeRepository;
 import com.invenico.maas.members.service.*;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
 import com.invenico.maas.usermanager.model.SystemGroups;
@@ -80,7 +80,7 @@ public class MemberServiceImpl implements MemberService {
 
     private final AgentRepository agentRepository;
 
-    private final VendorRepository vendorRepository;
+    private final SmeRepository smeRepository;
 
     private final WalletService walletService;
 
@@ -147,10 +147,10 @@ public class MemberServiceImpl implements MemberService {
         final Member member = memberRepository.findByMemberNumber(memberNumber)
                 .orElseThrow(() -> new RecordNotFoundException("Member profile not found"));
 
-        final Optional<Vendor> vendor = vendorRepository.findByMemberId(member.getId());
+        final Optional<SmeMember> smeMember = smeRepository.findByMemberId(member.getId());
 
-        if (vendor.isPresent()) {
-            return memberMapper.toResponse(member, vendor.get());
+        if (smeMember.isPresent()) {
+            return memberMapper.toResponse(member, smeMember.get());
         }
 
         return memberMapper.toResponse(member);
@@ -464,7 +464,7 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public Member createVendorMember(final VendorRequestDto request) {
+    public Member createSmeMember(final SmeRequestDto request) {
         validate(request);
 
         if (memberRepository.existsByIdNumber(request.getIdNumber())) {
@@ -557,8 +557,8 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public Page<Member> findActiveVendors(PageRequest pageRequest) {
-        return memberRepository.findAllActiveVendors(pageRequest);
+    public Page<Member> findActiveSmes(PageRequest pageRequest) {
+        return memberRepository.findAllActiveSmes(pageRequest);
     }
 
     @Override

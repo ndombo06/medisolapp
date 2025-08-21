@@ -29,11 +29,11 @@ public class MemberCertificateRestController {
         return memberCertificateService.generateMemberCertificate(memberId);
     }
 
-    @GetMapping("/vendor/certificates/generate")
+    @GetMapping("/sme/certificates/generate")
     @PreAuthorize("hasAnyAuthority('GENERATE_CERTIFICATE', 'VENDOR', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
     @Audit(resource = "Member Certificate", action = "Generate Member Certificate", actionType = ActionType.READ)
-    public ResponseEntity<Resource> generateVendorCertificate(@RequestParam Long memberId) throws IOException {
-        return memberCertificateService.generateVendorCertificate(memberId);
+    public ResponseEntity<Resource> generateSmeCertificate(@RequestParam Long memberId) throws IOException {
+        return memberCertificateService.generateSmeCertificate(memberId);
     }
 
 

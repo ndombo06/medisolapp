@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
-public class UpgradeMemberToVendorRequest {
+public class UpgradeMemberToSmeRequest {
 
     @NotBlank(message = "Title is required")
     private String title;

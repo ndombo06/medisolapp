@@ -193,11 +193,6 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     }
 
     @Override
-    public User findByUsernameForAudit(String username) {
-        return userRepository.findByUsername(username).orElse(null);
-    }
-
-    @Override
     public User resetPassword(long userId) {
         val user = findById(userId);
 
@@ -218,11 +213,6 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     @Override
     public User save(User user) {
         return userRepository.save(user);
-    }
-
-    @Override
-    public User updateMyAccount(NewUserCommand updateUserCommand) {
-        return update(updateUserCommand);
     }
 
     @Override
@@ -404,10 +394,10 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     }
 
     @Override
-    public void addUserToGroup(String username, Group vendorGroup) {
+    public void addUserToGroup(String username, Group smeGroup) {
         final User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new InvalidRequestException("User not found"));
-        user.setGroup(vendorGroup);
+        user.setGroup(smeGroup);
     }
 
     public void validateEmail(String email) {
