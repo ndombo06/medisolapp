@@ -6,3 +6,7 @@ spring:
   application:
     name: maas-application
 
+infobip:
+  url: "https://69v36d.api.infobip.com"
+  apikey: "App e92fd1b582bee0254c0ab8b4ff5eb728-b6f2bc0b-fa09-4728-9c08-2f59df4d09b9"
+  sender: "InfoSMS"
