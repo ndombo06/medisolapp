@@ -48,8 +48,7 @@ where p.created_date between $P{startDate} and $P{endDate}
   and ( $P{providerId} is null or p.service_provider_id = $P{providerId} )
   and ( $P{paymentStatus} is null or p.payment_status = $P{paymentStatus} )
   and ( $P{paymentType} is null or p.payment_type = $P{paymentType} )
-  and ( $P{groupName} is null or g.name = $P{groupName} )
-]]>
+  and ( $P{groupName} is null or g.name = $P{groupName} )]]>
 	</queryString>
 	<field name="created_date" class="java.sql.Timestamp">
 		<property name="com.jaspersoft.studio.field.name" value="created_date"/>
@@ -300,7 +299,7 @@ where p.created_date between $P{startDate} and $P{endDate}
 	</columnHeader>
 	<detail>
 		<band height="30" splitType="Prevent">
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField textAdjust="StretchHeight" pattern="M/d/yy h:mm" isBlankWhenNull="true">
 				<reportElement stretchType="ElementGroupHeight" x="0" y="0" width="82" height="30" uuid="1d2ebf45-6d0b-4dd6-a001-72320fd496f6">
 					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="924b02d3-3ff5-42ff-8207-961c5d44cc05"/>
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>

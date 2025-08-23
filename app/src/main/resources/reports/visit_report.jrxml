@@ -202,7 +202,7 @@ from clinic_visit cv
 	</columnHeader>
 	<detail>
 		<band height="30" splitType="Prevent">
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField textAdjust="StretchHeight" pattern="M/d/yy h:mm" isBlankWhenNull="true">
 				<reportElement stretchType="ElementGroupHeight" x="0" y="0" width="81" height="30" uuid="246cefc0-19c7-4808-9eb1-872ec60bf855">
 					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="9fd844d2-08d9-4f08-b66e-6a07397675e6"/>
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>

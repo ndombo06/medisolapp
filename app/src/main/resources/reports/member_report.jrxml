@@ -314,7 +314,7 @@ from member m
 	</columnHeader>
 	<detail>
 		<band height="30" splitType="Prevent">
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField textAdjust="StretchHeight" pattern="M/d/yy h:mm" isBlankWhenNull="true">
 				<reportElement stretchType="ElementGroupHeight" x="0" y="0" width="76" height="30" isRemoveLineWhenBlank="true" uuid="46780e9a-d287-4b82-a96e-a0566f815e06">
 					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="b4d20209-9dde-472d-bc98-b8e6328179a7"/>
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
@@ -458,7 +458,7 @@ from member m
 				</textElement>
 				<textFieldExpression><![CDATA[$F{id_number}]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField textAdjust="StretchHeight" pattern="M/d/yy" isBlankWhenNull="true">
 				<reportElement stretchType="ElementGroupHeight" x="582" y="0" width="66" height="30" isRemoveLineWhenBlank="true" uuid="a53492bb-02b8-455c-90f6-3d2a6f7acb5a">
 					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="96b8a239-749a-4b1c-88fa-390dd033ec2a"/>
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>

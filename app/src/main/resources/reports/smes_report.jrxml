@@ -314,7 +314,7 @@ from vendor v
 	</columnHeader>
 	<detail>
 		<band height="30" splitType="Prevent">
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField textAdjust="StretchHeight" pattern="M/d/yy h:mm" isBlankWhenNull="true">
 				<reportElement stretchType="ElementGroupHeight" x="0" y="0" width="76" height="30" uuid="dc7bba0c-f7fb-4cbb-9d73-84fd707de355">
 					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="c754d767-e817-4fba-a73f-5c39271593a8"/>
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>

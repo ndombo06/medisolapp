@@ -110,7 +110,7 @@ from service_provider s
 	</columnHeader>
 	<detail>
 		<band height="30" splitType="Prevent">
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField textAdjust="StretchHeight" pattern="M/d/yy h:mm" isBlankWhenNull="true">
 				<reportElement stretchType="ElementGroupHeight" x="0" y="0" width="185" height="30" uuid="9548310c-f70c-41ef-becb-6ebab57dd557">
 					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="e714233b-7152-4057-b50e-a62cb1e00f7f"/>
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
