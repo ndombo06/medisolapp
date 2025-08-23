@@ -3,15 +3,14 @@ package com.invenico.maas.usermanager.repository;
 import com.invenico.maas.commons.jpa.BaseRepository;
 import com.invenico.maas.usermanager.dto.response.UserResponse;
 import com.invenico.maas.usermanager.model.Group;
-import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public interface UserRepository extends BaseRepository<User> {
     Optional<User> findByUsername(String username);
@@ -34,7 +33,7 @@ public interface UserRepository extends BaseRepository<User> {
         FROM user u
         INNER JOIN user_group g ON g.id = u.group_id
         WHERE u.service_provider_id = :serviceProviderId
-          AND g.name in (:groups)
+          AND g.name IN (:groups)
         ORDER BY u.date_created DESC
         """,
             countQuery = """
@@ -42,11 +41,11 @@ public interface UserRepository extends BaseRepository<User> {
         FROM user u
         INNER JOIN user_group g ON g.id = u.group_id
         WHERE u.service_provider_id = :serviceProviderId
-          AND g.name in (:groups)
+          AND g.name IN (:groups)
         """,
             nativeQuery = true)
     Page<UserResponse> findAllByServiceProviderId(@Param("serviceProviderId") Long serviceProviderId,
-                                                  @Param("groups") List<SystemGroups> groups,
+                                                  @Param("groups") Set<String> groups,
                                                   Pageable pageRequest);
 
     @Query(value = """

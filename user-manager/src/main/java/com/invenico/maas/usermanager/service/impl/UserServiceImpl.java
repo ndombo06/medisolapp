@@ -387,7 +387,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         final Long serviceProviderId = userRepository.findServiceProviderIdByUsername(username);
 
         return userRepository.findAllByServiceProviderId(serviceProviderId,
-                List.of(SystemGroups.CLERK, SystemGroups.SISTER_IN_CHARGE), pageRequest);
+                Set.of(SystemGroups.CLERK.name(), SystemGroups.SISTER_IN_CHARGE.name()), pageRequest);
     }
 
     @Override
