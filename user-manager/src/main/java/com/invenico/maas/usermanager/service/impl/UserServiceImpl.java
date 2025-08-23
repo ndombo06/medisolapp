@@ -33,7 +33,6 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -386,8 +385,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
 
         final Long serviceProviderId = userRepository.findServiceProviderIdByUsername(username);
 
-        return userRepository.findAllByServiceProviderId(serviceProviderId,
-                Set.of(SystemGroups.CLERK.name(), SystemGroups.SISTER_IN_CHARGE.name()), pageRequest);
+        return userRepository.findAllByServiceProviderId(serviceProviderId, pageRequest);
     }
 
     @Override

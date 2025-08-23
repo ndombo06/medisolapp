@@ -10,7 +10,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
-import java.util.Set;
 
 public interface UserRepository extends BaseRepository<User> {
     Optional<User> findByUsername(String username);
@@ -33,7 +32,7 @@ public interface UserRepository extends BaseRepository<User> {
         FROM user u
         INNER JOIN user_group g ON g.id = u.group_id
         WHERE u.service_provider_id = :serviceProviderId
-          AND g.name IN (:groups)
+          AND g.name = 'CLERK' OR g.name = 'SISTER_IN_CHARGE'
         ORDER BY u.date_created DESC
         """,
             countQuery = """
@@ -41,11 +40,10 @@ public interface UserRepository extends BaseRepository<User> {
         FROM user u
         INNER JOIN user_group g ON g.id = u.group_id
         WHERE u.service_provider_id = :serviceProviderId
-          AND g.name IN (:groups)
+          AND g.name = 'CLERK' OR g.name = 'SISTER_IN_CHARGE'
         """,
             nativeQuery = true)
     Page<UserResponse> findAllByServiceProviderId(@Param("serviceProviderId") Long serviceProviderId,
-                                                  @Param("groups") Set<String> groups,
                                                   Pageable pageRequest);
 
     @Query(value = """
