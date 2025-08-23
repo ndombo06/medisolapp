@@ -7,7 +7,9 @@ import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.TerminateMembershipRequest;
 import com.invenico.maas.members.dto.request.TerminatePlanMembershipRequest;
 import com.invenico.maas.members.service.MembershipTerminationService;
-import org.springframework.security.access.prepost.PreAuthorize;
+import com.invenico.maas.usermanager.permissions.CanTerminateMember;
+import com.invenico.maas.usermanager.permissions.CanTerminateMemberByPlan;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,31 +17,24 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/v1/members/terminations")
+@RequiredArgsConstructor
 public class MembershipTerminationRestController {
 
     private final MembershipTerminationService membershipTerminationService;
 
-    public MembershipTerminationRestController(
-            MembershipTerminationService membershipTerminationService) {
-        this.membershipTerminationService = membershipTerminationService;
-    }
-
     @PutMapping("/principal-member")
-    @PreAuthorize("hasAnyAuthority('TERMINATE_MEMBER','MEMBER', 'VENDOR', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER', 'AGENT')")
+    @CanTerminateMember
     @Audit(resource = "Member Termination", action = "Terminate Principal Membership", actionType = ActionType.UPDATE)
-    public GenericResponse terminatePrincipalMembership(
-            @RequestBody TerminateMembershipRequest request) {
+    public GenericResponse terminatePrincipalMembership(@RequestBody TerminateMembershipRequest request) {
         membershipTerminationService.terminatePrincipalMembership(request);
         return new GenericResponse("Membership successfully terminated");
     }
 
     @PutMapping("/plan")
-    @PreAuthorize("hasAnyAuthority('TERMINATE_MEMBER', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER', 'AGENT')")
+    @CanTerminateMemberByPlan
     @Audit(resource = "Member Termination", action = "Terminate Membership", actionType = ActionType.UPDATE)
-    public GenericResponse terminateMembershipByPlan(
-            @RequestBody TerminatePlanMembershipRequest request) {
+    public GenericResponse terminateMembershipByPlan(@RequestBody TerminatePlanMembershipRequest request) {
         membershipTerminationService.terminateMembershipByPlan(request);
         return new GenericResponse("Membership successfully terminated");
     }
-
 }

@@ -2,9 +2,13 @@ package com.invenico.maas.usermanager.model;
 
 public enum SystemGroups {
     ADMIN,
-    SUPER_ADMIN,
     MEMBER,
-    SERVICE_PROVIDER,
-    VENDOR,
-    AGENT
+    CLERK,
+    SISTER_IN_CHARGE,
+    SME,
+    AGENT,
+    SUPER_ADMIN,
+    HEALTH_ADMIN,
+    FUND_ADMIN,
+    HEALTH_MANAGER
 }

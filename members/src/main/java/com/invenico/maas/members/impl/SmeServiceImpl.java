@@ -4,6 +4,7 @@ import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
 import com.invenico.maas.members.dto.request.ApproveSmeRequest;
+import com.invenico.maas.members.dto.request.SmeRequestDto;
 import com.invenico.maas.members.dto.request.UpgradeMemberToSmeRequest;
 import com.invenico.maas.members.dto.response.SmeResponse;
 import com.invenico.maas.members.enums.SmeStatus;
@@ -12,7 +13,6 @@ import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.SmeMember;
 import com.invenico.maas.members.repository.SmeRepository;
 import com.invenico.maas.members.service.MemberService;
-import com.invenico.maas.members.dto.request.SmeRequestDto;
 import com.invenico.maas.members.service.SmeService;
 import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.SystemGroups;
@@ -119,7 +119,7 @@ public class SmeServiceImpl implements SmeService {
         }
 
         // Assign vendor group to user
-        final Group smeGroup = groupService.findByName(SystemGroups.VENDOR.name());
+        final Group smeGroup = groupService.findByName(SystemGroups.SME.name());
         userService.addUserToGroup(username, smeGroup);
 
         // Create vendor entity

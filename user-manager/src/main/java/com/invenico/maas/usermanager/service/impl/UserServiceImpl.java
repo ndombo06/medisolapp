@@ -366,7 +366,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     public User createServiceProviderUser(CreateClientUserRequest request) {
         validate(request);
 
-        val group = groupService.findByName(SystemGroups.SERVICE_PROVIDER.name());
+        val group = groupService.findByName(SystemGroups.CLERK.name());
 
         val password = PasswordGenerator.generatePassword(8);
 

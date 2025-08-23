@@ -2,10 +2,11 @@ package com.invenico.maas.members.api;
 
 import com.invenico.maas.auditlibrary.annotations.Audit;
 import com.invenico.maas.auditlibrary.audit.ActionType;
-import com.invenico.maas.members.dto.request.SystemConfigsRequest;
 import com.invenico.maas.commons.model.SystemConfigs;
+import com.invenico.maas.members.dto.request.SystemConfigsRequest;
 import com.invenico.maas.members.service.SystemConfigsService;
-import org.springframework.security.access.prepost.PreAuthorize;
+import com.invenico.maas.usermanager.permissions.CanChangeConfigs;
+import com.invenico.maas.usermanager.permissions.CanReadConfigs;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,20 +22,20 @@ public class SystemConfigRestController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyAuthority('CHANGE_CONFIGS', 'SUPER_ADMIN', 'ADMIN')")
+    @CanChangeConfigs
     @Audit(resource = "Configs", action = "Update Configs", actionType = ActionType.UPDATE)
     public SystemConfigs createOrUpdate(SystemConfigsRequest request) {
         return systemConfigsService.create(request);
     }
 
     @GetMapping("/{configId}")
-    @PreAuthorize("hasAnyAuthority('VIEW_CONFIGS', 'SUPER_ADMIN', 'ADMIN')")
+    @CanReadConfigs
     public SystemConfigs getConfigById(@PathVariable Long configId) {
         return systemConfigsService.findConfigById(configId);
     }
 
     @GetMapping("/all")
-    @PreAuthorize("hasAnyAuthority('VIEW_CONFIGS', 'SUPER_ADMIN', 'ADMIN')")
+    @CanReadConfigs
     public List<SystemConfigs> getAllParameters() {
         return systemConfigsService.findAll();
     }

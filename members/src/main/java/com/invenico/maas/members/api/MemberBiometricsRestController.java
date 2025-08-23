@@ -7,8 +7,9 @@ import com.invenico.maas.members.dto.request.VerifyMemberBiometricRequest;
 import com.invenico.maas.members.dto.response.MemberBiometricsResponse;
 import com.invenico.maas.members.dto.response.VerifyBiometricResponse;
 import com.invenico.maas.members.service.MemberBiometricsService;
+import com.invenico.maas.usermanager.permissions.CanEnrolBiometric;
+import com.invenico.maas.usermanager.permissions.CanVerifyBiometric;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,16 +23,17 @@ public class MemberBiometricsRestController {
     private final MemberBiometricsService memberBiometricsService;
 
     @PostMapping("/enrol")
-    @PreAuthorize("hasAnyAuthority('ENROL_BIOMETRIC', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
+    @CanEnrolBiometric
     @Audit(resource = "Member Biometrics", action = "Enrol Biometric Data", actionType = ActionType.CREATE)
     public MemberBiometricsResponse addBiometricData(@RequestBody CreateMemberBiometricDataRequest request) {
         return memberBiometricsService.addBiometricData(request);
     }
 
     @PostMapping("/verify")
-    @PreAuthorize("hasAnyAuthority('VERIFY_BIOMETRIC', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
+    @CanVerifyBiometric
     @Audit(resource = "Member Biometrics", action = "Verify Biometric Data", actionType = ActionType.READ)
     public VerifyBiometricResponse verifyBiometricData(@RequestBody VerifyMemberBiometricRequest request) {
         return memberBiometricsService.verifyBiometricData(request);
     }
 }
+

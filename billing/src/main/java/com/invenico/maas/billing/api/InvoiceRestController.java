@@ -5,17 +5,13 @@ import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.billing.dto.response.InvoiceResponse;
 import com.invenico.maas.billing.enums.InvoiceStatus;
 import com.invenico.maas.billing.service.InvoiceService;
+import com.invenico.maas.usermanager.permissions.CanReadInvoice;
+import com.invenico.maas.usermanager.permissions.CanReadMemberProfile;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/v1/invoices")
@@ -30,7 +26,7 @@ public class InvoiceRestController {
     }
 
     @GetMapping("/member/{memberId}/{page}/{size}")
-    @PreAuthorize("hasAnyAuthority('READ_INVOICE', 'SUPER_ADMIN', 'ADMIN', 'AGENT','SERVICE_PROVIDER')")
+    @CanReadInvoice
     public Page<InvoiceResponse> getAllInvoicesByMemberId(@PathVariable Long memberId,
                                                           @RequestParam(required = false) InvoiceStatus status,
                                                           @PathVariable int page,
@@ -39,7 +35,7 @@ public class InvoiceRestController {
     }
 
     @GetMapping("/{page}/{size}")
-    @PreAuthorize("hasAnyAuthority('READ_INVOICE', 'SUPER_ADMIN', 'ADMIN', 'AGENT','SERVICE_PROVIDER')")
+    @CanReadInvoice
     public Page<InvoiceResponse> getAllInvoices(@RequestParam(required = false) InvoiceStatus status,
                                                 @PathVariable int page,
                                                 @PathVariable int size) {
@@ -54,7 +50,7 @@ public class InvoiceRestController {
     }
 
     @GetMapping("/member-profile/{page}/{size}")
-    @PreAuthorize("hasAnyAuthority('MEMBER', 'VENDOR')")
+    @CanReadMemberProfile
     public Page<InvoiceResponse> getAllMemberInvoices(@PathVariable int page,
                                                       @PathVariable int size,
                                                       @RequestParam(required = false) InvoiceStatus status) {

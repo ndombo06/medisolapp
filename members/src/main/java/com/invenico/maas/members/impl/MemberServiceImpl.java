@@ -489,7 +489,7 @@ public class MemberServiceImpl implements MemberService {
         member.setRelationship(SELF);
         member.setMobileNumber(mobileNumber);
 
-        final User user = createUserAccount(member, SystemGroups.VENDOR);
+        final User user = createUserAccount(member, SystemGroups.SME);
         member.setUser(user);
 
         final Member updateMember = memberRepository.save(member);
@@ -524,7 +524,7 @@ public class MemberServiceImpl implements MemberService {
             handleDeceasedPrimaryMember(primaryMember, member);
         }
 
-        final User user = createUserAccount(member, SystemGroups.VENDOR);
+        final User user = createUserAccount(member, SystemGroups.SME);
         member.setUser(user);
         member.setHouseholdHead(null);
         member.setRelationship(SELF);

@@ -9,12 +9,12 @@ import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
 import com.invenico.maas.billing.dto.response.RegistrationFeeResponse;
 import com.invenico.maas.billing.service.PaymentService;
+import com.invenico.maas.usermanager.permissions.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @Slf4j
@@ -35,7 +35,7 @@ public class PaymentRestController {
     }
 
     @PostMapping("/vendor/registration-fee")
-    @PreAuthorize("hasAnyAuthority('VENDOR', 'MEMBER')")
+    @CanMakeRegistrationPayment
     @Audit(resource = "Payments", action = "Pay Registration Fee", actionType = ActionType.CREATE)
     public PaymentProcessingResponse makeSmeRegistrationPayment(
             @RequestBody MakeRegistrationPaymentRequest request) {
@@ -43,7 +43,7 @@ public class PaymentRestController {
     }
 
     @PostMapping("/member/registration-fee")
-    @PreAuthorize("hasAnyAuthority('VENDOR', 'MEMBER')")
+    @CanMakeRegistrationPayment
     @Audit(resource = "Payments", action = "Pay Registration Fee", actionType = ActionType.CREATE)
     public PaymentProcessingResponse makeMemberRegistrationPayment(
             @RequestBody MakeRegistrationPaymentRequest request) {
@@ -51,36 +51,37 @@ public class PaymentRestController {
     }
 
     @GetMapping("/invoices/{invoiceId}/{page}/{size}")
+    @CanReadInvoice
     public Page<PaymentResponse> getPaymentsByInvoice(@PathVariable Long invoiceId,
                                                       @PathVariable int page,
                                                       @PathVariable int size) {
-        return paymentService.findAllPaymentsByInvoiceId(invoiceId, PageRequest.of(page, size, Sort.by(Sort.Direction.DESC,
-                "createdDate")));
+        return paymentService.findAllPaymentsByInvoiceId(invoiceId,
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdDate")));
     }
 
     @GetMapping("/member/{memberId}/{page}/{size}")
-    @PreAuthorize("hasAnyAuthority('READ_PAYMENTS', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER', 'AGENT')")
+    @CanReadPayment
     public Page<PaymentResponse> getPaymentsByMember(@PathVariable Long memberId,
                                                      @PathVariable int page,
                                                      @PathVariable int size) {
-        return paymentService.findAllPaymentByMemberId(memberId, PageRequest.of(page, size, Sort.by(Sort.Direction.DESC,
-                "createdDate")));
+        return paymentService.findAllPaymentByMemberId(memberId,
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdDate")));
     }
 
     @GetMapping("/{page}/{size}")
-    @PreAuthorize("hasAnyAuthority('READ_PAYMENTS', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
+    @CanReadPayment
     public Page<PaymentResponse> getAllPayments(@PathVariable int page,
                                                 @PathVariable int size) {
-        return paymentService.findAllPayments(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC,
-                "createdDate")));
+        return paymentService.findAllPayments(
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdDate")));
     }
 
     @GetMapping("/member-profile/{page}/{size}")
-    @PreAuthorize("hasAnyAuthority('MEMBER', 'VENDOR')")
+    @CanReadMemberProfile
     public Page<PaymentResponse> getAllMemberPayments(@PathVariable int page,
                                                       @PathVariable int size) {
-        return paymentService.findAllMemberPayments(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC,
-                "createdDate")));
+        return paymentService.findAllMemberPayments(
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdDate")));
     }
 
     @GetMapping("/{paymentId}")
@@ -89,9 +90,10 @@ public class PaymentRestController {
     }
 
     @GetMapping("/service-provider/{page}/{size}")
-    @PreAuthorize("hasAnyAuthority('SERVICE_PROVIDER')")
+    @CanReadServiceProviderPayments
     public ResponseEntity<Page<PaymentResponse>> getServiceProviderPayments(
-            @PathVariable int page, @PathVariable int size, @RequestParam(required = false) String memberNumber) {
+            @PathVariable int page, @PathVariable int size,
+            @RequestParam(required = false) String memberNumber) {
         return ResponseEntity.ok(paymentService.findServiceProviderPayments(
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdDate")), memberNumber));
     }

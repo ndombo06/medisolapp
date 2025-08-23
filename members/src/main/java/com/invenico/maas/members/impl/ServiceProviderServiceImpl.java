@@ -59,7 +59,7 @@ public class ServiceProviderServiceImpl extends ReadBaseServiceImpl<ServiceProvi
             serviceProvider = serviceProviderRepository.save(serviceProvider);
             adminUserRequest.setServiceProviderId(serviceProvider.getId());
 
-            final Group group = groupService.findByName(SystemGroups.SERVICE_PROVIDER.name());
+            final Group group = groupService.findByName(SystemGroups.CLERK.name());
 
             final String password = PasswordGenerator.generatePassword(6);
             adminUserRequest.setGroup(group);
