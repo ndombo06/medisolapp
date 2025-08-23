@@ -3,12 +3,14 @@ package com.invenico.maas.usermanager.repository;
 import com.invenico.maas.commons.jpa.BaseRepository;
 import com.invenico.maas.usermanager.dto.response.UserResponse;
 import com.invenico.maas.usermanager.model.Group;
+import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends BaseRepository<User> {
@@ -32,7 +34,7 @@ public interface UserRepository extends BaseRepository<User> {
         FROM user u
         INNER JOIN user_group g ON g.id = u.group_id
         WHERE u.service_provider_id = :serviceProviderId
-          AND g.name = 'SERVICE_PROVIDER'
+          AND g.name in (:groups)
         ORDER BY u.date_created DESC
         """,
             countQuery = """
@@ -40,10 +42,11 @@ public interface UserRepository extends BaseRepository<User> {
         FROM user u
         INNER JOIN user_group g ON g.id = u.group_id
         WHERE u.service_provider_id = :serviceProviderId
-          AND g.name = 'SERVICE_PROVIDER'
+          AND g.name in (:groups)
         """,
             nativeQuery = true)
     Page<UserResponse> findAllByServiceProviderId(@Param("serviceProviderId") Long serviceProviderId,
+                                                  @Param("groups") List<SystemGroups> groups,
                                                   Pageable pageRequest);
 
     @Query(value = """
