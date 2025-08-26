@@ -294,41 +294,46 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
     }
 
     @Override
-    public User createClientUser(CreateClientUserRequest createClientUserRequest) {
-        validate(createClientUserRequest);
+    public User createClientUser(CreateClientUserRequest createDto) {
+        validate(createDto);
 
-        if (userRepository.existsByUsername(createClientUserRequest.getUsername())) {
+        validateUsername(createDto);
+
+        validateEmail(createDto.getEmail());
+
+        val user = User.fromCommand(createDto);
+
+        val password = passwordEncoder.encode(createDto.getPassword());
+        user.setPassword(password);
+        user.setGroup(createDto.getGroup());
+
+        final User savedUser = userRepository.save(user);
+
+        applicationEventPublisher.publishEvent(new OnAccountCreationEmailEvent(this, savedUser,
+                createDto.getPassword()));
+
+        return savedUser;
+    }
+
+    private void validateUsername(CreateClientUserRequest createDto) {
+
+        final String username = createDto.getUsername().trim();
+        if (StringUtils.containsWhitespace(username))
+            throw new InvalidRequestException("Username must not contain any whitespaces");
+
+        if (userRepository.existsByUsername(username)) {
             throw new InvalidRequestException("Username already in use");
         }
 
-        final var createUserCommand = getCreateUserCommand(createClientUserRequest);
-
-        var user = createUser(createUserCommand);
-        user.setPasswordGenerated(createClientUserRequest.isPasswordGenerated());
-        user.setServiceProviderId(createClientUserRequest.getServiceProviderId());
-        user = userRepository.save(user);
-
-        applicationEventPublisher.publishEvent(new OnAccountCreationEmailEvent(this, user));
-
-        return user;
+        if (!createDto.getPassword().equals(createDto.getConfirmPassword()))
+            throw new InvalidRequestException("Password do not match");
     }
 
     @Override
     public User createMemberUser(final CreateClientUserRequest request) {
         validate(request);
 
-        final String username = request.getUsername().trim();
-        if (StringUtils.containsWhitespace(username)) {
-            throw new InvalidRequestException("Username must not contain any whitespaces");
-        }
-
-        if (userRepository.existsByUsername(username)) {
-            throw new InvalidRequestException("Username already in use");
-        }
-
-        if (!request.getPassword().equals(request.getConfirmPassword())) {
-            throw new InvalidRequestException("Password do not match");
-        }
+        validateUsername(request);
 
         User user = User.fromCommand(request);
 
@@ -343,18 +348,6 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
                 this, request.getMobileNumber(), user.getUsername(), rawPassword));
 
         return user;
-    }
-
-    private static CreateUserCommand getCreateUserCommand(CreateClientUserRequest createClientUserRequest) {
-        val createUserCommand = new CreateUserCommand();
-        createUserCommand.setFirstName(createClientUserRequest.getName());
-        createUserCommand.setUsername(createClientUserRequest.getUsername());
-        createUserCommand.setEmail(createClientUserRequest.getEmail());
-        createUserCommand.setPassword(createClientUserRequest.getPassword());
-        createUserCommand.setConfirmPassword(createClientUserRequest.getConfirmPassword());
-        createUserCommand.setGroup(createClientUserRequest.getGroup());
-        createUserCommand.setLastName(createClientUserRequest.getLastName());
-        return createUserCommand;
     }
 
     @Override
@@ -404,29 +397,6 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         if (userRepository.existsByEmail(email)) {
             throw new InvalidRequestException("User with the same email already exist");
         }
-    }
-
-    private User createUser(CreateUserCommand createDto) {
-        validate(createDto);
-
-        if (nonNull(createDto.getEmail())) {
-            validateEmail(createDto.getEmail());
-        }
-
-        if (StringUtils.containsWhitespace(createDto.getUsername().trim()))
-            throw new InvalidRequestException("Username must not contain any whitespaces");
-
-        if (!createDto.getPassword().equals(createDto.getConfirmPassword()))
-            throw new InvalidRequestException("Password do not match");
-
-        val user = User.fromCommand(createDto);
-
-        val password = passwordEncoder.encode(createDto.getPassword());
-        user.setPassword(password);
-
-        user.setGroup(createDto.getGroup());
-
-        return userRepository.save(user);
     }
 
     @Override
