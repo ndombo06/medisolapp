@@ -3,9 +3,7 @@ package com.invenico.maas.billing.schedulers;
 
 import com.invenico.maas.billing.clients.PaymentClient;
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
-import com.invenico.maas.billing.model.Payment;
 import com.invenico.maas.billing.service.PaymentService;
-import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -22,13 +20,12 @@ public class CheckPaymentStatusScheduler {
 
     private final PaymentService paymentService;
     private final PaymentClient paymentClient;
-    private final EntityManager entityManager;
 
-    @Scheduled(fixedRate = 1, timeUnit = TimeUnit.MINUTES)
+    @Scheduled(fixedRate = 1, timeUnit = TimeUnit.MICROSECONDS)
     public void checkPaymentStatus() {
         int pageNumber = 0;
         int pageSize = 50;
-        Page<Payment> pendingPayments;
+        Page<String> pendingPayments;
 
         do {
             log.info("Checking payment status (page {}, size {})...", pageNumber, pageSize);
@@ -39,17 +36,15 @@ public class CheckPaymentStatusScheduler {
                 break;
             }
 
-            for (final Payment payment : pendingPayments.getContent()) {
+            for (final String transactionRef : pendingPayments.getContent()) {
                 try {
-                    log.info("Checking payment ref: {}", payment.getTransactionReference());
-                    final PaymentStatusResponse response = paymentClient.checkStatus(payment.getTransactionReference());
-                    paymentService.processPaymentResponse(response, payment.getTransactionReference());
+                    log.info("Checking payment ref: {}", transactionRef);
+                    final PaymentStatusResponse response = paymentClient.checkStatus(transactionRef);
+                    paymentService.processPaymentResponse(response, transactionRef);
                 } catch (final Exception e) {
-                    log.error("Failed for ref: {}", payment.getTransactionReference(), e);
+                    log.error("Failed for ref: {}", transactionRef, e);
                 }
             }
-
-            entityManager.clear();
 
             pageNumber++;
         } while (pendingPayments.hasNext());

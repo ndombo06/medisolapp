@@ -342,7 +342,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<Payment> findAllPendingPayments(PageRequest pageRequest) {
+    public Page<String> findAllPendingPayments(PageRequest pageRequest) {
         return paymentRepository.findAllByPaymentStatusIsIn(List.of(PROCESSING, PENDING), pageRequest);
     }
 
