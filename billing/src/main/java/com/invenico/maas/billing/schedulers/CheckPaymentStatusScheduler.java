@@ -3,7 +3,9 @@ package com.invenico.maas.billing.schedulers;
 
 import com.invenico.maas.billing.clients.PaymentClient;
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
+import com.invenico.maas.billing.model.Payment;
 import com.invenico.maas.billing.service.PaymentService;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -21,7 +23,7 @@ public class CheckPaymentStatusScheduler {
     private final PaymentService paymentService;
     private final PaymentClient paymentClient;
 
-    @Scheduled(fixedRate = 1, timeUnit = TimeUnit.MICROSECONDS)
+    @Scheduled(fixedRate = 1, timeUnit = TimeUnit.MINUTES)
     public void checkPaymentStatus() {
         int pageNumber = 0;
         int pageSize = 50;
