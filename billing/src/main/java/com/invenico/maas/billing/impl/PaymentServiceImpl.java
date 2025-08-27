@@ -7,6 +7,7 @@ import com.invenico.maas.billing.dto.request.PayInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakeRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.request.PayRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.*;
+import com.invenico.maas.billing.enums.InvoiceStatus;
 import com.invenico.maas.billing.enums.PaymentMethod;
 import com.invenico.maas.billing.enums.PaymentStatus;
 import com.invenico.maas.billing.enums.PaymentType;
@@ -315,7 +316,7 @@ public class PaymentServiceImpl implements PaymentService {
                                 "Payment not found for reference: " + response.getOrderReference()
                         ));
 
-                final PaymentStatus newStatus = getPaymentStatus(response);
+                final PaymentStatus newStatus = getPaymentStatus(response, payment);
 
                 payment.setGatewayTransactionStatus(response.getStatus());
                 payment.setGatewayTransactionReference(response.getReference());
@@ -324,11 +325,14 @@ public class PaymentServiceImpl implements PaymentService {
 
                 final Invoice invoice = payment.getInvoice();
                 if (invoice != null) {
-                    if (newStatus == SUCCESS) {
+                    final InvoiceStatus invoiceStatus = InvoiceStatus.getInvoiceStatus(newStatus);
+                    if (invoiceStatus == InvoiceStatus.PAID) {
                         invoice.setStatus(PAID);
-                        resetVisitsForMemberAndDependents(payment.getMember());
+                        resetVisitsForMember(payment.getMember());
+                    } else if (invoice.getStatus() == InvoiceStatus.PAID) {
+                        invoice.setStatus(PAID);
                     } else {
-                        invoice.setStatus(PAYMENT_FAILED);
+                        invoice.setStatus(invoiceStatus);
                     }
                     invoiceService.save(invoice);
                 }
@@ -371,7 +375,7 @@ public class PaymentServiceImpl implements PaymentService {
         return System.currentTimeMillis() - createDate.getTime() > thirtyMinutesInMillis;
     }
 
-    private static PaymentStatus getPaymentStatus(PaymentStatusResponse response) {
+    private static PaymentStatus getPaymentStatus(PaymentStatusResponse response, Payment payment) {
 
         if ("PAID".equalsIgnoreCase(response.getStatus())) {
             return SUCCESS;
@@ -381,7 +385,11 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         try {
-            return PaymentStatus.valueOf(response.getStatus());
+            final PaymentStatus paymentStatus = PaymentStatus.valueOf(response.getStatus());
+            if (PENDING == paymentStatus && isOlderThan30Minutes(payment.getCreatedDate())) {
+                return FAILED;
+            }
+            return paymentStatus;
         } catch (Exception e) {
             log.error("Payment status error: {}", e.getMessage());
             return PaymentStatus.FAILED;
@@ -452,7 +460,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .orElseThrow(() -> new RecordNotFoundException("Payment not found"));
     }
 
-    private void resetVisitsForMemberAndDependents(final Member member) {
+    private void resetVisitsForMember(final Member member) {
         if (member == null) {
             return;
         }
@@ -460,10 +468,6 @@ public class PaymentServiceImpl implements PaymentService {
         final int limit = member.getPlan().getVisitLimit();
         member.setRemainingVisits(limit);
 
-        final List<Member> dependents = memberService.findAllDependentsByMemberId(member.getId());
-        dependents.forEach(dep -> dep.setRemainingVisits(limit));
-
-        memberService.saveAll(dependents);
         memberService.save(member);
     }
 

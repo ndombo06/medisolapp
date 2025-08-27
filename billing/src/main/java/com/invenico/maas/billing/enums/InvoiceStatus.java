@@ -5,5 +5,13 @@ public enum InvoiceStatus {
     PAID,
     PARTIALLY_PAID,
     CANCELLED,
-    PAYMENT_FAILED,
+    PAYMENT_FAILED;
+
+    public static InvoiceStatus getInvoiceStatus(final PaymentStatus paymentStatus) {
+        return switch (paymentStatus) {
+            case PAID, SUCCESS -> InvoiceStatus.PAID;
+            case PENDING_REVERSAL, PROCESSING, PENDING -> UNPAID;
+            case REVERSED, CANCELLED, FAILED, EXPIRED -> PAYMENT_FAILED;
+        };
+    }
 }
