@@ -4,6 +4,7 @@ import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.*;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
+import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.model.Member;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -64,4 +65,6 @@ public interface MemberService {
     Page<Member> findActiveSmes(PageRequest pageRequest);
 
     Page<Member> findAllActiveMembers(PageRequest pageRequest);
+
+    MemberStatus findMemberStatus(String memberNumber);
 }

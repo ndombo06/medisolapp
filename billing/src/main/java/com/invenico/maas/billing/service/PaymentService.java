@@ -1,7 +1,8 @@
 package com.invenico.maas.billing.service;
 
-import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
+import com.invenico.maas.billing.dto.request.PayInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakeRegistrationPaymentRequest;
+import com.invenico.maas.billing.dto.request.PayRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
@@ -9,6 +10,8 @@ import com.invenico.maas.billing.dto.response.RegistrationFeeResponse;
 import com.invenico.maas.billing.model.Invoice;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+
+import java.util.List;
 
 public interface PaymentService {
 
@@ -20,7 +23,7 @@ public interface PaymentService {
 
     PaymentResponse findById(long paymentId);
 
-    PaymentProcessingResponse makeInvoicePayment(MakeInvoicePaymentRequest request);
+    PaymentProcessingResponse makeInvoicePayment(PayInvoicePaymentRequest request);
 
     Page<PaymentResponse> findAllMemberPayments(PageRequest pageRequest);
 
@@ -38,5 +41,7 @@ public interface PaymentService {
 
     PaymentProcessingResponse makeMemberRegistrationPayment(MakeRegistrationPaymentRequest request);
 
-    RegistrationFeeResponse findRegistrationFee();
+    List<RegistrationFeeResponse> findRegistrationFee();
+
+    PaymentProcessingResponse makeRegistrationPayment(PayRegistrationPaymentRequest request);
 }

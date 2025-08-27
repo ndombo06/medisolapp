@@ -138,4 +138,9 @@ public class SmeServiceImpl implements SmeService {
          return smeRepository.findByMemberId(memberId)
                 .orElseThrow(() -> new RecordNotFoundException("SME details not found"));
     }
+
+    @Override
+    public SmeStatus findSmeStatus(String memberNumber) {
+        return smeRepository.findSmeStatus(memberNumber);
+    }
 }

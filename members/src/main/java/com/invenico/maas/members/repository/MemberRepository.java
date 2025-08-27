@@ -2,6 +2,7 @@ package com.invenico.maas.members.repository;
 
 import com.invenico.maas.commons.jpa.BaseRepository;
 import com.invenico.maas.members.dto.response.MemberDashboardStatsDTO;
+import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.enums.Relationship;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.usermanager.model.User;
@@ -101,4 +102,7 @@ public interface MemberRepository extends BaseRepository<Member> {
                AND status in ('PAYMENT_FAILED', 'UNPAID')) i
         """, nativeQuery = true)
     MemberDashboardStatsDTO getMemberDashboardStats(@Param("memberId") Long memberId);
+
+    @Query(value = "select m.status from Member m where m.memberNumber=:memberNumber")
+    MemberStatus findMemberStatus(@Param("memberNumber") String memberNumber);
 }

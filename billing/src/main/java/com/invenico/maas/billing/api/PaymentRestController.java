@@ -2,8 +2,9 @@ package com.invenico.maas.billing.api;
 
 import com.invenico.maas.auditlibrary.annotations.Audit;
 import com.invenico.maas.auditlibrary.audit.ActionType;
-import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
+import com.invenico.maas.billing.dto.request.PayInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakeRegistrationPaymentRequest;
+import com.invenico.maas.billing.dto.request.PayRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
@@ -16,6 +17,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -30,7 +33,7 @@ public class PaymentRestController {
 
     @PostMapping("/member/invoice")
     @Audit(resource = "Payments", action = "Pay Member Invoice", actionType = ActionType.CREATE)
-    public PaymentProcessingResponse makeInvoicePayment(@RequestBody MakeInvoicePaymentRequest request) {
+    public PaymentProcessingResponse makeInvoicePayment(@RequestBody PayInvoicePaymentRequest request) {
         return paymentService.makeInvoicePayment(request);
     }
 
@@ -48,6 +51,14 @@ public class PaymentRestController {
     public PaymentProcessingResponse makeMemberRegistrationPayment(
             @RequestBody MakeRegistrationPaymentRequest request) {
         return paymentService.makeMemberRegistrationPayment(request);
+    }
+
+    @PostMapping("/registration-fee")
+    @CanMakeRegistrationPayment
+    @Audit(resource = "Payments", action = "Pay Registration Fee", actionType = ActionType.CREATE)
+    public PaymentProcessingResponse makeRegistrationPayment(
+            @RequestBody PayRegistrationPaymentRequest request) {
+        return paymentService.makeRegistrationPayment(request);
     }
 
     @GetMapping("/invoices/{invoiceId}/{page}/{size}")
@@ -110,7 +121,7 @@ public class PaymentRestController {
     }
 
     @GetMapping("/registration-fee")
-    public RegistrationFeeResponse getRegistrationFee() {
+    public List<RegistrationFeeResponse> getRegistrationFee() {
         return paymentService.findRegistrationFee();
     }
 

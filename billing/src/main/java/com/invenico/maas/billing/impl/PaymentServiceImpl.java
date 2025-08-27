@@ -3,8 +3,9 @@ package com.invenico.maas.billing.impl;
 import com.invenico.maas.billing.clients.PaymentClient;
 import com.invenico.maas.billing.clients.PaymentGatewayRequest;
 import com.invenico.maas.billing.clients.PaymentGatewayResponse;
-import com.invenico.maas.billing.dto.request.MakeInvoicePaymentRequest;
+import com.invenico.maas.billing.dto.request.PayInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakeRegistrationPaymentRequest;
+import com.invenico.maas.billing.dto.request.PayRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.*;
 import com.invenico.maas.billing.enums.PaymentMethod;
 import com.invenico.maas.billing.enums.PaymentStatus;
@@ -29,7 +30,6 @@ import com.invenico.maas.members.model.SmeMember;
 import com.invenico.maas.commons.jpa.SystemConfigsRepository;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.SmeService;
-import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.UserService;
 import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
@@ -46,16 +46,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 import static com.invenico.maas.billing.enums.InvoiceStatus.*;
 import static com.invenico.maas.billing.enums.InvoiceStatus.CANCELLED;
 import static com.invenico.maas.billing.enums.InvoiceStatus.PAID;
 import static com.invenico.maas.billing.enums.PaymentStatus.*;
+import static com.invenico.maas.billing.enums.PaymentType.MEMBER_REGISTRATION;
+import static com.invenico.maas.billing.enums.PaymentType.SME_REGISTRATION;
 import static com.invenico.maas.commons.BeanValidator.validate;
+import static com.invenico.maas.members.enums.MemberStatus.PAYMENT_PENDING;
 import static java.util.Objects.nonNull;
 
 @Slf4j
@@ -118,7 +118,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public PaymentProcessingResponse makeInvoicePayment(MakeInvoicePaymentRequest request) {
+    public PaymentProcessingResponse makeInvoicePayment(PayInvoicePaymentRequest request) {
         validate(request);
 
         final Invoice invoice = invoiceService.findInvoice(request.getInvoiceId());
@@ -132,6 +132,21 @@ public class PaymentServiceImpl implements PaymentService {
         final String memberNumber = authenticatedUserUtil.getUsername();
         return paymentRepository.findAllByMemberMemberNumber(memberNumber, pageRequest)
                 .map(paymentMapper::map);
+    }
+
+    @Override
+    @Transactional
+    public PaymentProcessingResponse makeRegistrationPayment(final PayRegistrationPaymentRequest request) {
+
+        if (SME_REGISTRATION == request.getPaymentType()) {
+            return makeSmeRegistrationPayment(request);
+        }
+
+        if (MEMBER_REGISTRATION == request.getPaymentType()) {
+            return makeMemberRegistrationPayment(request);
+        }
+
+        throw new InvalidRequestException("Unsupported payment type");
     }
 
     @Override
@@ -152,7 +167,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .orElse("10");
         final String currency = systemConfigsRepository.findValueByParameter(Parameters.SME_REGISTRATION_CURRENCY).orElse("USD");
 
-        return processRegistrationPayment(member, fee, currency, PaymentType.SME_REGISTRATION, smeMember.getId());
+        return processRegistrationPayment(member, fee, currency, SME_REGISTRATION, smeMember.getId());
     }
 
     @Override
@@ -161,7 +176,7 @@ public class PaymentServiceImpl implements PaymentService {
         validate(request);
 
         final Member member = memberService.findById(request.getMemberId());
-        if (member.getStatus() != MemberStatus.PAYMENT_PENDING) {
+        if (member.getStatus() != PAYMENT_PENDING) {
             throw new InvalidRequestException(String.format(
                     "Membership in status %s cannot make registration payment",
                     member.getStatus()));
@@ -175,33 +190,47 @@ public class PaymentServiceImpl implements PaymentService {
         return processRegistrationPayment(member, fee, currency, PaymentType.MEMBER_REGISTRATION, null);
     }
 
+
     @Override
-    public RegistrationFeeResponse findRegistrationFee() {
+    public List<RegistrationFeeResponse> findRegistrationFee() {
+        final String username = authenticatedUserUtil.getUsername();
+        final List<RegistrationFeeResponse> responses = new ArrayList<>();
 
-        String username = authenticatedUserUtil.getUsername();
+        final MemberStatus memberStatus = memberService.findMemberStatus(username);
+        if (memberStatus != null) {
+            responses.add(buildFeeResponse(
+                    PaymentType.MEMBER_REGISTRATION,
+                    Parameters.MEMBER_REGISTRATION_FEE,
+                    Parameters.MEMBER_REGISTRATION_CURRENCY,
+                    memberStatus != PAYMENT_PENDING
+            ));
+        }
 
-        final User user = userService.findByUsername(username);
+        final SmeStatus smeStatus = smeService.findSmeStatus(username);
+        if (smeStatus != null) {
+            responses.add(buildFeeResponse(
+                    SME_REGISTRATION,
+                    Parameters.SME_REGISTRATION_FEE,
+                    Parameters.SME_REGISTRATION_CURRENCY,
+                    smeStatus != SmeStatus.PAYMENT_PENDING
+            ));
+        }
 
-        final String groupName = user.getGroup().getName();
+        return responses;
+    }
+
+    private RegistrationFeeResponse buildFeeResponse(final PaymentType type, final Parameters feeParam,
+                                                     final Parameters currencyParam, final boolean alreadyPaid) {
+
+        final String feeStr = systemConfigsRepository.findValueByParameter(feeParam)
+                .orElse(type == SME_REGISTRATION ? "10" : "1");
+        final String currencyStr = systemConfigsRepository.findValueByParameter(currencyParam).orElse("USD");
 
         final RegistrationFeeResponse response = new RegistrationFeeResponse();
-
-        final String fee;
-        final String currency;
-        if (SystemGroups.MEMBER.name().equals(groupName)) {
-            fee = systemConfigsRepository.findValueByParameter(Parameters.MEMBER_REGISTRATION_FEE)
-                    .orElse("1");
-            currency = systemConfigsRepository.findValueByParameter(Parameters.MEMBER_REGISTRATION_CURRENCY)
-                    .orElse("USD");
-
-        } else {
-            fee = systemConfigsRepository.findValueByParameter(Parameters.SME_REGISTRATION_FEE)
-                    .orElse("10");
-            currency = systemConfigsRepository.findValueByParameter(Parameters.SME_REGISTRATION_CURRENCY)
-                    .orElse("USD");
-        }
-        response.setAmount(new BigDecimal(fee));
-        response.setCurrency(Currency.valueOf(currency));
+        response.setAmount(new BigDecimal(feeStr));
+        response.setCurrency(Currency.valueOf(currencyStr));
+        response.setPaymentType(type);
+        response.setPaid(alreadyPaid);
 
         return response;
     }
@@ -286,7 +315,7 @@ public class PaymentServiceImpl implements PaymentService {
                                 "Payment not found for reference: " + response.getOrderReference()
                         ));
 
-                final PaymentStatus newStatus = getPaymentStatus(response, payment);
+                final PaymentStatus newStatus = getPaymentStatus(response);
 
                 payment.setGatewayTransactionStatus(response.getStatus());
                 payment.setGatewayTransactionReference(response.getReference());
@@ -311,7 +340,7 @@ public class PaymentServiceImpl implements PaymentService {
                     memberService.save(member);
                 }
 
-                if (PaymentType.SME_REGISTRATION.equals(payment.getPaymentType())) {
+                if (SME_REGISTRATION.equals(payment.getPaymentType())) {
                     Optional.ofNullable(payment.getVendorId())
                             .map(smeService::getSmeById)
                             .ifPresent(sme -> updateSmeStatus(sme, newStatus));
@@ -342,7 +371,7 @@ public class PaymentServiceImpl implements PaymentService {
         return System.currentTimeMillis() - createDate.getTime() > thirtyMinutesInMillis;
     }
 
-    private static PaymentStatus getPaymentStatus(PaymentStatusResponse response, Payment payment) {
+    private static PaymentStatus getPaymentStatus(PaymentStatusResponse response) {
 
         if ("PAID".equalsIgnoreCase(response.getStatus())) {
             return SUCCESS;

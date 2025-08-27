@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
-public class MakeInvoicePaymentRequest {
+public class PayInvoicePaymentRequest {
 
     @NotNull(message = "Invoice should be provided")
     private Long invoiceId;

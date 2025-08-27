@@ -20,4 +20,6 @@ public interface SmeService {
     SmeResponse upgradeToSme(UpgradeMemberToSmeRequest request);
 
     SmeMember findByMemberId(Long memberId);
+
+    SmeStatus findSmeStatus(String username);
 }

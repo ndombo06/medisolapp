@@ -40,7 +40,7 @@ public class SmsService {
             log.debug("SMS sent to {} via {} gateway", to, gateway);
 
         } catch (Exception e) {
-            log.error("Error sending SMS to {}: {}", to, message);
+            log.error("Error sending SMS to {}: {}", to, e.getMessage());
         }
     }
 }

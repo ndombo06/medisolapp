@@ -566,6 +566,11 @@ public class MemberServiceImpl implements MemberService {
         return memberRepository.findAllActiveMembers(pageRequest);
     }
 
+    @Override
+    public MemberStatus findMemberStatus(String memberNumber) {
+        return memberRepository.findMemberStatus(memberNumber);
+    }
+
     private void handleDeceasedPrimaryMember(final Member primaryMember, final Member newHead) {
         primaryMember.setStatus(MemberStatus.DECEASED);
         primaryMember.setDeceasedDate(LocalDate.now()); // or get from request
