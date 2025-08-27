@@ -18,6 +18,7 @@ import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.UserService;
+import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import org.apache.commons.lang3.StringUtils;
@@ -43,6 +44,8 @@ public class AgentServiceImpl implements AgentService {
     private final ServiceProviderService serviceProviderService;
 
     private final AgentMapper agentMapper;
+
+    private final AuthenticatedUserUtil authenticatedUserUtil;
 
     @Override
     @Transactional
@@ -95,7 +98,7 @@ public class AgentServiceImpl implements AgentService {
     @Override
     public GenericResponse changeAgentStatus(final ChangeAgentStatusRequest request) {
         final Agent agent = agentRepository.findById(request.getAgentId())
-                .orElseThrow(()-> new RecordNotFoundException("Agent not found"));
+                .orElseThrow(() -> new RecordNotFoundException("Agent not found"));
 
         agent.setStatus(request.getAgentStatus());
         agent.setReason(request.getReason());
@@ -103,11 +106,19 @@ public class AgentServiceImpl implements AgentService {
         return new GenericResponse("Agent status successfully changed");
     }
 
+    @Override
+    public AgentResponse findAgentProfile() {
+        final String username = authenticatedUserUtil.getUsername();
+
+        return agentRepository.findByUserUsername(username).map(agentMapper::map)
+                .orElseThrow(() -> new RecordNotFoundException("Agent profile not found"));
+    }
+
     private CreateClientUserRequest getCreateClientUserRequest(final CreateAgentRequest request,
                                                                final Group group) {
         final String password = PasswordGenerator.generatePassword(6);
         final CreateClientUserRequest createClientUserRequest = new CreateClientUserRequest();
-        createClientUserRequest.setUsername(StringUtils.isBlank(request.getEmail())? request.getMobileNumber() : request.getEmail());
+        createClientUserRequest.setUsername(StringUtils.isBlank(request.getEmail()) ? request.getMobileNumber() : request.getEmail());
         createClientUserRequest.setPassword(password);
         createClientUserRequest.setEmail(request.getEmail());
         createClientUserRequest.setPasswordGenerated(true);

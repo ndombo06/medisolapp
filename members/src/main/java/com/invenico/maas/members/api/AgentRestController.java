@@ -35,6 +35,11 @@ public class AgentRestController {
         return agentService.findAgentById(agentId);
     }
 
+    @GetMapping("/profile")
+    public AgentResponse getAgentProfile() {
+        return agentService.findAgentProfile();
+    }
+
     @GetMapping("/{page}/{size}")
     @CanReadAgent
     public Page<AgentResponse> getAllAgents(@PathVariable int page, @PathVariable int size) {
