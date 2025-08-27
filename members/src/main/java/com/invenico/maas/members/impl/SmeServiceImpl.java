@@ -101,8 +101,7 @@ public class SmeServiceImpl implements SmeService {
     public void updateSmeStatus(final String id, final SmeStatus smeStatus) {
         final SmeMember smeMember = smeRepository.findById(id)
                 .orElseThrow(() -> new RecordNotFoundException("SME details not found"));
-        smeMember.setVendorStatus(smeMember.getVendorStatus() == SmeStatus.PAYMENT_PENDING ?
-                smeStatus : smeMember.getVendorStatus());
+        smeMember.setVendorStatus(smeStatus);
         smeRepository.save(smeMember);
     }
 
@@ -136,7 +135,7 @@ public class SmeServiceImpl implements SmeService {
 
     @Override
     public SmeMember findByMemberId(Long memberId) {
-        return smeRepository.findByMemberId(memberId)
+         return smeRepository.findByMemberId(memberId)
                 .orElseThrow(() -> new RecordNotFoundException("SME details not found"));
     }
 

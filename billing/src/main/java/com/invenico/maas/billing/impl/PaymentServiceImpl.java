@@ -344,10 +344,10 @@ public class PaymentServiceImpl implements PaymentService {
                     memberService.save(member);
                 }
 
-                if (SME_REGISTRATION.equals(payment.getPaymentType())) {
+                if (SME_REGISTRATION.equals(payment.getPaymentType()) && payment.getPaymentStatus() == SUCCESS) {
                     Optional.ofNullable(payment.getVendorId())
                             .map(smeService::getSmeById)
-                            .ifPresent(sme -> updateSmeStatus(sme, newStatus));
+                            .ifPresent(sme -> smeService.updateSmeStatus(sme.getId(), SmeStatus.PENDING_APPROVAL));
                 }
 
                 return;
@@ -470,14 +470,6 @@ public class PaymentServiceImpl implements PaymentService {
 
         memberService.save(member);
     }
-
-    private void updateSmeStatus(final SmeResponse sme, final PaymentStatus paymentStatus) {
-        final SmeStatus targetStatus = (paymentStatus == PaymentStatus.SUCCESS)
-                ? SmeStatus.PENDING_APPROVAL
-                : SmeStatus.PAYMENT_PENDING;
-        smeService.updateSmeStatus(sme.getId(), targetStatus);
-    }
-
 
     private PaymentGatewayRequest getPaymentGatewayRequest(final Payment payment, final Invoice invoice,
                                                            final Member member) {
