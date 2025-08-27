@@ -91,8 +91,8 @@ public interface MemberRepository extends BaseRepository<Member> {
              FROM member
              WHERE household_head_id = :memberId) d
         CROSS JOIN
-            (SELECT COUNT(*) AS visits
-             FROM clinic_visit
+            (SELECT COUNT(remaining_visits) AS visits
+             FROM member
              WHERE member_id = :memberId) v
         CROSS JOIN
             (SELECT COUNT(*) AS pending_invoices
