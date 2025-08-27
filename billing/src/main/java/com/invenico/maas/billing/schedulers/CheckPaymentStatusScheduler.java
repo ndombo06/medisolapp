@@ -3,9 +3,7 @@ package com.invenico.maas.billing.schedulers;
 
 import com.invenico.maas.billing.clients.PaymentClient;
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
-import com.invenico.maas.billing.model.Payment;
 import com.invenico.maas.billing.service.PaymentService;
-import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;

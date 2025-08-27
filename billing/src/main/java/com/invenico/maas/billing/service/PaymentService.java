@@ -28,8 +28,6 @@ public interface PaymentService {
 
     Page<PaymentResponse> findServiceProviderPayments(PageRequest pageRequest, String memberNumber);
 
-    void processPaymentResponse(PaymentStatusResponse response);
-
     void processPaymentResponse(PaymentStatusResponse response, String transactionReference);
 
     Page<String> findAllPendingPayments(PageRequest pageRequest);

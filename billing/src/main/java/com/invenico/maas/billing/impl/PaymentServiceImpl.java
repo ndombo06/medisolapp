@@ -33,11 +33,14 @@ import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.service.UserService;
 import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
+import jakarta.persistence.OptimisticLockException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.hibernate.StaleStateException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -181,11 +184,11 @@ public class PaymentServiceImpl implements PaymentService {
 
         final String groupName = user.getGroup().getName();
 
-        final RegistrationFeeResponse response =new RegistrationFeeResponse();
+        final RegistrationFeeResponse response = new RegistrationFeeResponse();
 
         final String fee;
         final String currency;
-        if (SystemGroups.MEMBER.name().equals(groupName)){
+        if (SystemGroups.MEMBER.name().equals(groupName)) {
             fee = systemConfigsRepository.findValueByParameter(Parameters.MEMBER_REGISTRATION_FEE)
                     .orElse("1");
             currency = systemConfigsRepository.findValueByParameter(Parameters.MEMBER_REGISTRATION_CURRENCY)
@@ -272,51 +275,67 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     @Transactional
-    public void processPaymentResponse(final PaymentStatusResponse response) {
-        log.info("→ Processing payment response: {}", response);
-        processPaymentResponse(response, response.getOrderReference());
-    }
-
-    @Override
-    @Transactional
     public void processPaymentResponse(PaymentStatusResponse response, String transactionReference) {
+        log.info("→ Processing payment response: {}", response);
 
-        final Payment payment = paymentRepository.findByTransactionReference(transactionReference)
-                .orElseThrow(() -> new RecordNotFoundException(
-                        "Payment not found for reference: " + response.getOrderReference()
-                ));
+        int retries = 3;
+        while (retries > 0) {
+            try {
+                final Payment payment = paymentRepository.findByTransactionReference(transactionReference)
+                        .orElseThrow(() -> new RecordNotFoundException(
+                                "Payment not found for reference: " + response.getOrderReference()
+                        ));
 
-        final PaymentStatus newStatus = getPaymentStatus(response, payment);
+                final PaymentStatus newStatus = getPaymentStatus(response, payment);
 
-        payment.setGatewayTransactionStatus(response.getStatus());
-        payment.setGatewayTransactionReference(response.getReference());
-        payment.setPaymentStatus(newStatus);
-        paymentRepository.save(payment);
+                payment.setGatewayTransactionStatus(response.getStatus());
+                payment.setGatewayTransactionReference(response.getReference());
+                payment.setPaymentStatus(newStatus);
+                paymentRepository.saveAndFlush(payment);
 
-        final Invoice invoice = payment.getInvoice();
-        if (invoice != null) {
-            if (newStatus == SUCCESS) {
-                invoice.setStatus(PAID);
-                resetVisitsForMemberAndDependents(payment.getMember());
-            } else {
-                invoice.setStatus(PAYMENT_FAILED);
+                final Invoice invoice = payment.getInvoice();
+                if (invoice != null) {
+                    if (newStatus == SUCCESS) {
+                        invoice.setStatus(PAID);
+                        resetVisitsForMemberAndDependents(payment.getMember());
+                    } else {
+                        invoice.setStatus(PAYMENT_FAILED);
+                    }
+                    invoiceService.save(invoice);
+                }
+
+                if (PaymentType.MEMBER_REGISTRATION.equals(payment.getPaymentType())
+                        && payment.getPaymentStatus() == SUCCESS) {
+                    final Member member = payment.getMember();
+                    member.setStatus(MemberStatus.ACTIVE);
+                    memberService.save(member);
+                }
+
+                if (PaymentType.SME_REGISTRATION.equals(payment.getPaymentType())) {
+                    Optional.ofNullable(payment.getVendorId())
+                            .map(smeService::getSmeById)
+                            .ifPresent(sme -> updateSmeStatus(sme, newStatus));
+                }
+
+                return;
+
+            } catch (ObjectOptimisticLockingFailureException | OptimisticLockException | StaleStateException ex) {
+                retries--;
+                if (retries == 0) {
+                    log.error("Failed to process payment after retries due to concurrent modification: {}", transactionReference, ex);
+                    throw ex;
+                }
+                log.warn("Optimistic lock failure while processing payment [{}], retrying... ({} left)", transactionReference, retries);
+
+                try {
+                    Thread.sleep(100L);
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                }
             }
-            invoiceService.save(invoice);
-        }
-
-        if (PaymentType.MEMBER_REGISTRATION.equals(payment.getPaymentType())
-                && payment.getPaymentStatus() == SUCCESS) {
-            final Member member = payment.getMember();
-            member.setStatus(MemberStatus.ACTIVE);
-            memberService.save(member);
-        }
-
-        if (PaymentType.SME_REGISTRATION.equals(payment.getPaymentType())) {
-            Optional.ofNullable(payment.getVendorId())
-                    .map(smeService::getSmeById)
-                    .ifPresent(sme -> updateSmeStatus(sme, newStatus));
         }
     }
+
 
     static boolean isOlderThan30Minutes(Date createDate) {
         long thirtyMinutesInMillis = 30 * 60 * 1000;
@@ -328,12 +347,12 @@ public class PaymentServiceImpl implements PaymentService {
         if ("PAID".equalsIgnoreCase(response.getStatus())) {
             return SUCCESS;
         }
+        if ("EXPIRED".equalsIgnoreCase(response.getStatus())) {
+            return FAILED;
+        }
+
         try {
-            final PaymentStatus paymentStatus = PaymentStatus.valueOf(response.getStatus());
-            if (PENDING == paymentStatus && isOlderThan30Minutes(payment.getCreatedDate())) {
-                return FAILED;
-            }
-            return paymentStatus;
+            return PaymentStatus.valueOf(response.getStatus());
         } catch (Exception e) {
             log.error("Payment status error: {}", e.getMessage());
             return PaymentStatus.FAILED;

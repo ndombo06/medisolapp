@@ -103,7 +103,7 @@ public class PaymentRestController {
     public void receiveWebhook(@RequestBody PaymentStatusResponse response) {
         log.info("--> Webhook received: {}", response);
         try {
-            paymentService.processPaymentResponse(response);
+            paymentService.processPaymentResponse(response, response.getOrderReference());
         } catch (final Exception e) {
             log.error("---> Webhook processing failed {}", e.getMessage());
         }
