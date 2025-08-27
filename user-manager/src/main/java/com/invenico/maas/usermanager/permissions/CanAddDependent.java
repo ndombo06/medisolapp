@@ -12,6 +12,7 @@ import java.lang.annotation.*;
         "T(com.invenico.maas.usermanager.model.SystemGroups).SME, " +
         "T(com.invenico.maas.usermanager.model.SystemGroups).SUPER_ADMIN, " +
         "T(com.invenico.maas.usermanager.model.SystemGroups).ADMIN, " +
+        "T(com.invenico.maas.usermanager.model.SystemGroups).AGENT, " +
         "T(com.invenico.maas.usermanager.model.SystemGroups).CLERK)")
 public @interface CanAddDependent {
 }

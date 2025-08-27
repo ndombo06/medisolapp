@@ -10,6 +10,7 @@ import java.lang.annotation.*;
 @PreAuthorize("hasAnyAuthority(T(com.invenico.maas.usermanager.model.SystemPermissions).READ_MEMBER, " +
         "T(com.invenico.maas.usermanager.model.SystemGroups).SUPER_ADMIN, " +
         "T(com.invenico.maas.usermanager.model.SystemGroups).ADMIN, " +
+        "T(com.invenico.maas.usermanager.model.SystemGroups).AGENT, " +
         "T(com.invenico.maas.usermanager.model.SystemGroups).CLERK)")
 public @interface CanReadMember {
 }
