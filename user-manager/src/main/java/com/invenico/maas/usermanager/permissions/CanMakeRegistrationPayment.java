@@ -9,5 +9,6 @@ import java.lang.annotation.*;
 @Documented
 @PreAuthorize("hasAnyAuthority(" +
         "T(com.invenico.maas.usermanager.model.SystemGroups).SME, " +
+        "T(com.invenico.maas.usermanager.model.SystemGroups).AGENT, " +
         "T(com.invenico.maas.usermanager.model.SystemGroups).MEMBER)")
 public @interface CanMakeRegistrationPayment {}
