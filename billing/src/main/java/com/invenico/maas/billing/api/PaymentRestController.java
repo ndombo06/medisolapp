@@ -125,4 +125,11 @@ public class PaymentRestController {
         return paymentService.findRegistrationFee();
     }
 
+    @GetMapping("/agents/{page}/{size}")
+    @CanReadAgentPayments
+    public ResponseEntity<Page<PaymentResponse>> getAgentsPayments(
+            @PathVariable int page, @PathVariable int size) {
+        return ResponseEntity.ok(paymentService.findAgentPayments(
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdDate"))));
+    }
 }

@@ -3,8 +3,8 @@ package com.invenico.maas.billing.impl;
 import com.invenico.maas.billing.clients.PaymentClient;
 import com.invenico.maas.billing.clients.PaymentGatewayRequest;
 import com.invenico.maas.billing.clients.PaymentGatewayResponse;
-import com.invenico.maas.billing.dto.request.PayInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.MakeRegistrationPaymentRequest;
+import com.invenico.maas.billing.dto.request.PayInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.PayRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.*;
 import com.invenico.maas.billing.enums.InvoiceStatus;
@@ -19,16 +19,15 @@ import com.invenico.maas.billing.repository.IntegrationDetailsRepository;
 import com.invenico.maas.billing.repository.PaymentRepository;
 import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.billing.service.PaymentService;
+import com.invenico.maas.commons.enums.Parameters;
 import com.invenico.maas.commons.exceptions.InvalidRequestException;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
-import com.invenico.maas.members.dto.response.SmeResponse;
+import com.invenico.maas.commons.jpa.SystemConfigsRepository;
 import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.enums.MemberStatus;
-import com.invenico.maas.commons.enums.Parameters;
 import com.invenico.maas.members.enums.SmeStatus;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.SmeMember;
-import com.invenico.maas.commons.jpa.SystemConfigsRepository;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.SmeService;
 import com.invenico.maas.usermanager.model.User;
@@ -49,7 +48,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 
-import static com.invenico.maas.billing.enums.InvoiceStatus.*;
 import static com.invenico.maas.billing.enums.InvoiceStatus.CANCELLED;
 import static com.invenico.maas.billing.enums.InvoiceStatus.PAID;
 import static com.invenico.maas.billing.enums.PaymentStatus.*;
@@ -148,6 +146,14 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         throw new InvalidRequestException("Unsupported payment type");
+    }
+
+    @Override
+    public Page<PaymentResponse> findAgentPayments(final PageRequest pageRequest) {
+        final String username = authenticatedUserUtil.getUsername();
+
+        return paymentRepository.findAllByAgentUsername(username, pageRequest)
+                .map(paymentMapper::map);
     }
 
     @Override
@@ -250,6 +256,7 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setPaymentStatus(PaymentStatus.PROCESSING);
         payment.setTransactionReference(UUID.randomUUID().toString());
         payment.setServiceProviderId(member.getServiceProvider().getId());
+        payment.setAgentId(member.getAgent() != null ? member.getAgent().getId() : null);
 
         if (smeId != null) {
             payment.setVendorId(smeId);
@@ -417,6 +424,7 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setPaymentStatus(PaymentStatus.PROCESSING);
         payment.setPaymentType(PaymentType.MEMBER_SUBSCRIPTION);
         payment.setTransactionReference(UUID.randomUUID().toString());
+        payment.setAgentId(member.getAgent() != null ? member.getAgent().getId() : null);
 
         final Long serviceProviderId = member.getServiceProvider().getId();
 

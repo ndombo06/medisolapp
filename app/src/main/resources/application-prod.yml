@@ -22,7 +22,7 @@ spring:
     database-platform: org.hibernate.dialect.MariaDB103Dialect
     database: MYSQL
     hibernate:
-      ddl-auto: update
+      ddl-auto: none
 
 
     properties:

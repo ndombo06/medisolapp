@@ -44,4 +44,6 @@ public interface PaymentService {
     List<RegistrationFeeResponse> findRegistrationFee();
 
     PaymentProcessingResponse makeRegistrationPayment(PayRegistrationPaymentRequest request);
+
+    Page<PaymentResponse> findAgentPayments(PageRequest createdDate);
 }
