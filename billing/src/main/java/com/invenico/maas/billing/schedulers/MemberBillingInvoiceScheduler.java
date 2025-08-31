@@ -29,7 +29,7 @@ public class MemberBillingInvoiceScheduler {
 
     private static final int MAX_SIZE = 100;
 
-    @Scheduled(cron = "0 30 0 * * *") // Daily at 12:30 AM
+    @Scheduled(cron = "${cron.member-billing-job}") // Daily at 12:30 AM
     public void generateInvoicesByBillingCycle() {
         log.info("Starting member billing cycle invoice generation...");
 

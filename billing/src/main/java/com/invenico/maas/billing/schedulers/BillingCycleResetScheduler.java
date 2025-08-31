@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,8 +29,7 @@ public class BillingCycleResetScheduler {
      * Runs every day at midnight.
      * If today is the start of a member’s billing cycle, zero out their currentCredits.
      */
-   // @PostConstruct
-   // @Scheduled(cron = "0 0 0 * * *")
+    @Scheduled(cron = "${cron.billing_cycle_reset_job}")
     @Transactional
     public void resetVisitBalances() {
 
