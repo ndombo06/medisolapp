@@ -8,12 +8,16 @@ import com.invenico.maas.commons.jpa.SystemConfigsRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class SystemConfigInitializingBean implements InitializingBean {
+
+    @Value("${sms.default-gateway}")
+    private String defaultSmsGateway;
 
     private final SystemConfigsRepository systemConfigsRepository;
 
@@ -39,7 +43,7 @@ public class SystemConfigInitializingBean implements InitializingBean {
 
             case SME_SUBSCRIPTION_FEE, SME_REGISTRATION_FEE -> "10";
             case MEMBER_REGISTRATION_FEE -> "1";
-            case SMS_GATEWAY -> SmsGatewayValues.INFOBIP.name();
+            case SMS_GATEWAY -> SmsGatewayValues.valueOf(defaultSmsGateway).name();
         };
     }
 }

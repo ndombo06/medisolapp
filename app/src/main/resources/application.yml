@@ -94,6 +94,7 @@ email3:
   signature: ${EMAIL_SIGNATURE:https://my.jugaad.co.zw}
 
 sms:
+  default-gateway: ${DEFAULT_SMS_GATEWAY:ZB}
   clickatell:
     api-key: ${CLICKATELL_API_KEY:KZ0qttSbSk-HxrTndkTM_A==}
     api-url: ${CLICKATELL_API_URL:https://platform.clickatell.com/messages/http/send}
