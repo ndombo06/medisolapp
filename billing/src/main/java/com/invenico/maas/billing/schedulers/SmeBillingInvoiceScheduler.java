@@ -28,7 +28,7 @@ public class SmeBillingInvoiceScheduler {
     private static final int MAX_SIZE = 100;
     private final BillingCycle billingCycle = BillingCycle.MONTHLY;
 
-    @Scheduled(cron = "${cron.sme-billing-job}") // Daily at 01:30 AM
+    @Scheduled(cron = "${cron.sme-billing-job:0 30 1 * * *}") // Daily at 01:30 AM
     public void generateInvoicesByBillingCycle() {
         log.info("Starting SME billing cycle invoice generation...");
 

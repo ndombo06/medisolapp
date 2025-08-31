@@ -106,9 +106,9 @@ sms:
     sender: ${INFO_BIP_SENDER:InfoSMS}
 
 cron:
-  member-billing-job: ${MEMBER_BILLING_JOB:0 30 0 * * *}
-  sme-billing-job: ${SME_BILLING_JOB:0 30 1 * * *}
-  billing_cycle_reset_job: ${BILLING_CYCLE_RESET_JOB:0 0 0 * * *}
+  member-billing-job: ${MEMBER_BILLING_JOB}
+  sme-billing-job: ${SME_BILLING_JOB}
+  billing-cycle-reset-job: ${BILLING_CYCLE_RESET_JOB}
 
 
 payment-gateway:

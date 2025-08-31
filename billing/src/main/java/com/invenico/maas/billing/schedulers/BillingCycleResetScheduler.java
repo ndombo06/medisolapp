@@ -29,7 +29,7 @@ public class BillingCycleResetScheduler {
      * Runs every day at midnight.
      * If today is the start of a member’s billing cycle, zero out their currentCredits.
      */
-    @Scheduled(cron = "${cron.billing_cycle_reset_job}")
+    @Scheduled(cron = "${cron.billing-cycle-reset-job:0 0 0 * * *}")
     @Transactional
     public void resetVisitBalances() {
 
