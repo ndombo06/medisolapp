@@ -23,13 +23,9 @@ public interface UserService extends BaseService<User, NewUserCommand, NewUserCo
 
     User unAssignPermissions(AssignPermissionsCommand assignPermissionsCommand);
 
-    User findByUsernameForAudit(String username);
-
     User resetPassword(long userId);
 
     User save(User user);
-
-    User updateMyAccount(NewUserCommand updateUserCommand);
 
     void forgotPassword(ForgotPasswordCommand forgotPasswordCommand, HttpServletRequest request);
 
@@ -49,7 +45,7 @@ public interface UserService extends BaseService<User, NewUserCommand, NewUserCo
 
     boolean existsByEmail(String email);
 
-    void addUserToGroup(String username, Group vendorGroup);
+    void addUserToGroup(String username, Group smeGroup);
 
     Page<UserResponse> findAll(Pageable pageable);
 

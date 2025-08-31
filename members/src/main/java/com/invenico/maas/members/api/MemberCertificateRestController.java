@@ -3,38 +3,36 @@ package com.invenico.maas.members.api;
 import com.invenico.maas.auditlibrary.annotations.Audit;
 import com.invenico.maas.auditlibrary.audit.ActionType;
 import com.invenico.maas.members.service.MemberCertificateService;
-
-import java.io.IOException;
-
+import com.invenico.maas.usermanager.permissions.CanGenerateMemberCertificate;
+import com.invenico.maas.usermanager.permissions.CanGenerateSmeCertificate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.io.IOException;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/v1")
 public class MemberCertificateRestController {
 
-    public final MemberCertificateService memberCertificateService;
+    private final MemberCertificateService memberCertificateService;
 
     @GetMapping("/member/certificates/generate")
-    @PreAuthorize("hasAnyAuthority('GENERATE_CERTIFICATE','MEMBER', 'VENDOR', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
+    @CanGenerateMemberCertificate
     @Audit(resource = "Member Certificate", action = "Generate Member Certificate", actionType = ActionType.READ)
     public ResponseEntity<Resource> generateMemberCertificate(@RequestParam Long memberId) throws IOException {
         return memberCertificateService.generateMemberCertificate(memberId);
     }
 
-    @GetMapping("/vendor/certificates/generate")
-    @PreAuthorize("hasAnyAuthority('GENERATE_CERTIFICATE', 'VENDOR', 'SUPER_ADMIN', 'ADMIN', 'SERVICE_PROVIDER')")
+    @GetMapping("/sme/certificates/generate")
+    @CanGenerateSmeCertificate
     @Audit(resource = "Member Certificate", action = "Generate Member Certificate", actionType = ActionType.READ)
-    public ResponseEntity<Resource> generateVendorCertificate(@RequestParam Long memberId) throws IOException {
-        return memberCertificateService.generateVendorCertificate(memberId);
+    public ResponseEntity<Resource> generateSmeCertificate(@RequestParam Long memberId) throws IOException {
+        return memberCertificateService.generateSmeCertificate(memberId);
     }
-
-
 }

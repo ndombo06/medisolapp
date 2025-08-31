@@ -11,11 +11,11 @@ import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.members.enums.BillingCycle;
 import com.invenico.maas.members.enums.Currency;
-import com.invenico.maas.members.enums.Parameters;
+import com.invenico.maas.commons.enums.Parameters;
 import com.invenico.maas.members.enums.PlanType;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.Plan;
-import com.invenico.maas.members.repository.SystemConfigsRepository;
+import com.invenico.maas.commons.jpa.SystemConfigsRepository;
 import com.invenico.maas.members.utils.BillingCycleUtil;
 import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import jakarta.servlet.http.HttpServletRequest;
@@ -157,19 +157,19 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     @Override
-    public void createVendorInvoice(final Member member, final BillingCycle billingCycle) {
-        log.info("---> Process invoice for vendor id [{}]", member.getId());
+    public void createSmeInvoice(final Member member, final BillingCycle billingCycle) {
+        log.info("---> Process invoice for sme id [{}]", member.getId());
 
         final String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(billingCycle, LocalDate.now());
 
-        final String vendorSubscriptionFee = systemConfigsRepository.findValueByParameter(Parameters.SME_SUBSCRIPTION_FEE)
+        final String smeSubscriptionFee = systemConfigsRepository.findValueByParameter(Parameters.SME_SUBSCRIPTION_FEE)
                 .orElse("10");
 
         final String currency = systemConfigsRepository.findValueByParameter(Parameters.SME_SUBSCRIPTION_CURRENCY)
                 .orElse("USD");
 
         final Invoice invoice = createBaseInvoice(member, null, member, InvoiceType.SME_SUBSCRIPTION,
-                billingPeriodKey, Currency.valueOf(currency), BigDecimal.valueOf(Long.parseLong(vendorSubscriptionFee)));
+                billingPeriodKey, Currency.valueOf(currency), BigDecimal.valueOf(Long.parseLong(smeSubscriptionFee)));
 
         final Invoice persisted = invoiceRepository.save(invoice);
         persisted.setInvoiceNumber(String.format("%07d", persisted.getId()));

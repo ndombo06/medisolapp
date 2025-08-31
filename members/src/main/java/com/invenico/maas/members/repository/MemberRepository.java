@@ -1,8 +1,8 @@
 package com.invenico.maas.members.repository;
 
 import com.invenico.maas.commons.jpa.BaseRepository;
-import com.invenico.maas.members.dto.response.ClinicDashboardStatsDTO;
 import com.invenico.maas.members.dto.response.MemberDashboardStatsDTO;
+import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.enums.Relationship;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.usermanager.model.User;
@@ -60,7 +60,7 @@ public interface MemberRepository extends BaseRepository<Member> {
                     "INNER JOIN vendor v ON v.member_id = m.id WHERE v.vendor_status = 'ACTIVE'",
             nativeQuery = true
     )
-    Page<Member> findAllActiveVendors(Pageable pageable);
+    Page<Member> findAllActiveSmes(Pageable pageable);
 
     @Query(value = "select m from Member m where m.status ='ACTIVE'",
     countQuery = "select count(m.id) from Member m where m.status ='ACTIVE'")
@@ -92,9 +92,9 @@ public interface MemberRepository extends BaseRepository<Member> {
              FROM member
              WHERE household_head_id = :memberId) d
         CROSS JOIN
-            (SELECT COUNT(*) AS visits
-             FROM clinic_visit
-             WHERE member_id = :memberId) v
+            (SELECT remaining_visits AS visits
+             FROM member
+             WHERE id = :memberId) v
         CROSS JOIN
             (SELECT COUNT(*) AS pending_invoices
              FROM invoice
@@ -102,4 +102,7 @@ public interface MemberRepository extends BaseRepository<Member> {
                AND status in ('PAYMENT_FAILED', 'UNPAID')) i
         """, nativeQuery = true)
     MemberDashboardStatsDTO getMemberDashboardStats(@Param("memberId") Long memberId);
+
+    @Query(value = "select m.status from Member m where m.memberNumber=:memberNumber")
+    MemberStatus findMemberStatus(@Param("memberNumber") String memberNumber);
 }

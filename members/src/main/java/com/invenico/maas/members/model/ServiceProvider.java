@@ -1,6 +1,7 @@
 package com.invenico.maas.members.model;
 
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
+import com.invenico.maas.members.enums.AgentStatus;
 import com.invenico.maas.members.enums.ServiceProviderType;
 import com.invenico.maas.usermanager.model.User;
 import jakarta.persistence.*;
@@ -14,6 +15,7 @@ import lombok.ToString;
 @Entity
 @Table(name = "service_provider", indexes = {
         @Index(name = "idx_service_provider_id", columnList = "id"),
+        @Index(name = "idx_service_provider_status", columnList = "status"),
         @Index(name = "idx_service_provider_created_date", columnList = "createdDate"),
 })
 public class ServiceProvider extends AbstractAuditingEntity {
@@ -61,5 +63,8 @@ public class ServiceProvider extends AbstractAuditingEntity {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User adminUser;
+
+    @Enumerated(EnumType.STRING)
+    private AgentStatus status = AgentStatus.ACTIVE;
 
 }

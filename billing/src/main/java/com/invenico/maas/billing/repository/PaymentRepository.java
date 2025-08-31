@@ -28,8 +28,13 @@ public interface PaymentRepository extends BaseRepository<Payment> {
 
     Optional<Payment> findByTransactionReference(String reference);
 
-    Page<Payment> findAllByPaymentStatusIsIn(List<PaymentStatus> statuses, Pageable pageRequest);
+    @Query(value = "select p.transactionReference from Payment p where p.paymentStatus in (:statuses)")
+    Page<String> findAllByPaymentStatusIsIn(@Param("statuses") List<PaymentStatus> statuses, Pageable pageRequest);
 
     @Query(value = "SELECT COALESCE(SUM(p.amount), 0) FROM payment p WHERE p.service_provider_id = :providerId AND p.payment_status = 'SUCCESS'", nativeQuery = true)
     BigDecimal sumSuccessfulByProvider(@Param("providerId") Long providerId);
+
+    @Query(value = "select p from Payment p where p.agentId = (select a.id from Agent a inner join User u on a.user.id = u.id where u.username =:username" +
+            ")")
+    Page<Payment> findAllByAgentUsername(@Param("username") String username, Pageable pageRequest);
 }

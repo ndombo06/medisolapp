@@ -4,6 +4,7 @@ import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.*;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
+import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.model.Member;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -55,13 +56,15 @@ public interface MemberService {
 
     Page<MemberResponse> findMembersByAgent(PageRequest pageRequest, String memberNumber);
 
-    Member createVendorMember(VendorRequestDto request);
+    Member createSmeMember(SmeRequestDto request);
 
     MemberResponse upgradeToIndividualMember(DependentUpgradeRequest request);
 
     MemberResponse updateDependent(CreateDependentRequest request);
 
-    Page<Member> findActiveVendors(PageRequest of);
+    Page<Member> findActiveSmes(PageRequest pageRequest);
 
     Page<Member> findAllActiveMembers(PageRequest pageRequest);
+
+    MemberStatus findMemberStatus(String memberNumber);
 }

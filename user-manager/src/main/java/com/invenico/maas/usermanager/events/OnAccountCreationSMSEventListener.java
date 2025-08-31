@@ -1,6 +1,7 @@
 package com.invenico.maas.usermanager.events;
 
-import com.invenico.maas.usermanager.client.ClickatelFeignClient;
+import com.invenico.maas.notifications.smses.SmsService;
+import com.invenico.maas.notifications.smses.clickatell.ClickatelFeignClient;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -17,8 +18,7 @@ public class OnAccountCreationSMSEventListener implements ApplicationListener<On
 
     private final ClickatelFeignClient clickatelFeignClient;
 
-    @Value("${sms.api-key}")
-    private String smsApiKey;
+    private final SmsService smsService;
 
     @SneakyThrows
     @Override
@@ -38,7 +38,7 @@ public class OnAccountCreationSMSEventListener implements ApplicationListener<On
                 "Username " + event.getUsername() + " Password " + event.getPassword() +
                 ". For your security, please change this password after you log in.";
 
-        clickatelFeignClient.sendSms(smsApiKey, mobileNumber, message);
+        smsService.send(mobileNumber, message);
 
         log.info("---> Sent sms to {} member number {}", mobileNumber, event.getUsername());
     }

@@ -15,6 +15,7 @@ import lombok.Setter;
         @Index(name = "idx_agent_created_date", columnList = "createdDate"),
         @Index(name = "idx_agent_user_id", columnList = "user_id"),
         @Index(name = "idx_agent_service_provider_id", columnList = "service_provider_id"),
+        @Index(name = "idx_agent_status", columnList = "status")
 })
 public class Agent  extends AbstractAuditingEntity {
     @Id
@@ -37,4 +38,7 @@ public class Agent  extends AbstractAuditingEntity {
 
     @Embedded
     private Address address;
+
+    @Column(name = "mobile_number")
+    private String mobileNumber;
 }

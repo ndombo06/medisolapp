@@ -1,0 +1,22 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.15.xsd">
+
+    <changeSet id="8a7f2e30-3d65-4d7d-8f3d-61a9f30c99c1" author="Simbarashe Sheldon Chizhande">
+
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="clinic_visit" columnName="number_of_visits_left"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="clinic_visit">
+            <column name="number_of_visits_left" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+
+    </changeSet>
+</databaseChangeLog>

@@ -17,4 +17,6 @@ public interface AgentService {
     Page<AgentResponse> findAllAgentsByServiceProvider(Long serviceProviderId, PageRequest of);
 
     GenericResponse changeAgentStatus(ChangeAgentStatusRequest request);
+
+    AgentResponse findAgentProfile();
 }

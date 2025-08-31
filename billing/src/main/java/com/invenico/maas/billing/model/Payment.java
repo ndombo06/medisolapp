@@ -29,6 +29,7 @@ import lombok.ToString;
         @Index(name = "idx_payment_service_provider_id", columnList = "serviceProviderId"),
         @Index(name = "idx_payment_transaction_reference", columnList = "transactionReference"),
         @Index(name = "idx_payment_payment_status", columnList = "paymentStatus"),
+        @Index(name = "idx_payment_agent_id", columnList = "agent_id"),
 })
 public class Payment extends AbstractAuditingEntity {
 
@@ -81,5 +82,8 @@ public class Payment extends AbstractAuditingEntity {
 
     @Enumerated(EnumType.STRING)
     private PaymentType paymentType;
+
+    @Column(name = "agent_id")
+    private String agentId;
 
 }

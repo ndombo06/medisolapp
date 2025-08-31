@@ -1,5 +1,6 @@
 package com.invenico.maas.commons.utils;
 
+import com.invenico.maas.commons.exceptions.InvalidArgumentException;
 import lombok.experimental.UtilityClass;
 
 import java.util.regex.Pattern;
@@ -21,17 +22,17 @@ public final class MobileNumberUtil {
      *
      * @param phoneNumber raw input (may contain spaces, hyphens, or leading +)
      * @return normalized number in "263xxxxxxxxx" format (no +, no separators)
-     * @throws IllegalArgumentException if the number contains invalid characters or
+     * @throws InvalidArgumentException if the number contains invalid characters or
      *                                  does not match allowed mobile patterns
      */
     public static String formatAndValidate(String phoneNumber) {
         if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
-            throw new IllegalArgumentException("Phone number cannot be null or empty");
+            throw new InvalidArgumentException("Phone number cannot be null or empty");
         }
 
         // reject disallowed special characters early
         if (!ALLOWED_CHARS.matcher(phoneNumber).matches()) {
-            throw new IllegalArgumentException("Phone number contains invalid characters");
+            throw new InvalidArgumentException("Phone number contains invalid characters");
         }
 
         // remove whitespace and hyphens, then strip a leading plus sign
@@ -46,7 +47,7 @@ public final class MobileNumberUtil {
 
         // If cleaned already matches international pattern, good; otherwise reject
         if (!INTL_PATTERN.matcher(cleaned).matches()) {
-            throw new IllegalArgumentException("Invalid Zimbabwe mobile number format");
+            throw new InvalidArgumentException("Invalid Zimbabwe mobile number format");
         }
 
         return cleaned;

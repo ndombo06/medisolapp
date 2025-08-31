@@ -1,8 +1,9 @@
 package com.invenico.maas.members.impl;
 
+import com.invenico.maas.commons.exceptions.RecordNotFoundException;
 import com.invenico.maas.members.dto.request.SystemConfigsRequest;
-import com.invenico.maas.members.model.SystemConfigs;
-import com.invenico.maas.members.repository.SystemConfigsRepository;
+import com.invenico.maas.commons.model.SystemConfigs;
+import com.invenico.maas.commons.jpa.SystemConfigsRepository;
 import com.invenico.maas.members.service.SystemConfigsService;
 import org.springframework.stereotype.Service;
 
@@ -32,7 +33,7 @@ public class SystemConfigsServiceImpl implements SystemConfigsService {
     @Override
     public SystemConfigs findConfigById(Long id) {
         return systemConfigsRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("System configs not found"));
+                .orElseThrow(() -> new RecordNotFoundException("System configs not found"));
     }
 
     @Override

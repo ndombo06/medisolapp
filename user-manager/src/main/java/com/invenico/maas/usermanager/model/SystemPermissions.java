@@ -46,9 +46,14 @@ public enum SystemPermissions {
     READ_PAYMENTS("Payment", "Payment", "Read"),
     UPDATE_PAYMENTS("Payment", "Payment", "Update"),
     READ_INVOICE("Invoice", "Invoice", "Read"),
-    APPROVE_VENDOR("Vendor", "Vendor", "Approve"),
+    APPROVE_SME("SME", "SME", "Approve"),
 
-    CHANGE_CONFIGS("Config", "Config", "Change");
+    READ_CONFIGS("Config", "Config", "READ"),
+    CHANGE_CONFIGS("Config", "Config", "Change"),
+    CREATE_VISIT("Clinic", "Visits", "Create"),
+    READ_VISITS("Clinic", "Visits", "Read"),
+    READ_SME("SME", "SME", "Read"),
+    READ_CLINIC("Clinic", "Clinic", "Read"),;
 
     private final String resource;
 

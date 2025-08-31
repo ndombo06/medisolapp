@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="0bQcf520-2139-4ef0-973e-3cdcb905db62" author="Simbarashe Sheldon Chizhande">
+        <addColumn tableName="payment">
+            <column name="agent_id" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+
+        <createIndex indexName="idx_payment_agent_id" tableName="payment">
+            <column name="agent_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

@@ -3,11 +3,12 @@ package com.invenico.maas.members.impl;
 import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.commons.exceptions.AccessDeniedException;
 import com.invenico.maas.members.service.AuthenticateBotService;
+import com.invenico.maas.notifications.smses.SmsService;
 import com.invenico.maas.security.jwt.AuthenticateBotRequest;
 import com.invenico.maas.security.jwt.AuthenticationResponse;
 import com.invenico.maas.security.jwt.AuthenticationService;
 import com.invenico.maas.security.jwt.VerifyBotOTPRequest;
-import com.invenico.maas.usermanager.client.ClickatelFeignClient;
+import com.invenico.maas.notifications.smses.clickatell.ClickatelFeignClient;
 import com.invenico.maas.usermanager.model.Token;
 import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.repository.UserRepository;
@@ -30,9 +31,7 @@ public class AuthenticateBotServiceImpl implements AuthenticateBotService {
     private final TokenService tokenService;
     private final ClickatelFeignClient clickatelFeignClient;
     private final AuthenticationService authenticationService;
-
-    @Value("${sms.api-key}")
-    private String smsApiKey;
+    private final SmsService smsService;
 
     private static final Duration OTP_REQUEST_COOLDOWN = Duration.ofMinutes(1);
 
@@ -62,7 +61,7 @@ public class AuthenticateBotServiceImpl implements AuthenticateBotService {
                 token.getToken()
         );
 
-        clickatelFeignClient.sendSms(smsApiKey, request.getMobileNumber(), message);
+        smsService.send(request.getMobileNumber(), message);
 
         return new GenericResponse("OTP successfully sent");
     }

@@ -9,8 +9,11 @@ public class OnAccountCreationEmailEvent extends ApplicationEvent {
 
     private final User user;
 
-    public OnAccountCreationEmailEvent(Object source, User user) {
+    private final String clearPassword;
+
+    public OnAccountCreationEmailEvent(Object source, User user, String clearPassword) {
         super(source);
         this.user = user;
+        this.clearPassword = clearPassword;
     }
 }

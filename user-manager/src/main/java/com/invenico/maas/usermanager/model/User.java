@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.invenico.maas.commons.model.BaseEntity;
 import com.invenico.maas.usermanager.dto.CreateClientUserRequest;
-import com.invenico.maas.usermanager.dto.CreateUserCommand;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
@@ -111,17 +110,6 @@ public class User extends BaseEntity implements UserDetails {
         return name;
     }
 
-    public static User fromCommand(CreateUserCommand createDto) {
-        return User.builder()
-                .email(createDto.getEmail())
-                .firstName(createDto.getFirstName())
-                .lastName(createDto.getLastName())
-                .username(createDto.getUsername().trim())
-                .enabled(true)
-                .verified(true)
-                .build();
-    }
-
     public static User fromCommand(final CreateClientUserRequest request) {
         return User.builder()
                 .email(request.getEmail())
@@ -130,6 +118,7 @@ public class User extends BaseEntity implements UserDetails {
                 .username(request.getUsername().trim())
                 .passwordGenerated(request.isPasswordGenerated())
                 .serviceProviderId(request.getServiceProviderId())
+                .group(request.getGroup())
                 .enabled(true)
                 .verified(true)
                 .build();

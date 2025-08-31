@@ -32,7 +32,7 @@ public interface UserRepository extends BaseRepository<User> {
         FROM user u
         INNER JOIN user_group g ON g.id = u.group_id
         WHERE u.service_provider_id = :serviceProviderId
-          AND g.name = 'SERVICE_PROVIDER'
+          AND g.name = 'CLERK' OR g.name = 'SISTER_IN_CHARGE'
         ORDER BY u.date_created DESC
         """,
             countQuery = """
@@ -40,7 +40,7 @@ public interface UserRepository extends BaseRepository<User> {
         FROM user u
         INNER JOIN user_group g ON g.id = u.group_id
         WHERE u.service_provider_id = :serviceProviderId
-          AND g.name = 'SERVICE_PROVIDER'
+          AND g.name = 'CLERK' OR g.name = 'SISTER_IN_CHARGE'
         """,
             nativeQuery = true)
     Page<UserResponse> findAllByServiceProviderId(@Param("serviceProviderId") Long serviceProviderId,

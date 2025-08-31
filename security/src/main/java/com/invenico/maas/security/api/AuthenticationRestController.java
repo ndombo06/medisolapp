@@ -34,12 +34,18 @@ public class AuthenticationRestController {
     @PostMapping("/authenticate/service-providers")
     @Audit(resource = "Authentication", action = "User Login", actionType = ActionType.UPDATE)
     public AuthenticationResponse authenticateServiceProvider(@RequestBody @Valid AuthenticationRequest request) {
-        return authenticationService.authenticateUser(request, List.of(SERVICE_PROVIDER.name()));
+        return authenticationService.authenticateUser(request, List.of(CLERK.name(), SISTER_IN_CHARGE.name()));
     }
 
     @PostMapping("/authenticate/member")
     @Audit(resource = "Authentication", action = "Member Login", actionType = ActionType.UPDATE)
     public AuthenticationResponse authenticateMember(@RequestBody @Valid AuthenticationRequest request) {
-        return authenticationService.authenticateUser(request, List.of(MEMBER.name(), VENDOR.name()));
+        return authenticationService.authenticateUser(request, List.of(MEMBER.name(), SME.name()));
+    }
+
+    @PostMapping("/authenticate/agent")
+    @Audit(resource = "Authentication", action = "Agent Login", actionType = ActionType.UPDATE)
+    public AuthenticationResponse authenticateAgent(@RequestBody @Valid AuthenticationRequest request) {
+        return authenticationService.authenticateUser(request, List.of(AGENT.name()));
     }
 }

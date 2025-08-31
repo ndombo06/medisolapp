@@ -24,7 +24,7 @@ public class DashboardServiceImpl implements DashboardService {
     private final MemberRepository memberRepository;
     private final AgentRepository agentRepository;
     private final ServiceProviderRepository serviceProviderRepository;
-    private final VendorRepository vendorRepository;
+    private final SmeRepository smeRepository;
     private final PaymentRepository paymentRepository;
     private final AuthenticatedUserUtil authenticatedUserUtil;
     private final ClinicVisitRepository clinicVisitRepository;
@@ -46,17 +46,17 @@ public class DashboardServiceImpl implements DashboardService {
                 () -> timedQuery("Clinics count", serviceProviderRepository::countAll)
         );
 
-        CompletableFuture<Long> vendors = CompletableFuture.supplyAsync(
-                () -> timedQuery("Vendors count", vendorRepository::countAll)
+        CompletableFuture<Long> smes = CompletableFuture.supplyAsync(
+                () -> timedQuery("Smes count", smeRepository::countAll)
         );
 
-        CompletableFuture.allOf(members, agents, clinics, vendors).join();
+        CompletableFuture.allOf(members, agents, clinics, smes).join();
 
         return new AdminDashboardStatsDTO(
                 members.join(),
                 agents.join(),
                 clinics.join(),
-                vendors.join()
+                smes.join()
         );
     }
 

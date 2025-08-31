@@ -3,7 +3,6 @@ package com.invenico.maas.billing.schedulers;
 
 import com.invenico.maas.billing.clients.PaymentClient;
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
-import com.invenico.maas.billing.model.Payment;
 import com.invenico.maas.billing.service.PaymentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,29 +21,28 @@ public class CheckPaymentStatusScheduler {
     private final PaymentService paymentService;
     private final PaymentClient paymentClient;
 
-
     @Scheduled(fixedRate = 1, timeUnit = TimeUnit.MINUTES)
     public void checkPaymentStatus() {
         int pageNumber = 0;
-        int pageSize = 10;
-        Page<Payment> pendingPayments;
+        int pageSize = 50;
+        Page<String> pendingPayments;
 
         do {
-            log.info("Checking payment status...");
+            log.info("Checking payment status (page {}, size {})...", pageNumber, pageSize);
+
             pendingPayments = paymentService.findAllPendingPayments(PageRequest.of(pageNumber, pageSize));
 
-            if (pendingPayments.getTotalElements() == 0) {
-                return;
+            if (!pendingPayments.hasContent()) {
+                break;
             }
 
-            for (final Payment payment : pendingPayments.getContent()) {
+            for (final String transactionRef : pendingPayments.getContent()) {
                 try {
-                    log.info("→ Checking payment status for payment ref: {}", payment.getTransactionReference());
-                    final PaymentStatusResponse response = paymentClient.checkStatus(payment.getTransactionReference());
-                    log.info("→ Processing payment response: {}", response);
-                    paymentService.processPaymentResponse(response, payment.getTransactionReference());
+                    log.info("Checking payment ref: {}", transactionRef);
+                    final PaymentStatusResponse response = paymentClient.checkStatus(transactionRef);
+                    paymentService.processPaymentResponse(response, transactionRef);
                 } catch (final Exception e) {
-                    log.error("→ Failed to check payment status for transaction ref: {}", payment.getTransactionReference(), e);
+                    log.error("Failed for ref: {}", transactionRef, e);
                 }
             }
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Created with Jaspersoft Studio version 6.21.3.final using JasperReports Library version 6.21.3-4a3078d20785ebe464f18037d738d12fc98c13cf  -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="medical-certificate" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="3d4f02d6-81c5-4e7e-9b73-14661b8251e5">
-	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Maas"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DataAdapter.jrdax"/>
 	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
 	<style name="Table_TH" mode="Opaque" backcolor="#F5F0F0">
 		<box>
@@ -450,7 +450,7 @@ where m.relationship = 'SELF'
 	<detail>
 		<band height="267" splitType="Stretch">
 			<componentElement>
-				<reportElement x="0" y="37" width="555" height="58" uuid="6c57111a-354f-436d-a541-501198709535">
+				<reportElement positionType="Float" x="0" y="37" width="555" height="58" uuid="6c57111a-354f-436d-a541-501198709535">
 					<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
 					<property name="com.jaspersoft.studio.table.style.table_header" value="Table 1_TH"/>
 					<property name="com.jaspersoft.studio.table.style.column_header" value="Table 1_CH"/>
@@ -663,7 +663,7 @@ where m.relationship = 'SELF'
 				<textElement>
 					<font size="12"/>
 				</textElement>
-				<text><![CDATA[Waiting Periods]]></text>
+				<text><![CDATA[Scheme Benefits]]></text>
 			</staticText>
 			<componentElement>
 				<reportElement positionType="Float" stretchType="ElementGroupHeight" x="0" y="200" width="555" height="64" uuid="9d3aa2ca-9aae-47d6-95ab-fbec3bc70d6f">
@@ -716,10 +716,10 @@ where m.relationship = 'SELF'
 							</textField>
 						</jr:detailCell>
 					</jr:column>
-					<jr:column width="177" uuid="6d0694d6-74af-4e43-99ff-28c73fe3c9da">
+					<jr:column width="432" uuid="6d0694d6-74af-4e43-99ff-28c73fe3c9da">
 						<jr:columnHeader style="Table_CH" height="32">
 							<staticText>
-								<reportElement mode="Opaque" x="0" y="0" width="177" height="32" backcolor="#F5F0F0" uuid="c257995b-f2ab-4004-91f4-b7be921d6926">
+								<reportElement mode="Opaque" x="0" y="0" width="432" height="32" backcolor="#F5F0F0" uuid="c257995b-f2ab-4004-91f4-b7be921d6926">
 									<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
 								</reportElement>
 								<box>
@@ -736,7 +736,7 @@ where m.relationship = 'SELF'
 						</jr:columnHeader>
 						<jr:detailCell style="Table_TD" height="32">
 							<textField>
-								<reportElement x="0" y="0" width="177" height="32" uuid="928d65a1-1676-4489-a932-bd4b9a351e84">
+								<reportElement x="0" y="0" width="432" height="32" uuid="928d65a1-1676-4489-a932-bd4b9a351e84">
 									<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
 								</reportElement>
 								<box>
@@ -752,46 +752,14 @@ where m.relationship = 'SELF'
 							</textField>
 						</jr:detailCell>
 					</jr:column>
-					<jr:column width="255" uuid="59af5e0a-6892-4087-81bf-801a9c77d1ce">
-						<jr:columnHeader style="Table_CH" height="32">
-							<staticText>
-								<reportElement mode="Opaque" x="0" y="0" width="255" height="32" backcolor="#F5F0F0" uuid="71b1372d-6061-4fef-8aad-da814d78c943">
-									<property name="com.jaspersoft.studio.unit.leftIndent" value="pixel"/>
-								</reportElement>
-								<box>
-									<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
-									<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
-									<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
-									<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
-								</box>
-								<textElement verticalAlignment="Middle">
-									<paragraph leftIndent="2"/>
-								</textElement>
-								<text><![CDATA[Waiting Period]]></text>
-							</staticText>
-						</jr:columnHeader>
-						<jr:detailCell style="Table_TD" height="32">
-							<textField>
-								<reportElement x="0" y="0" width="255" height="32" uuid="2bd46b88-c224-4504-8abb-32f68420a0fc">
-									<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-								</reportElement>
-								<box>
-									<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
-									<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
-									<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
-									<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
-								</box>
-								<textElement>
-									<paragraph leftIndent="2"/>
-								</textElement>
-								<textFieldExpression><![CDATA[$F{waitingPeriod}]]></textFieldExpression>
-							</textField>
-						</jr:detailCell>
+					<jr:column width="0" uuid="59af5e0a-6892-4087-81bf-801a9c77d1ce">
+						<jr:columnHeader style="Table_CH" height="32"/>
+						<jr:detailCell style="Table_TD" height="32"/>
 					</jr:column>
 				</jr:table>
 			</componentElement>
 			<staticText>
-				<reportElement x="0" y="1" width="555" height="20" uuid="276c41c8-4af3-4ab8-ab44-410a7d21d8c4">
+				<reportElement positionType="Float" x="0" y="1" width="555" height="20" uuid="276c41c8-4af3-4ab8-ab44-410a7d21d8c4">
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
 				</reportElement>
 				<textElement>
