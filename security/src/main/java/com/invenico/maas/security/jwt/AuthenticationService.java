@@ -5,11 +5,14 @@ import com.invenico.maas.usermanager.dto.response.GroupResponse;
 import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.User;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import org.checkerframework.checker.i18n.qual.LocalizableKey;
 import org.springframework.security.authentication.*;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Log4j2
 @Service
 @RequiredArgsConstructor
 public class AuthenticationService {
@@ -32,6 +35,7 @@ public class AuthenticationService {
             return generateAccessToken(user);
 
         } catch (Exception e) {
+            e.printStackTrace();
             throw new AccessDeniedException("Invalid username or password");
         }
     }
