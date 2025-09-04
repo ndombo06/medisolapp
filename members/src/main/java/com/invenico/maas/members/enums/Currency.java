@@ -5,7 +5,7 @@ import lombok.Getter;
 @Getter
 public enum Currency {
 
-    ZWL("932"),
+    ZWG("932"),
     USD("840");
 
     private final String code;
