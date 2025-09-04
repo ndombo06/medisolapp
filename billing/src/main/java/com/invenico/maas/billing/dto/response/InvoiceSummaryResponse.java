@@ -20,5 +20,7 @@ public class InvoiceSummaryResponse {
 
     private Currency currency;
 
+    private String invoiceNumber;
+
 }
 
