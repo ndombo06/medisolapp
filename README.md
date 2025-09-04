@@ -30,6 +30,8 @@ The application relies on an `api.env` file for configuration.
 SPRING_DATASOURCE_URL=
 SPRING_DATASOURCE_USERNAME=
 SPRING_DATASOURCE_PASSWORD=
+# SPRING_DATASOURCE_DIALECT=org.hibernate.dialect.MariaDB103Dialect
+# SPRING_DATASOURCE_DIALECT=org.hibernate.dialect.MySQL8Dialect
 
 SERVER_PORT=8405
 JWT_SECRET=
