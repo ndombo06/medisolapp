@@ -37,7 +37,7 @@ public class WalletServiceImpl implements WalletService {
             final RegisterSubscriberReq registerSubscriberReq = walletMapper.map(member);
             registerSubscriberReq.setSource(SOURCE_SYSTEM);
 
-            walletServiceClient.register(registerSubscriberReq, apiKey);
+            //walletServiceClient.register(registerSubscriberReq, apiKey);
 
             log.info("Register wallet account for member : {} completed", member.getMemberNumber());
         } catch (Exception e) {
