@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.PlaceOfTradeType;
 import com.invenico.maas.members.enums.SpecialQuota;
+import com.invenico.maas.members.helpers.NationalId;
 import com.invenico.maas.members.model.Address;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -34,6 +35,7 @@ public class SmeRequestDto {
     @NotNull(message = "gender is required")
     private Gender gender;
 
+    @NationalId
     @NotBlank(message = "National registration number is required")
     private String idNumber;
 

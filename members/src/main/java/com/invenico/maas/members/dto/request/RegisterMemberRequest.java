@@ -2,6 +2,7 @@ package com.invenico.maas.members.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.members.enums.Gender;
+import com.invenico.maas.members.helpers.NationalId;
 import com.invenico.maas.members.model.Address;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -23,6 +24,7 @@ public class RegisterMemberRequest {
     @NotNull(message = "Gender is required")
     private Gender gender;
 
+    @NationalId
     @NotNull(message = "national ID is required")
     private String idNumber;
 

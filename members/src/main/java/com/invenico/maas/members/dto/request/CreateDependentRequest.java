@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.Relationship;
+import com.invenico.maas.members.helpers.NationalId;
 import com.invenico.maas.members.model.Address;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -15,6 +16,7 @@ import java.time.LocalDate;
 @Data
 public class CreateDependentRequest {
 
+    @NationalId
     @NotBlank(message = "national ID is required")
     private String nationalId;
 
