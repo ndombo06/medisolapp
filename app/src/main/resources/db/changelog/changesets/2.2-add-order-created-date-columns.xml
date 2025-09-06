@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.15.xsd">
+
+    <!-- Invoice Index -->
+    <changeSet id="6d3f9c23-8a1e-4e7f-9c21-123456789001" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_invoice_created_date" tableName="invoice"/>
+        </preConditions>
+        <dropIndex indexName="idx_invoice_created_date" tableName="invoice"/>
+        <createIndex indexName="idx_invoice_created_date" tableName="invoice">
+            <column name="created_date" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Payment Index -->
+    <changeSet id="7f9a3b12-6c44-4b31-8c02-123456789002" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_payment_created_date" tableName="payment"/>
+        </preConditions>
+        <dropIndex indexName="idx_payment_created_date" tableName="payment"/>
+        <createIndex indexName="idx_payment_created_date" tableName="payment">
+            <column name="created_date" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Vendor Index -->
+    <changeSet id="8e1f9d34-2a55-4e6b-b1c3-123456789003" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_vendor_created_date" tableName="vendor"/>
+        </preConditions>
+        <dropIndex indexName="idx_vendor_created_date" tableName="vendor"/>
+        <createIndex indexName="idx_vendor_created_date" tableName="vendor">
+            <column name="created_date" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Member Biometrics Index -->
+    <changeSet id="9f3b2d45-3d77-4c8e-9d23-123456789004" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_member_biometrics_created_date" tableName="member_biometrics"/>
+        </preConditions>
+        <dropIndex indexName="idx_member_biometrics_created_date" tableName="member_biometrics"/>
+        <createIndex indexName="idx_member_biometrics_created_date" tableName="member_biometrics">
+            <column name="created_date" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- System Config Index -->
+    <changeSet id="af4c3e56-4e88-4d9f-8e34-123456789005" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_system_config_created_date" tableName="system_config"/>
+        </preConditions>
+        <dropIndex indexName="idx_system_config_created_date" tableName="system_config"/>
+        <createIndex indexName="idx_system_config_created_date" tableName="system_config">
+            <column name="created_date" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Service Provider Index -->
+    <changeSet id="bf5d4f67-5f99-4e0f-9f45-123456789006" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_service_provider_created_date" tableName="service_provider"/>
+        </preConditions>
+        <dropIndex indexName="idx_service_provider_created_date" tableName="service_provider"/>
+        <createIndex indexName="idx_service_provider_created_date" tableName="service_provider">
+            <column name="created_date" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Agent Index -->
+    <changeSet id="cf6e5a78-6g11-4f1a-9f56-123456789007" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_agent_created_date" tableName="agent"/>
+        </preConditions>
+        <dropIndex indexName="idx_agent_created_date" tableName="agent"/>
+        <createIndex indexName="idx_agent_created_date" tableName="agent">
+            <column name="created_date" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Member Index -->
+    <changeSet id="df7f6b89-7h22-4f2b-9f67-123456789008" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_member_created_date" tableName="member"/>
+        </preConditions>
+        <dropIndex indexName="idx_member_created_date" tableName="member"/>
+        <createIndex indexName="idx_member_created_date" tableName="member">
+            <column name="created_date" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Clinic Visit Index -->
+    <changeSet id="ef801c9a-8i33-4f3c-9f78-123456789009" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_clinic_visit_created_date" tableName="clinic_visit"/>
+        </preConditions>
+        <dropIndex indexName="idx_clinic_visit_created_date" tableName="clinic_visit"/>
+        <createIndex indexName="idx_clinic_visit_created_date" tableName="clinic_visit">
+            <column name="created_date" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

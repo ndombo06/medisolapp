@@ -12,6 +12,7 @@ import com.invenico.maas.usermanager.permissions.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -129,7 +130,8 @@ public class MemberRestController {
                                                     @PathVariable int page,
                                                     @PathVariable int size,
                                                     @RequestParam(required = false) String searchQuery) {
-        return memberService.findAllMembersByPlanId(PageRequest.of(page, size), planId, searchQuery);
+        return memberService.findAllMembersByPlanId(PageRequest.of(page, size,
+                Sort.by(Sort.Direction.DESC, "createdDate")), planId, searchQuery);
     }
 
     @GetMapping("/profile")
@@ -155,19 +157,22 @@ public class MemberRestController {
     @CanReadAgentMembers
     public ResponseEntity<Page<MemberResponse>> getMembersByAgent(
             @PathVariable int page, @PathVariable int size, @RequestParam(required = false) String memberNumber) {
-        return ResponseEntity.ok(memberService.findMembersByAgent(PageRequest.of(page, size), memberNumber));
+        return ResponseEntity.ok(memberService.findMembersByAgent(PageRequest.of(page, size,
+                Sort.by(Sort.Direction.DESC, "createdDate")), memberNumber));
     }
 
     @GetMapping("/{memberId}/dependents/{page}/{size}")
     @CanReadMember
     public Page<MemberResponse> getAllDependentsByMemberId(@PathVariable int page, @PathVariable int size,
                                                            @PathVariable Long memberId) {
-        return memberService.findAllDependentsByMemberId(PageRequest.of(page, size), memberId);
+        return memberService.findAllDependentsByMemberId(PageRequest.of(page, size,
+                Sort.by(Sort.Direction.DESC, "createdDate")), memberId);
     }
 
     @GetMapping("/profile/dependents/{page}/{size}")
     @CanReadMemberProfile
     public Page<MemberResponse> getAllDependentsByMemberProfile(@PathVariable int page, @PathVariable int size) {
-        return memberService.findAllDependentsByMemberProfile(PageRequest.of(page, size));
+        return memberService.findAllDependentsByMemberProfile(PageRequest.of(page, size,
+                Sort.by(Sort.Direction.DESC, "createdDate")));
     }
 }
