@@ -16,4 +16,5 @@
     <include file="db/changelog/changesets/1.9-council-integration-details.xml"/>
     <include file="db/changelog/changesets/2.1-add-current-billing-period-to-sme.xml"/>
     <include file="db/changelog/changesets/2.2-add-order-created-date-columns.xml"/>
+    <include file="db/changelog/changesets/2.3-improve-feedback-indexes.xml"/>
 </databaseChangeLog>
