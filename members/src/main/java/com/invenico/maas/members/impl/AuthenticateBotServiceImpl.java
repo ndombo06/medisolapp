@@ -36,7 +36,7 @@ public class AuthenticateBotServiceImpl implements AuthenticateBotService {
         final Token token = tokenService.getTokenByUser(user, 6);
 
         final String message = String.format(
-                "Welcome to CHEF. Your one-time password (OTP) is: %s. Please do not share this OTP with anyone. " +
+                "Welcome to CHEF. Your one-time password (OTP) is %s. Please do not share this OTP with anyone. " +
                         "If you suspect suspicious activity, contact our support center.",
                 token.getToken()
         );
