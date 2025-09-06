@@ -162,6 +162,7 @@ public class SmeServiceImpl implements SmeService {
         final SubscriptionDetails sub = new SubscriptionDetails();
         sub.setStartDate(datRange[0]);
         sub.setEndDate(datRange[1]);
+        sub.setCurrentBillingPeriod(periodBilled);
 
         smeMember.setSubscription(sub);
 

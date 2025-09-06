@@ -14,4 +14,5 @@
     <include file="db/changelog/changesets/1.7-remove-unused-benefit-columns.xml"/>
     <include file="db/changelog/changesets/1.8-add-agent-id-to-payment.xml"/>
     <include file="db/changelog/changesets/1.9-council-integration-details.xml"/>
+    <include file="db/changelog/changesets/2.1-add-current-billing-period-to-sme.xml"/>
 </databaseChangeLog>

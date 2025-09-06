@@ -9,8 +9,8 @@
 		<![CDATA[select concat_ws(' ', m.surname, m.first_name) as name,
        m.id_number,
        v.place_of_trade,
-       v.approval_date,
-  ifnull(date_format(v.approval_date, '%Y'),'') as registration_year,
+       v.start_date,
+       v.current_billing_period as registration_year,
        v.id as application_ref
 from vendor v
          left join member m on v.member_id = m.id
@@ -30,7 +30,7 @@ from vendor v
 		<property name="com.jaspersoft.studio.field.label" value="place_of_trade"/>
 		<property name="com.jaspersoft.studio.field.tree.path" value="vendor"/>
 	</field>
-	<field name="approval_date" class="java.sql.Timestamp">
+	<field name="start_date" class="java.sql.Timestamp">
 		<property name="com.jaspersoft.studio.field.name" value="approval_date"/>
 		<property name="com.jaspersoft.studio.field.label" value="approval_date"/>
 		<property name="com.jaspersoft.studio.field.tree.path" value="vendor"/>
@@ -48,7 +48,7 @@ from vendor v
 		<band splitType="Stretch"/>
 	</background>
 	<title>
-		<band height="249" splitType="Stretch">
+		<band height="216" splitType="Stretch">
 			<staticText>
 				<reportElement x="0" y="72" width="555" height="23" uuid="0b24b0ff-3b65-4523-9840-ce688dd0a4ed"/>
 				<textElement>
@@ -139,7 +139,7 @@ from vendor v
 			<textField textAdjust="ScaleFont" isBlankWhenNull="true">
 				<reportElement x="40" y="90" width="210" height="20" uuid="08c94eb4-7aba-4a82-89f4-7914bb96d128"/>
 				<textElement verticalAlignment="Bottom"/>
-				<textFieldExpression><![CDATA[$F{approval_date}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{start_date}]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement x="250" y="90" width="90" height="20" uuid="263e7ec7-14af-4061-91c3-131bb8d5a25b"/>
