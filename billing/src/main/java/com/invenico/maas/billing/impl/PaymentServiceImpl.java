@@ -205,20 +205,22 @@ public class PaymentServiceImpl implements PaymentService {
         final List<RegistrationFeeResponse> responses = new ArrayList<>();
 
         final MemberStatus memberStatus = memberService.findMemberStatus(username);
-        if (memberStatus == MemberStatus.PAYMENT_PENDING) {
+        if (memberStatus != null) {
             responses.add(buildFeeResponse(
                     PaymentType.MEMBER_REGISTRATION,
                     Parameters.MEMBER_REGISTRATION_FEE,
-                    Parameters.MEMBER_REGISTRATION_CURRENCY
+                    Parameters.MEMBER_REGISTRATION_CURRENCY,
+                    memberStatus != PAYMENT_PENDING
             ));
         }
 
         final SmeStatus smeStatus = smeService.findSmeStatus(username);
-        if (smeStatus ==  SmeStatus.PAYMENT_PENDING) {
+        if (smeStatus != null) {
             responses.add(buildFeeResponse(
                     SME_REGISTRATION,
                     Parameters.SME_REGISTRATION_FEE,
-                    Parameters.SME_REGISTRATION_CURRENCY
+                    Parameters.SME_REGISTRATION_CURRENCY,
+                    smeStatus != SmeStatus.PAYMENT_PENDING
             ));
         }
 
@@ -226,7 +228,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     private RegistrationFeeResponse buildFeeResponse(final PaymentType type, final Parameters feeParam,
-                                                     final Parameters currencyParam) {
+                                                     final Parameters currencyParam, final boolean alreadyPaid) {
 
         final String feeStr = systemConfigsRepository.findValueByParameter(feeParam)
                 .orElse(type == SME_REGISTRATION ? "10" : "1");
@@ -236,7 +238,7 @@ public class PaymentServiceImpl implements PaymentService {
         response.setAmount(new BigDecimal(feeStr));
         response.setCurrency(Currency.valueOf(currencyStr));
         response.setPaymentType(type);
-        response.setPaid(false);
+        response.setPaid(alreadyPaid);
 
         return response;
     }
