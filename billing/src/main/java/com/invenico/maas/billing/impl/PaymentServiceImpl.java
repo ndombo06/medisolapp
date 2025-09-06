@@ -322,42 +322,11 @@ public class PaymentServiceImpl implements PaymentService {
             try {
                 final Payment payment = paymentRepository.findByTransactionReference(transactionReference)
                         .orElseThrow(() -> new RecordNotFoundException(
-                                "Payment not found for reference: " + response.getOrderReference()
-                        ));
+                                "Payment not found for reference: " + response.getOrderReference()));
 
-                final PaymentStatus newStatus = getPaymentStatus(response, payment);
-
-                payment.setGatewayTransactionStatus(response.getStatus());
-                payment.setGatewayTransactionReference(response.getReference());
-                payment.setPaymentStatus(newStatus);
-                paymentRepository.saveAndFlush(payment);
-
-                final Invoice invoice = payment.getInvoice();
-                if (invoice != null) {
-                    final InvoiceStatus invoiceStatus = InvoiceStatus.getInvoiceStatus(newStatus);
-                    if (invoiceStatus == InvoiceStatus.PAID) {
-                        invoice.setStatus(PAID);
-                        resetVisitsForMember(payment.getMember());
-                    } else if (invoice.getStatus() == InvoiceStatus.PAID) {
-                        invoice.setStatus(PAID);
-                    } else {
-                        invoice.setStatus(invoiceStatus);
-                    }
-                    invoiceService.save(invoice);
-                }
-
-                if (PaymentType.MEMBER_REGISTRATION.equals(payment.getPaymentType())
-                        && payment.getPaymentStatus() == SUCCESS) {
-                    final Member member = payment.getMember();
-                    member.setStatus(MemberStatus.ACTIVE);
-                    memberService.save(member);
-                }
-
-                if (SME_REGISTRATION.equals(payment.getPaymentType()) && payment.getPaymentStatus() == SUCCESS) {
-                    Optional.ofNullable(payment.getVendorId())
-                            .map(smeService::getSmeById)
-                            .ifPresent(sme -> smeService.updateSmeStatus(sme.getId(), SmeStatus.PENDING_APPROVAL));
-                }
+                updatePayment(payment, response);
+                updateInvoiceAndSubscription(payment);
+                updateRegistration(payment);
 
                 return;
 
@@ -377,6 +346,64 @@ public class PaymentServiceImpl implements PaymentService {
             }
         }
     }
+
+    private void updatePayment(final Payment payment, final PaymentStatusResponse response) {
+        final PaymentStatus newStatus = getPaymentStatus(response, payment);
+
+        payment.setGatewayTransactionStatus(response.getStatus());
+        payment.setGatewayTransactionReference(response.getReference());
+        payment.setPaymentStatus(newStatus);
+
+        paymentRepository.saveAndFlush(payment);
+    }
+
+    private void updateInvoiceAndSubscription(final Payment payment) {
+        final Invoice invoice = payment.getInvoice();
+        if (invoice == null) return;
+
+        final InvoiceStatus invoiceStatus = InvoiceStatus.getInvoiceStatus(payment.getPaymentStatus());
+
+        if (invoiceStatus == InvoiceStatus.PAID) {
+            invoice.setStatus(PAID);
+            updateSubscriptionRenewal(payment, invoice);
+        } else if (invoice.getStatus() == InvoiceStatus.PAID) {
+            invoice.setStatus(PAID);
+        } else {
+            invoice.setStatus(invoiceStatus);
+        }
+
+        invoiceService.save(invoice);
+    }
+
+    private void updateSubscriptionRenewal(final Payment payment, final Invoice invoice) {
+        if (MEMBER_SUBSCRIPTION.equals(payment.getPaymentType())) {
+            final Member member = payment.getMember();
+            final  int limit = member.getPlan().getVisitLimit();
+            member.setRemainingVisits(limit);
+            memberService.save(member);
+
+        } else if (SME_SUBSCRIPTION.equals(payment.getPaymentType())) {
+            Optional.ofNullable(payment.getVendorId())
+                    .map(smeService::getSmeById)
+                    .ifPresent(sme -> smeService.updateSubscription(sme.getId(), invoice.getPeriodBilled()));
+        }
+    }
+
+    private void updateRegistration(final Payment payment) {
+        if (PaymentType.MEMBER_REGISTRATION.equals(payment.getPaymentType())
+                && payment.getPaymentStatus() == SUCCESS) {
+            final  Member member = payment.getMember();
+            member.setStatus(MemberStatus.ACTIVE);
+            memberService.save(member);
+        }
+
+        if (SME_REGISTRATION.equals(payment.getPaymentType()) && payment.getPaymentStatus() == SUCCESS) {
+            Optional.ofNullable(payment.getVendorId())
+                    .map(smeService::getSmeById)
+                    .ifPresent(sme -> smeService.updateSmeStatus(sme.getId(), SmeStatus.PENDING_APPROVAL));
+        }
+    }
+
 
 
     static boolean isOlderThan30Minutes(Date createDate) {
@@ -469,17 +496,6 @@ public class PaymentServiceImpl implements PaymentService {
         return paymentRepository.findByTransactionReference(transactionReference)
                 .map(paymentMapper::map)
                 .orElseThrow(() -> new RecordNotFoundException("Payment not found"));
-    }
-
-    private void resetVisitsForMember(final Member member) {
-        if (member == null) {
-            return;
-        }
-
-        final int limit = member.getPlan().getVisitLimit();
-        member.setRemainingVisits(limit);
-
-        memberService.save(member);
     }
 
     private PaymentGatewayRequest getPaymentGatewayRequest(final Payment payment, final Invoice invoice,
