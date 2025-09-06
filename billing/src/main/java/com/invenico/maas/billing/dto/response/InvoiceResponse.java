@@ -6,7 +6,6 @@ import com.invenico.maas.billing.enums.InvoiceStatus;
 import com.invenico.maas.billing.enums.InvoiceType;
 import com.invenico.maas.members.dto.response.MemberSummary;
 import com.invenico.maas.members.enums.Currency;
-import com.invenico.maas.members.enums.PlanType;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -48,7 +47,7 @@ public class InvoiceResponse {
 
     private String memberName;
 
-    private PlanType planName;
+    private String planName;
 
     private BigDecimal amount;
 

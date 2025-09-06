@@ -4,12 +4,18 @@ import com.invenico.maas.billing.dto.response.InvoiceResponse;
 import com.invenico.maas.billing.model.Invoice;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface InvoiceMapper {
 
+    @Mapping(target = "planName", source = "invoice", qualifiedByName = "getPlanName")
     @Mapping(target = "invoiceFileName", ignore = true)
     InvoiceResponse map(Invoice invoice);
 
+    @Named("getPlanName")
+    default String getPlanName(Invoice invoice) {
+        return invoice.getPlanName() != null ? invoice.getPlanName().getDesc() : null;
+    }
 }

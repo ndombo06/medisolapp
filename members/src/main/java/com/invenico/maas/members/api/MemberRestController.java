@@ -121,7 +121,7 @@ public class MemberRestController {
     @CanReadMember
     public Page<MemberResponse> getPaginatedMembers(@PathVariable int page,
                                                     @PathVariable int size) {
-        return memberService.findAll(PageRequest.of(page, size,Sort.by(Sort.Direction.DESC, "createdDate")));
+        return memberService.findAll(PageRequest.of(page, size,Sort.by(Sort.Direction.DESC, "created_date")));
     }
 
     @GetMapping("/plan/{planId}/{page}/{size}")
@@ -151,7 +151,7 @@ public class MemberRestController {
     public ResponseEntity<Page<MemberResponse>> getMembersByServiceProvider(@PathVariable int page,
                                                                             @PathVariable int size) {
         return ResponseEntity.ok(memberService.findMembersByServiceProvider(PageRequest.of(page, size,
-                Sort.by(Sort.Direction.DESC, "createdDate"))));
+                Sort.by(Sort.Direction.DESC, "created_date"))));
     }
 
     @GetMapping("/agents/{page}/{size}")

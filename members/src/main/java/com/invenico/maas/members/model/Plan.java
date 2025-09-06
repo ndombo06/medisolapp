@@ -1,5 +1,7 @@
 package com.invenico.maas.members.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.enums.BillingCycle;
@@ -30,6 +32,7 @@ public class Plan extends AbstractAuditingEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @JsonIgnore
     @Enumerated(EnumType.STRING)
     @Column(name = "name", length = 32, nullable = false)
     private PlanType name;
@@ -44,6 +47,16 @@ public class Plan extends AbstractAuditingEntity {
 
     @Enumerated(EnumType.STRING)
     private BillingCycle billingCycle;
+
+    @JsonProperty("name")
+    public String getPlanName() {
+        return name.getDesc();
+    }
+
+    @JsonProperty("nameCode")
+    public PlanType getNameCode() {
+        return name;
+    }
 
     @Override
     public boolean equals(Object o) {
