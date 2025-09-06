@@ -12,7 +12,6 @@ import com.invenico.maas.usermanager.permissions.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -121,7 +120,7 @@ public class MemberRestController {
     @CanReadMember
     public Page<MemberResponse> getPaginatedMembers(@PathVariable int page,
                                                     @PathVariable int size) {
-        return memberService.findAll(PageRequest.of(page, size,Sort.by(Sort.Direction.DESC, "created_date")));
+        return memberService.findAll(PageRequest.of(page, size));
     }
 
     @GetMapping("/plan/{planId}/{page}/{size}")
@@ -130,8 +129,7 @@ public class MemberRestController {
                                                     @PathVariable int page,
                                                     @PathVariable int size,
                                                     @RequestParam(required = false) String searchQuery) {
-        return memberService.findAllMembersByPlanId(PageRequest.of(page, size,
-                Sort.by(Sort.Direction.DESC, "createdDate")), planId, searchQuery);
+        return memberService.findAllMembersByPlanId(PageRequest.of(page, size), planId, searchQuery);
     }
 
     @GetMapping("/profile")
@@ -150,30 +148,26 @@ public class MemberRestController {
     @CanReadServiceProviderMembers
     public ResponseEntity<Page<MemberResponse>> getMembersByServiceProvider(@PathVariable int page,
                                                                             @PathVariable int size) {
-        return ResponseEntity.ok(memberService.findMembersByServiceProvider(PageRequest.of(page, size,
-                Sort.by(Sort.Direction.DESC, "created_date"))));
+        return ResponseEntity.ok(memberService.findMembersByServiceProvider(PageRequest.of(page, size)));
     }
 
     @GetMapping("/agents/{page}/{size}")
     @CanReadAgentMembers
     public ResponseEntity<Page<MemberResponse>> getMembersByAgent(
             @PathVariable int page, @PathVariable int size, @RequestParam(required = false) String memberNumber) {
-        return ResponseEntity.ok(memberService.findMembersByAgent(PageRequest.of(page, size,
-                Sort.by(Sort.Direction.DESC, "createdDate")), memberNumber));
+        return ResponseEntity.ok(memberService.findMembersByAgent(PageRequest.of(page, size), memberNumber));
     }
 
     @GetMapping("/{memberId}/dependents/{page}/{size}")
     @CanReadMember
     public Page<MemberResponse> getAllDependentsByMemberId(@PathVariable int page, @PathVariable int size,
                                                            @PathVariable Long memberId) {
-        return memberService.findAllDependentsByMemberId(PageRequest.of(page, size,
-                Sort.by(Sort.Direction.DESC, "createdDate")), memberId);
+        return memberService.findAllDependentsByMemberId(PageRequest.of(page, size), memberId);
     }
 
     @GetMapping("/profile/dependents/{page}/{size}")
     @CanReadMemberProfile
     public Page<MemberResponse> getAllDependentsByMemberProfile(@PathVariable int page, @PathVariable int size) {
-        return memberService.findAllDependentsByMemberProfile(PageRequest.of(page, size,
-                Sort.by(Sort.Direction.DESC, "createdDate")));
+        return memberService.findAllDependentsByMemberProfile(PageRequest.of(page, size));
     }
 }
