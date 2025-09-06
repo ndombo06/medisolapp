@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="c7c4y6e2-6d8a-4c5c-8q4c-1e8d2a5b7c02" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="council_integration_details"/></not>
+        </preConditions>
+
+        <createTable tableName="council_integration_details">
+            <column name="id" type="VARCHAR(255)">
+                <constraints primaryKey="true" primaryKeyName="pk_council_integration_details" nullable="false"/>
+            </column>
+            <column name="api_key" type="VARCHAR(255)"/>
+            <column name="api_secret" type="VARCHAR(255)"/>
+        </createTable>
+
+        <createIndex indexName="idx_council_integration_details_pk" tableName="council_integration_details" unique="true">
+            <column name="id"/>
+        </createIndex>
+        <createIndex indexName="idx_council_integration_details_id" tableName="council_integration_details">
+            <column name="id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

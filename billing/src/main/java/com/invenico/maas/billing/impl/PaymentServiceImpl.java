@@ -7,16 +7,15 @@ import com.invenico.maas.billing.dto.request.MakeRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.request.PayInvoicePaymentRequest;
 import com.invenico.maas.billing.dto.request.PayRegistrationPaymentRequest;
 import com.invenico.maas.billing.dto.response.*;
-import com.invenico.maas.billing.enums.InvoiceStatus;
-import com.invenico.maas.billing.enums.PaymentMethod;
-import com.invenico.maas.billing.enums.PaymentStatus;
-import com.invenico.maas.billing.enums.PaymentType;
+import com.invenico.maas.billing.enums.*;
 import com.invenico.maas.billing.mappers.PaymentMapper;
+import com.invenico.maas.billing.model.CouncilIntegrationDetails;
 import com.invenico.maas.billing.model.Invoice;
 import com.invenico.maas.billing.model.Payment;
 import com.invenico.maas.billing.properties.PaymentProperties;
 import com.invenico.maas.billing.repository.IntegrationDetailsRepository;
 import com.invenico.maas.billing.repository.PaymentRepository;
+import com.invenico.maas.billing.service.IntegrationDetailsService;
 import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.billing.service.PaymentService;
 import com.invenico.maas.commons.enums.Parameters;
@@ -45,14 +44,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.security.InvalidParameterException;
 import java.time.LocalDate;
 import java.util.*;
 
 import static com.invenico.maas.billing.enums.InvoiceStatus.CANCELLED;
 import static com.invenico.maas.billing.enums.InvoiceStatus.PAID;
 import static com.invenico.maas.billing.enums.PaymentStatus.*;
-import static com.invenico.maas.billing.enums.PaymentType.MEMBER_REGISTRATION;
-import static com.invenico.maas.billing.enums.PaymentType.SME_REGISTRATION;
+import static com.invenico.maas.billing.enums.PaymentType.*;
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.members.enums.MemberStatus.PAYMENT_PENDING;
 import static java.util.Objects.nonNull;
@@ -83,6 +82,8 @@ public class PaymentServiceImpl implements PaymentService {
     private final UserService userService;
 
     private final SystemConfigsRepository systemConfigsRepository;
+
+    private final IntegrationDetailsService integrationDetailsService;
 
     private List<PaymentResponse> findAllPaymentsByInvoiceId(Long invoiceId) {
         return paymentRepository.findAllByInvoiceId(invoiceId)
@@ -268,7 +269,8 @@ public class PaymentServiceImpl implements PaymentService {
         final PaymentGatewayRequest gatewayRequest = getPaymentGatewayRequest(payment, member);
 
         try {
-            final PaymentGatewayResponse response = initiatePaymentGateway(gatewayRequest, member.getServiceProvider().getId());
+            final PaymentGatewayResponse response = initiatePaymentGateway(gatewayRequest,
+                    member.getServiceProvider().getId(), payment.getPaymentType());
 
             payment.setPaymentUrl(response.getPaymentUrl());
             payment.setGatewayTransactionReference(response.getTransactionReference());
@@ -422,7 +424,7 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setCurrency(invoice.getCurrency());
         payment.setInvoice(invoice);
         payment.setPaymentStatus(PaymentStatus.PROCESSING);
-        payment.setPaymentType(PaymentType.MEMBER_SUBSCRIPTION);
+        payment.setPaymentType(InvoiceType.resolvePaymentType(invoice.getInvoiceType()));
         payment.setTransactionReference(UUID.randomUUID().toString());
         payment.setAgentId(member.getAgent() != null ? member.getAgent().getId() : null);
 
@@ -435,7 +437,8 @@ public class PaymentServiceImpl implements PaymentService {
         final PaymentGatewayRequest paymentGatewayRequest = getPaymentGatewayRequest(payment, invoice, member);
 
         try {
-            final PaymentGatewayResponse response = initiatePaymentGateway(paymentGatewayRequest, serviceProviderId);
+            final PaymentGatewayResponse response = initiatePaymentGateway(paymentGatewayRequest, serviceProviderId,
+                    payment.getPaymentType());
 
             payment.setGatewayResponseMessage(response.getResponseMessage());
             payment.setGatewayResponseCode(response.getResponseCode());
@@ -514,25 +517,31 @@ public class PaymentServiceImpl implements PaymentService {
         return paymentGatewayRequest;
     }
 
-    private PaymentGatewayResponse initiatePaymentGateway(final PaymentGatewayRequest request, final Long serviceProviderId) {
-
-        final ApiCredentials creds = resolveCredentials(serviceProviderId);
+    private PaymentGatewayResponse initiatePaymentGateway(final PaymentGatewayRequest request,
+                                                          final Long serviceProviderId,
+                                                          final PaymentType paymentType) {
+        final ApiCredentials creds = resolveCredentials(serviceProviderId, paymentType);
         return paymentClient.initiateTransaction(creds.getApiKey(), creds.getApiSecret(), request);
     }
 
-    private ApiCredentials resolveCredentials(final Long serviceProviderId) {
+    private ApiCredentials resolveCredentials(final Long serviceProviderId, final PaymentType paymentType) {
+
+        if (paymentType == SME_REGISTRATION || SME_SUBSCRIPTION == paymentType) {
+            final CouncilIntegrationDetails integrationDetails = integrationDetailsService.getCityCouncilIntegrationDetails();
+            if (integrationDetails == null) {
+                throw new InvalidParameterException("Failed to initiate the payment. Please contact the system administrator.");
+            }
+            return new ApiCredentials(integrationDetails.getApiKey(), integrationDetails.getApiSecret());
+        }
+
         if (serviceProviderId == null) {
-            return paymentProperties.toCredentials();
+            throw new InvalidParameterException("Failed to initiate the payment. Please contact the system administrator.");
         }
 
         return integrationDetailsRepository
                 .findByServiceProviderId(serviceProviderId)
                 .map(d -> new ApiCredentials(d.getApiKey(), d.getApiSecret()))
-                .orElseGet(() -> {
-                    log.warn("No IntegrationDetails for serviceProviderId={}, falling back to default credentials",
-                            serviceProviderId);
-                    return paymentProperties.toCredentials();
-                });
+                .orElseThrow(() -> new InvalidParameterException("Failed to initiate payment. Please contact the system administrator."));
     }
 
     private void validateInvoice(final Invoice invoice) {

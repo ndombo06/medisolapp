@@ -1,4 +1,4 @@
-package com.invenico.maas.billing.clients;
+package com.invenico.maas.billing.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
