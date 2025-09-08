@@ -52,7 +52,7 @@ public class AuthenticateBotServiceImpl implements AuthenticateBotService {
 
         final User user = userRepository.findByMobileNumber(request.getMobileNumber())
                 .orElseThrow(() -> new AccessDeniedException("Invalid login attempt"));
-        /*
+
         final Token token = tokenService.findTokenByValue(request.getOtp());
 
         if (token.isExpired()) {
@@ -65,7 +65,7 @@ public class AuthenticateBotServiceImpl implements AuthenticateBotService {
 
         token.setUsed(true);
         tokenService.save(token);
-         */
+
         return authenticationService.generateAccessToken(user);
     }
 }
