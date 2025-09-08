@@ -16,7 +16,8 @@ public interface UserRepository extends BaseRepository<User> {
 
     Page<User> findByGroup(Group group, Pageable pageable);
 
-    Optional<User> findByEmail(String email);
+    @Query(value ="select * from user u where u.email =:email limit 1", nativeQuery = true)
+    Optional<User> findByEmail(@Param("email") String email);
 
     boolean existsByUsername(String username);
 
