@@ -83,9 +83,7 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
         log.error(MESSAGE, ex.getLocalizedMessage());
         StringBuilder errors = new StringBuilder();
         for (ConstraintViolation<?> violation : ex.getConstraintViolations()) {
-            errors.append(violation.getPropertyPath())
-                    .append(": ")
-                    .append(violation.getMessage())
+            errors.append(violation.getMessage())
                     .append(", ");
         }
         ApiResponse apiResponse =
