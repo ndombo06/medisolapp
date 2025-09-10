@@ -17,4 +17,5 @@
     <include file="db/changelog/changesets/2.1-add-current-billing-period-to-sme.xml"/>
     <include file="db/changelog/changesets/2.2-add-order-created-date-columns.xml"/>
     <include file="db/changelog/changesets/2.3-improve-feedback-indexes.xml"/>
+    <include file="db/changelog/changesets/2.4-add-date-created-index-to-token.xml"/>
 </databaseChangeLog>

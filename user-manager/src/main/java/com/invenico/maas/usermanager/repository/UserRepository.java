@@ -67,10 +67,7 @@ public interface UserRepository extends BaseRepository<User> {
 
     @Query(value = """
             SELECT u.*
-            FROM user u
-                     JOIN member m ON u.id = m.user_id
-            WHERE m.mobile_number =:mobileNumber
-              AND u.enabled = true limit 1
+              FROM user u where u.id = (select m.user_id from member m where m.mobile_number ='263776224111' limit 1)
             """, nativeQuery = true)
     Optional<User> findByMobileNumber(@Param("mobileNumber") String mobileNumber);
 }

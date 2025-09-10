@@ -1,9 +1,18 @@
 package com.invenico.maas.billing.enums;
 
+import lombok.Getter;
+
+@Getter
 public enum InvoiceType {
-    SME_SUBSCRIPTION,
-    MEMBER_PRIMARY,
-    MEMBER_DEPENDENT;
+    SME_SUBSCRIPTION("SME SUBSCRIPTION"),
+    MEMBER_PRIMARY("PRIMARY MEMBER SUBSCRIPTION"),
+    MEMBER_DEPENDENT("DEPENDENT SUBSCRIPTION");
+
+    private final String description;
+
+    InvoiceType(String desc) {
+        this.description = desc;
+    }
 
     public static PaymentType resolvePaymentType(InvoiceType invoiceType) {
         return switch (invoiceType) {

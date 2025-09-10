@@ -3,7 +3,6 @@ package com.invenico.maas.billing.dto.response;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.invenico.maas.billing.enums.InvoiceStatus;
-import com.invenico.maas.billing.enums.InvoiceType;
 import com.invenico.maas.members.dto.response.MemberSummary;
 import com.invenico.maas.members.enums.Currency;
 import lombok.Data;
@@ -51,6 +50,6 @@ public class InvoiceResponse {
 
     private BigDecimal amount;
 
-    private InvoiceType invoiceType;
+    private String invoiceType;
 
 }

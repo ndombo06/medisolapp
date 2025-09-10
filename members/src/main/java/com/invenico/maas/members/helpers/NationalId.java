@@ -9,7 +9,7 @@ import java.lang.annotation.*;
 @Target({ ElementType.FIELD, ElementType.PARAMETER })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface NationalId {
-    String message() default "Invalid National ID (e.g., 08-1234567Q53)";
+    String message() default "Invalid National ID (e.g., 081234567Q53)";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 }

@@ -13,10 +13,12 @@ import com.invenico.maas.usermanager.model.User;
 import com.invenico.maas.usermanager.repository.UserRepository;
 import com.invenico.maas.usermanager.service.TokenService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthenticateBotServiceImpl implements AuthenticateBotService {
@@ -32,6 +34,10 @@ public class AuthenticateBotServiceImpl implements AuthenticateBotService {
 
         final User user = userRepository.findByMobileNumber(request.getMobileNumber())
                 .orElseThrow(() -> new AccessDeniedException("Invalid login attempt"));
+
+        if (!user.isEnabled()) {
+            throw new AccessDeniedException("Invalid login attempt");
+        }
 
         final Token token = tokenService.getTokenByUser(user, 6);
 
@@ -53,7 +59,7 @@ public class AuthenticateBotServiceImpl implements AuthenticateBotService {
         final User user = userRepository.findByMobileNumber(request.getMobileNumber())
                 .orElseThrow(() -> new AccessDeniedException("Invalid login attempt"));
 
-        final Token token = tokenService.findTokenByValue(request.getOtp());
+        final Token token = tokenService.findTokenByValueAndUserId(request.getOtp(), user.getId());
 
         if (token.isExpired()) {
             throw new AccessDeniedException("OTP has expired");

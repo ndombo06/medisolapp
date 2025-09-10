@@ -24,6 +24,7 @@ import org.hibernate.Hibernate;
                 @Index(name = "idx_token_id", columnList = "id"),
                 @Index(name = "idx_token_token", columnList = "token"),
                 @Index(name = "idx_token_user_id", columnList = "user_id"),
+                @Index(name = "idx_token_date_created", columnList = "dateCreated desc"),
         })
 @NoArgsConstructor
 @Builder

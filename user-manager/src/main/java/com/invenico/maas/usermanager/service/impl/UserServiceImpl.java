@@ -177,7 +177,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
 
         val user = retrievedToken.getUser();
 
-        retrievedToken.setUsed(false);
+        retrievedToken.setUsed(true);
         tokenService.save(retrievedToken);
 
         user.setVerified(true);

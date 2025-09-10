@@ -8,7 +8,7 @@ import com.invenico.maas.members.dto.request.SmeRequestDto;
 import com.invenico.maas.members.dto.request.UpgradeMemberToSmeRequest;
 import com.invenico.maas.members.dto.response.SmeResponse;
 import com.invenico.maas.members.enums.SmeStatus;
-import com.invenico.maas.members.events.CreateInvoiceEvent;
+import com.invenico.maas.members.events.CreateSmeInvoiceEvent;
 import com.invenico.maas.members.mappers.SmeMapper;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.SmeMember;
@@ -60,7 +60,7 @@ public class SmeServiceImpl implements SmeService {
         smeMember.setMember(member);
 
         final SmeMember updatedSme = smeRepository.save(smeMember);
-        applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, member));
+        applicationEventPublisher.publishEvent(new CreateSmeInvoiceEvent(this, member));
 
         return smeMapper.map(updatedSme);
     }
