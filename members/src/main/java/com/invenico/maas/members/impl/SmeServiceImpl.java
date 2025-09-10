@@ -8,23 +8,28 @@ import com.invenico.maas.members.dto.request.SmeRequestDto;
 import com.invenico.maas.members.dto.request.UpgradeMemberToSmeRequest;
 import com.invenico.maas.members.dto.response.SmeResponse;
 import com.invenico.maas.members.enums.SmeStatus;
+import com.invenico.maas.members.events.CreateSmeInvoiceEvent;
 import com.invenico.maas.members.mappers.SmeMapper;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.members.model.SmeMember;
+import com.invenico.maas.members.model.SubscriptionDetails;
 import com.invenico.maas.members.repository.SmeRepository;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.members.service.SmeService;
+import com.invenico.maas.members.utils.BillingCycleUtil;
 import com.invenico.maas.usermanager.model.Group;
 import com.invenico.maas.usermanager.model.SystemGroups;
 import com.invenico.maas.usermanager.service.GroupService;
 import com.invenico.maas.usermanager.service.UserService;
 import com.invenico.maas.usermanager.utils.AuthenticatedUserUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
@@ -41,6 +46,7 @@ public class SmeServiceImpl implements SmeService {
     private final AuthenticatedUserUtil authenticatedUserUtil;
     private final SmeMapper smeMapper;
     private final MemberService memberService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Override
     public SmeResponse registerSme(SmeRequestDto request) {
@@ -53,7 +59,10 @@ public class SmeServiceImpl implements SmeService {
         smeMember.setVendorStatus(SmeStatus.PAYMENT_PENDING);
         smeMember.setMember(member);
 
-        return smeMapper.map(smeRepository.save(smeMember));
+        final SmeMember updatedSme = smeRepository.save(smeMember);
+        applicationEventPublisher.publishEvent(new CreateSmeInvoiceEvent(this, member));
+
+        return smeMapper.map(updatedSme);
     }
 
     @Override
@@ -142,5 +151,21 @@ public class SmeServiceImpl implements SmeService {
     @Override
     public SmeStatus findSmeStatus(String memberNumber) {
         return smeRepository.findSmeStatus(memberNumber);
+    }
+
+    @Override
+    public void updateSubscription(final String id, final String periodBilled) {
+        final SmeMember smeMember = smeRepository.findById(id)
+                .orElseThrow(() -> new RecordNotFoundException("SME details not found"));
+        final LocalDate[] datRange = BillingCycleUtil.getBillingPeriodRangeFromKey(periodBilled);
+
+        final SubscriptionDetails sub = new SubscriptionDetails();
+        sub.setStartDate(datRange[0]);
+        sub.setEndDate(datRange[1]);
+        sub.setCurrentBillingPeriod(periodBilled);
+
+        smeMember.setSubscription(sub);
+
+        smeRepository.save(smeMember);
     }
 }

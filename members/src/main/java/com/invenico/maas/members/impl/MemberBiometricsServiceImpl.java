@@ -147,7 +147,7 @@ public class MemberBiometricsServiceImpl implements MemberBiometricsService {
                 .availableVisits(remaining)
                 .usedVisits(used)
                 .authId(authId)
-                .planName(plan.getName())
+                .planName(plan.getName().getDesc())
                 .totalPlanVisits(plan.getVisitLimit())
                 .build();
     }

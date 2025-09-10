@@ -22,4 +22,6 @@ public interface SmeService {
     SmeMember findByMemberId(Long memberId);
 
     SmeStatus findSmeStatus(String username);
+
+    void updateSubscription(String id, String periodBilled);
 }

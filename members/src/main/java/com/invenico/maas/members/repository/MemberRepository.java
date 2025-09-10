@@ -42,12 +42,12 @@ public interface MemberRepository extends BaseRepository<Member> {
             """, nativeQuery = true)
     List<Member> findMemberNative(@Param("search") String search);
 
-    @Query(value = "SELECT * FROM member m WHERE m.household_head_id IS NULL and m.relationship = 'SELF'",
+    @Query(value = "SELECT * FROM member m WHERE m.household_head_id IS NULL and m.relationship = 'SELF' order by m.created_date desc",
             countQuery = "SELECT count(*) FROM member m WHERE m.household_head_id IS NULL and m.relationship = 'SELF'",
             nativeQuery = true)
     Page<Member> findIdsByHouseholdHeadIdIsNullNative(Pageable pageable);
 
-    @Query(value = "SELECT * FROM member m WHERE m.household_head_id IS NULL and m.relationship = 'SELF' and m.service_provider_id =:providerId",
+    @Query(value = "SELECT * FROM member m WHERE m.household_head_id IS NULL and m.relationship = 'SELF' and m.service_provider_id =:providerId order by m.created_date desc",
             countQuery = "SELECT count(*) FROM member m WHERE m.household_head_id IS NULL and m.relationship = 'SELF' and m.service_provider_id=:providerId",
             nativeQuery = true)
     Page<Member> findIdsByHouseholdHeadIdIsNullAndServiceProviderId(@Param("providerId") Long serviceProviderId,

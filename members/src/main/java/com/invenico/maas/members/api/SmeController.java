@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -47,7 +48,8 @@ public class SmeController {
     @GetMapping("/{page}/{size}")
     public ResponseEntity<Page<SmeResponse>> getAll(@PathVariable int page, @PathVariable int size,
                                                     @RequestParam(required = false) String search) {
-        return ResponseEntity.ok(smeService.getAllSmes(PageRequest.of(page, size), search));
+        return ResponseEntity.ok(smeService.getAllSmes(PageRequest.of(page, size,
+                Sort.by(Sort.Direction.DESC, "createdDate")), search));
     }
 
     @PostMapping("/member-upgrade")

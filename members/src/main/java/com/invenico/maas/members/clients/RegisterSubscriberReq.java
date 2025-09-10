@@ -1,7 +1,7 @@
 package com.invenico.maas.members.clients;
 
 import com.invenico.maas.members.enums.Gender;
-import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.PastOrPresent;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -11,7 +11,7 @@ public class RegisterSubscriberReq {
     private String firstName;
     private String lastName;
     private String mobile;
-    @Past(message = "Invalid date of birth")
+    @PastOrPresent(message = "Invalid date of birth")
     private LocalDate dateOfBirth;
     private String idNumber;
     private Gender gender;

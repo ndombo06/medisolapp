@@ -3,10 +3,8 @@ package com.invenico.maas.billing.dto.response;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.invenico.maas.billing.enums.InvoiceStatus;
-import com.invenico.maas.billing.enums.InvoiceType;
 import com.invenico.maas.members.dto.response.MemberSummary;
 import com.invenico.maas.members.enums.Currency;
-import com.invenico.maas.members.enums.PlanType;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -48,10 +46,10 @@ public class InvoiceResponse {
 
     private String memberName;
 
-    private PlanType planName;
+    private String planName;
 
     private BigDecimal amount;
 
-    private InvoiceType invoiceType;
+    private String invoiceType;
 
 }

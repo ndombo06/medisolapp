@@ -1,6 +1,5 @@
 package com.invenico.maas.members.dto.response;
 
-import com.invenico.maas.members.enums.PlanType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,6 +14,6 @@ public class VerifyBiometricResponse {
     private int availableVisits;
     private long usedVisits;
     private int totalPlanVisits;
-    private PlanType planName;
+    private String planName;
 
 }

@@ -13,4 +13,9 @@
     <include file="db/changelog/changesets/1.6-add-vendor-status-index.xml"/>
     <include file="db/changelog/changesets/1.7-remove-unused-benefit-columns.xml"/>
     <include file="db/changelog/changesets/1.8-add-agent-id-to-payment.xml"/>
+    <include file="db/changelog/changesets/1.9-council-integration-details.xml"/>
+    <include file="db/changelog/changesets/2.1-add-current-billing-period-to-sme.xml"/>
+    <include file="db/changelog/changesets/2.2-add-order-created-date-columns.xml"/>
+    <include file="db/changelog/changesets/2.3-improve-feedback-indexes.xml"/>
+    <include file="db/changelog/changesets/2.4-add-date-created-index-to-token.xml"/>
 </databaseChangeLog>

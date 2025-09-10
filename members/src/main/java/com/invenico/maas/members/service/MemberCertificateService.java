@@ -60,7 +60,7 @@ public class MemberCertificateService {
         }
 
         final Map<String, Object> parameters = new HashMap<>();
-        parameters.put("memberId", memberId);
+        parameters.put("smeId", smeMember.getMember().getId());
         parameters.put("logo", jasperReportGenerator.getLogo());
         val jasperReportDTO = JasperReportDTO.builder()
                 .reportName("vendor-certificate")

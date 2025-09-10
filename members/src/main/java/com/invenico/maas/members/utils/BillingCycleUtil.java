@@ -41,4 +41,40 @@ public class BillingCycleUtil {
             case YEARLY -> String.valueOf(date.getYear());
         };
     }
+
+    public static LocalDate[] getBillingPeriodRangeFromKey(final String periodKey) {
+        if (periodKey.matches("\\d{4}-\\d{2}")) { // MONTHLY e.g., 2025-07
+            YearMonth ym = YearMonth.parse(periodKey);
+            LocalDate start = ym.atDay(1);
+            LocalDate end = ym.atEndOfMonth();
+            return new LocalDate[]{start, end};
+        } else if (periodKey.matches("\\d{4}-Q[1-4]")) { // QUARTERLY e.g., 2025-Q3
+            int year = Integer.parseInt(periodKey.substring(0, 4));
+            int quarter = Integer.parseInt(periodKey.substring(6));
+            int startMonth = (quarter - 1) * 3 + 1;
+            LocalDate start = LocalDate.of(year, startMonth, 1);
+            LocalDate end = start.plusMonths(2).withDayOfMonth(start.plusMonths(2).lengthOfMonth());
+            return new LocalDate[]{start, end};
+        } else if (periodKey.matches("\\d{4}-H[12]")) { // HALF-YEARLY e.g., 2025-H2
+            int year = Integer.parseInt(periodKey.substring(0, 4));
+            String half = periodKey.substring(5);
+            LocalDate start, end;
+            if ("H1".equals(half)) {
+                start = LocalDate.of(year, 1, 1);
+                end = LocalDate.of(year, 6, 30);
+            } else {
+                start = LocalDate.of(year, 7, 1);
+                end = LocalDate.of(year, 12, 31);
+            }
+            return new LocalDate[]{start, end};
+        } else if (periodKey.matches("\\d{4}")) { // YEARLY e.g., 2025
+            int year = Integer.parseInt(periodKey);
+            LocalDate start = LocalDate.of(year, 1, 1);
+            LocalDate end = LocalDate.of(year, 12, 31);
+            return new LocalDate[]{start, end};
+        } else {
+            throw new IllegalArgumentException("Invalid billing period key: " + periodKey);
+        }
+    }
+
 }

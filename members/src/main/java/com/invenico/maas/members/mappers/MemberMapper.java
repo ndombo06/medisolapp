@@ -7,14 +7,25 @@ import com.invenico.maas.members.model.SmeMember;
 import com.invenico.maas.members.dto.request.SmeRequestDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface MemberMapper {
 
+    @Mapping(target = "plan.id", source = "member.plan.id")
+    @Mapping(target = "plan.currency", source = "member.plan.currency")
+    @Mapping(target = "plan.visitLimit", source = "member.plan.visitLimit")
+    @Mapping(target = "plan.billingCycle", source = "member.plan.billingCycle")
     @Mapping(target = "benefits", ignore = true)
+    @Mapping(target = "plan.name", source = "member", qualifiedByName = "getPlanName")
     MemberProfileResponse map(final Member member);
 
+    @Mapping(target = "plan.id", source = "member.plan.id")
+    @Mapping(target = "plan.currency", source = "member.plan.currency")
+    @Mapping(target = "plan.visitLimit", source = "member.plan.visitLimit")
+    @Mapping(target = "plan.billingCycle", source = "member.plan.billingCycle")
+    @Mapping(target = "plan.name", source = "member", qualifiedByName = "getPlanName")
     @Mapping(target = "vendorDetails", ignore = true)
     MemberResponse toResponse(Member member);
 
@@ -51,5 +62,15 @@ public interface MemberMapper {
 
     @Mapping(target = "id", source = "member.id")
     @Mapping(target = "vendorDetails", source = "smeMember")
+    @Mapping(target = "plan.id", source = "member.plan.id")
+    @Mapping(target = "plan.currency", source = "member.plan.currency")
+    @Mapping(target = "plan.visitLimit", source = "member.plan.visitLimit")
+    @Mapping(target = "plan.billingCycle", source = "member.plan.billingCycle")
+    @Mapping(target = "plan.name", source = "member", qualifiedByName = "getPlanName")
     MemberResponse toResponse(Member member, SmeMember smeMember);
+
+    @Named("getPlanName")
+    default String getPlanName(Member member) {
+        return member.getPlan() != null ? member.getPlan().getName().getDesc() : null;
+    }
 }

@@ -22,6 +22,6 @@ public class IntegrationDetails {
 
     private String apiSecret;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private Long serviceProviderId;
 }

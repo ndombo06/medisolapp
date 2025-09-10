@@ -97,7 +97,7 @@ sms:
   default-gateway: ${DEFAULT_SMS_GATEWAY:ZB}
   clickatell:
     api-key: ${CLICKATELL_API_KEY:KZ0qttSbSk-HxrTndkTM_A==}
-    api-url: ${CLICKATELL_API_URL:https://platform.clickatell.com/messages/http/send}
+    api-url: ${CLICKATELL_API_URL:https://platform.clickatell.com}
   zb:
     api-url: ${ZB_API_URL:http://10.132.195.22:2000}
   infobip:

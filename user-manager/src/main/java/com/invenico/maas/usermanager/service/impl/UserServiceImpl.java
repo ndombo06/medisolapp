@@ -87,9 +87,9 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
         userRepository.findByUsername(user.getUsername()).ifPresent(user1 -> {
             throw new RecordExistsException("Username " + user.getUsername() + " is available,please choose " + "another");
         });
-        userRepository.findByEmail(user.getEmail()).ifPresent(user1 -> {
-            throw new RecordExistsException("Email " + user.getEmail() + " is available,please choose " + "another");
-        });
+//        userRepository.findByEmail(user.getEmail()).ifPresent(user1 -> {
+//            throw new RecordExistsException("Email " + user.getEmail() + " is available,please choose " + "another");
+//        });
         val group = groupRepository.findById(request.getGroupId()).orElseThrow(() -> new RecordNotFoundException("Group with id :" + request.getGroupId() + " not found"));
 
         user.setGroup(group);
@@ -177,7 +177,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
 
         val user = retrievedToken.getUser();
 
-        retrievedToken.setUsed(false);
+        retrievedToken.setUsed(true);
         tokenService.save(retrievedToken);
 
         user.setVerified(true);
@@ -245,7 +245,8 @@ public class UserServiceImpl extends BaseServiceImpl<User, NewUserCommand, NewUs
 
     @Override
     public void forgotPassword(ForgotPasswordCommand forgotPasswordCommand, HttpServletRequest request) {
-        val user = userRepository.findByUsername(forgotPasswordCommand.getUsername()).orElseGet(() -> userRepository.findByEmail(forgotPasswordCommand.getUsername()).orElseThrow(() -> new RecordNotFoundException("You don't have an existing account. To access the system, please register for an account.")));
+        val user = userRepository.findByUsername(forgotPasswordCommand.getUsername())
+                .orElseThrow(() -> new RecordNotFoundException("You don't have an existing account. To access the system, please register for an account."));
 
         val origin = request.getHeader(HttpHeaders.ORIGIN);
         log.debug("### Request origin :{}", origin);

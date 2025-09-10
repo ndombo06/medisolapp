@@ -13,4 +13,6 @@ public class SubscriptionDetails {
 
     private LocalDate endDate;
 
+    private String currentBillingPeriod;
+
 }
