@@ -12,11 +12,15 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Slf4j
 @ControllerAdvice
@@ -173,5 +177,19 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
         log.error("---> Exception : {}", t.getMessage(), t);
         ApiResponse apiResponse = ApiResponse.with(HttpStatus.CONFLICT.value(), "Failed to process the request");
         return new ResponseEntity<>(apiResponse, HttpStatus.CONFLICT);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        log.error(MESSAGE, ex.getLocalizedMessage());
+        StringBuilder errors = new StringBuilder();
+        ex.getBindingResult().getFieldErrors()
+                .forEach(error ->  errors.append(error.getDefaultMessage())
+                        .append(","));
+
+        ApiResponse apiResponse =
+                ApiResponse.with(HttpStatus.BAD_REQUEST.value(), errors.toString());
+        return new ResponseEntity<>(
+                apiResponse, new HttpHeaders(), HttpStatus.BAD_REQUEST);
     }
 }
