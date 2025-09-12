@@ -53,11 +53,11 @@ public class TokenService {
 
     private String generateTokenValue(final int length) {
         String tokenValue = PasswordGenerator.generatePassword(length);
-
+/*
         while (tokenRepository.existsByToken(tokenValue)) {
             tokenValue = PasswordGenerator.generatePassword(length);
         }
-
+*/
         return tokenValue;
     }
 
