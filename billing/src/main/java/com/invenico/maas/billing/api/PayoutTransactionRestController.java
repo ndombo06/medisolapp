@@ -2,7 +2,7 @@ package com.invenico.maas.billing.api;
 
 import com.invenico.maas.billing.dto.request.CompletePayoutTransactionCommand;
 import com.invenico.maas.billing.dto.response.PayoutTransactionDTO;
-import com.invenico.maas.billing.model.PayoutTransaction;
+import com.invenico.maas.billing.dto.response.PayoutTransactionResponse;
 import com.invenico.maas.billing.service.PayoutTransactionService;
 import com.invenico.maas.members.enums.Currency;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,7 @@ public class PayoutTransactionRestController {
     private final PayoutTransactionService payoutTransactionService;
 
     @GetMapping("/v1/payout-transactions/{page}/{size}")
-    public Page<PayoutTransaction> findAllPayoutTransaction(@RequestParam(required = false) final String agentId,
+    public Page<PayoutTransactionResponse> findAllPayoutTransaction(@RequestParam(required = false) final String agentId,
                                                             @PathVariable final int page, @PathVariable final int size,
                                                             @RequestParam(value = "search", required = false) final String search) {
         return payoutTransactionService.findAll(PageRequest.of(page, size,
@@ -28,13 +28,13 @@ public class PayoutTransactionRestController {
     }
 
     @GetMapping("/v1/payout-transactions/{page}/{size}/agents")
-    public Page<PayoutTransaction> findAllPayoutTransactionByAgent(@PathVariable final int page,
-                                                                   @PathVariable final int size) {
+    public Page<PayoutTransactionResponse> findAllPayoutTransactionByAgent(@PathVariable final int page,
+                                                                           @PathVariable final int size) {
         return payoutTransactionService.findAllByAgent(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "dateTime")));
     }
 
     @PostMapping("/v1/payout-transactions/complete")
-    public PayoutTransaction completeTransaction(@RequestBody final CompletePayoutTransactionCommand command) {
+    public PayoutTransactionResponse completeTransaction(@RequestBody final CompletePayoutTransactionCommand command) {
         return payoutTransactionService.completeTransaction(command);
     }
 
@@ -44,7 +44,7 @@ public class PayoutTransactionRestController {
     }
 
     @PostMapping("/v1/payout-transactions/agents/{agentId}/currency/{currencyCode}/create")
-    public Collection<PayoutTransaction> createPayoutTransactionByAgentAndCurrency(@PathVariable final String agentId,
+    public Collection<PayoutTransactionResponse> createPayoutTransactionByAgentAndCurrency(@PathVariable final String agentId,
                                                                                    @PathVariable final Currency currencyCode) {
         return payoutTransactionService.createPayoutTransactionByAgentAndCurrency(agentId, currencyCode);
     }

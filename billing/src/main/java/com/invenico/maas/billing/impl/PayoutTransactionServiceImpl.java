@@ -3,9 +3,11 @@ package com.invenico.maas.billing.impl;
 import com.invenico.maas.billing.dto.request.CompletePayoutTransactionCommand;
 import com.invenico.maas.billing.dto.request.CreatePayoutTransactionCommand;
 import com.invenico.maas.billing.dto.response.PayoutTransactionDTO;
+import com.invenico.maas.billing.dto.response.PayoutTransactionResponse;
 import com.invenico.maas.billing.enums.PayoutStatus;
 import com.invenico.maas.billing.events.PayoutTransactionCompletionEvent;
 import com.invenico.maas.billing.events.PayoutTransactionCreatedEvent;
+import com.invenico.maas.billing.mappers.PayoutTransactionMapper;
 import com.invenico.maas.billing.model.Payment;
 import com.invenico.maas.billing.model.PayoutTransaction;
 import com.invenico.maas.billing.repository.PayoutTransactionRepository;
@@ -40,8 +42,6 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import static com.invenico.maas.commons.BeanValidator.validate;
-import static java.util.Objects.isNull;
-import static java.util.Objects.nonNull;
 
 @Service
 @RequiredArgsConstructor
@@ -62,8 +62,10 @@ public class PayoutTransactionServiceImpl implements PayoutTransactionService {
 
     private final SystemConfigsRepository systemConfigsRepository;
 
+    private final PayoutTransactionMapper payoutTransactionMapper;
+
     @Override
-    public Page<PayoutTransaction> findAll(Pageable pageable, String agentId, String search) {
+    public Page<PayoutTransactionResponse> findAll(Pageable pageable, String agentId, String search) {
         Specification<PayoutTransaction> spec = Specification.where(null);
 
         if (StringUtils.hasText(agentId)) {
@@ -75,16 +77,18 @@ public class PayoutTransactionServiceImpl implements PayoutTransactionService {
                     .buildSpecification(search));
         }
 
-        return payoutTransactionRepository.findAll(spec, pageable);
+        return payoutTransactionRepository.findAll(spec, pageable)
+                .map(payoutTransactionMapper::map);
     }
 
     @Override
-    public Page<PayoutTransaction> findAllByAgent(Pageable pageable) {
-        return payoutTransactionRepository.findAllByAgentUsername(authenticatedUserUtil.getUsername(), pageable);
+    public Page<PayoutTransactionResponse> findAllByAgent(Pageable pageable) {
+        return payoutTransactionRepository.findAllByAgentUsername(authenticatedUserUtil.getUsername(), pageable)
+                .map(payoutTransactionMapper::map);
     }
 
     @Override
-    public PayoutTransaction completeTransaction(CompletePayoutTransactionCommand command) {
+    public PayoutTransactionResponse completeTransaction(final CompletePayoutTransactionCommand command) {
 
         validate(command);
 
@@ -104,13 +108,12 @@ public class PayoutTransactionServiceImpl implements PayoutTransactionService {
 
         applicationEventPublisher.publishEvent(event);
 
-        return completedTransaction;
+        return payoutTransactionMapper.map(completedTransaction);
 
     }
 
     @Override
-    public PayoutTransaction createTransaction(CreatePayoutTransactionCommand command) {
-
+    public PayoutTransactionResponse createTransaction(CreatePayoutTransactionCommand command) {
 
         val payments = command.getPayments();
 
@@ -137,7 +140,7 @@ public class PayoutTransactionServiceImpl implements PayoutTransactionService {
 
         applicationEventPublisher.publishEvent(newPayoutTransactionCreatedEvent);
 
-        return savedPayoutTransaction;
+        return payoutTransactionMapper.map(savedPayoutTransaction);
     }
 
     private BigDecimal calculateCommission(final BigDecimal totalAmount) {
@@ -187,13 +190,13 @@ public class PayoutTransactionServiceImpl implements PayoutTransactionService {
     }
 
     @Override
-    public Collection<PayoutTransaction> createPayoutTransactionByAgentAndCurrency(String agentId, Currency currencyCode) {
+    public Collection<PayoutTransactionResponse> createPayoutTransactionByAgentAndCurrency(String agentId, Currency currencyCode) {
 
         val agent = agentService.findById(agentId);
 
         val payments = paymentService.findDuePaymentsByAgentIdAndCurrency(agentId, currencyCode);
 
-        final Collection<PayoutTransaction> payoutTransactions = new ArrayList<>();
+        final Collection<PayoutTransactionResponse> payoutTransactions = new ArrayList<>();
 
         val createPayoutTransactionCommand = new CreatePayoutTransactionCommand(payments,
                 agent, currencyCode);
@@ -208,11 +211,6 @@ public class PayoutTransactionServiceImpl implements PayoutTransactionService {
     public PayoutTransaction findById(Long id) {
         return payoutTransactionRepository.findById(id)
                 .orElseThrow(() -> new RecordNotFoundException("Payout transaction with id " + id + " not found"));
-    }
-
-    private Specification<PayoutTransaction> isBetween(LocalDateTime startDate, LocalDateTime endDate) {
-        return (root, query, builder) -> builder
-                .between(root.get("completedDate"), startDate, endDate);
     }
 
     private Specification<PayoutTransaction> agentId(String agentId) {
