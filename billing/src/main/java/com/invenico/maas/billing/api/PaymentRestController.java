@@ -14,6 +14,7 @@ import com.invenico.maas.usermanager.permissions.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -131,5 +132,12 @@ public class PaymentRestController {
             @PathVariable int page, @PathVariable int size) {
         return ResponseEntity.ok(paymentService.findAgentPayments(
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdDate"))));
+    }
+
+    @GetMapping("/payouts/{payoutId}/{page}/{size}")
+    public Page<PaymentResponse> getPaymentsByPayoutId(@PathVariable Long payoutId, @PathVariable int page,
+                                                       @PathVariable int size) {
+        return paymentService.findPaymentsByPayoutId(payoutId, PageRequest.of(page, size,
+                Sort.by(Sort.Direction.DESC, "createdDate")));
     }
 }

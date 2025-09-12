@@ -159,7 +159,43 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     @Transactional
-    public PaymentProcessingResponse makeSmeRegistrationPayment(MakeRegistrationPaymentRequest request) {
+    public void completedStatusUpdate(Long completedPayoutTransactionId) {
+        paymentRepository.updatePaidPaymentStatus(completedPayoutTransactionId);
+    }
+
+    @Override
+    public void addPayoutTransactionIdToPayment(Long payoutTransactionId, Collection<Payment> payments) {
+        payments.forEach(
+                payment -> {
+                    payment.setPayoutId(payoutTransactionId);
+                    payment.setSettlementStatus(SettlementStatus.IN_PROGRESS);
+                }
+        );
+
+        paymentRepository.saveAll(payments);
+
+        log.debug("### Added payout transaction to commission");
+
+    }
+
+    @Override
+    public List<Payment> findDuePaymentsByAgentIdAndCurrency(String agentId, Currency currencyCode) {
+        return paymentRepository.findDuePaymentsByAgentIdAndCurrency(agentId, currencyCode);
+    }
+
+    @Override
+    public List<Payment> findAgentDuePayments() {
+        return paymentRepository.findAgentDuePayments();
+    }
+
+    @Override
+    public Page<PaymentResponse> findPaymentsByPayoutId(final Long payoutId, final PageRequest pageRequest) {
+        return paymentRepository.findByPayoutId(payoutId, pageRequest);
+    }
+
+    @Override
+    @Transactional
+    public PaymentProcessingResponse makeSmeRegistrationPayment(final MakeRegistrationPaymentRequest request) {
         validate(request);
 
         final SmeMember smeMember = smeService.findByMemberId(request.getMemberId());
@@ -257,7 +293,7 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setPaymentStatus(PaymentStatus.PROCESSING);
         payment.setTransactionReference(UUID.randomUUID().toString());
         payment.setServiceProviderId(member.getServiceProvider().getId());
-        payment.setAgentId(member.getAgent() != null ? member.getAgent().getId() : null);
+        payment.setAgent(member.getAgent() != null ? member.getAgent() : null);
 
         if (smeId != null) {
             payment.setVendorId(smeId);
@@ -378,7 +414,7 @@ public class PaymentServiceImpl implements PaymentService {
     private void updateSubscriptionRenewal(final Payment payment, final Invoice invoice) {
         if (MEMBER_SUBSCRIPTION.equals(payment.getPaymentType())) {
             final Member member = payment.getMember();
-            final  int limit = member.getPlan().getVisitLimit();
+            final int limit = member.getPlan().getVisitLimit();
             member.setRemainingVisits(limit);
             memberService.save(member);
 
@@ -392,7 +428,7 @@ public class PaymentServiceImpl implements PaymentService {
     private void updateRegistration(final Payment payment) {
         if (PaymentType.MEMBER_REGISTRATION.equals(payment.getPaymentType())
                 && payment.getPaymentStatus() == SUCCESS) {
-            final  Member member = payment.getMember();
+            final Member member = payment.getMember();
             member.setStatus(MemberStatus.ACTIVE);
             memberService.save(member);
         }
@@ -403,7 +439,6 @@ public class PaymentServiceImpl implements PaymentService {
                     .ifPresent(sme -> smeService.updateSmeStatus(sme.getId(), SmeStatus.PENDING_APPROVAL));
         }
     }
-
 
 
     static boolean isOlderThan30Minutes(Date createDate) {
@@ -453,7 +488,7 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setPaymentStatus(PaymentStatus.PROCESSING);
         payment.setPaymentType(InvoiceType.resolvePaymentType(invoice.getInvoiceType()));
         payment.setTransactionReference(UUID.randomUUID().toString());
-        payment.setAgentId(member.getAgent() != null ? member.getAgent().getId() : null);
+        payment.setAgent(member.getAgent() != null ? member.getAgent() : null);
 
         final Long serviceProviderId = member.getServiceProvider().getId();
 

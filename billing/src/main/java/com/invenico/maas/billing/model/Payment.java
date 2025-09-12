@@ -4,8 +4,10 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.billing.enums.PaymentMethod;
 import com.invenico.maas.billing.enums.PaymentStatus;
 import com.invenico.maas.billing.enums.PaymentType;
+import com.invenico.maas.billing.enums.SettlementStatus;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.Currency;
+import com.invenico.maas.members.model.Agent;
 import com.invenico.maas.members.model.Member;
 import jakarta.persistence.*;
 
@@ -30,6 +32,8 @@ import lombok.ToString;
         @Index(name = "idx_payment_transaction_reference", columnList = "transactionReference"),
         @Index(name = "idx_payment_payment_status", columnList = "paymentStatus"),
         @Index(name = "idx_payment_agent_id", columnList = "agent_id"),
+        @Index(name = "idx_payment_payout_id", columnList = "payoutId"),
+        @Index(name = "idx_payment_settlement_status", columnList = "settlementStatus"),
 })
 public class Payment extends AbstractAuditingEntity {
 
@@ -83,7 +87,12 @@ public class Payment extends AbstractAuditingEntity {
     @Enumerated(EnumType.STRING)
     private PaymentType paymentType;
 
-    @Column(name = "agent_id")
-    private String agentId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "agent_id")
+    private Agent agent;
 
+    @Enumerated(EnumType.STRING)
+    private SettlementStatus settlementStatus;
+
+    private Long payoutId;
 }

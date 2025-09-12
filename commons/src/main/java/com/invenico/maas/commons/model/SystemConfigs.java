@@ -28,4 +28,8 @@ public class SystemConfigs extends AbstractAuditingEntity {
     @Column(nullable = false)
     private String value;
 
+    public String parameterName() {
+        return parameter.getDesc();
+    }
+
 }

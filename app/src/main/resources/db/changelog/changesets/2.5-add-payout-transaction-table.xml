@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <!-- Create payout_transaction table -->
+    <changeSet id="8a69fe82-bf34-4f51-9a43-305dc53aa002" author="Simbarashe Sheldon Chizhande">
+        <createTable tableName="payout_transaction">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="date_created" type="TIMESTAMP"/>
+            <column name="date_time" type="TIMESTAMP"/>
+            <column name="agent_id" type="BIGINT"/>
+            <column name="payment_amount" type="NUMERIC(10,2)"/>
+            <column name="commission_amount" type="NUMERIC(10,2)"/>
+            <column name="currency_code" type="VARCHAR(50)" />
+            <column name="completed_by" type="VARCHAR(255)"/>
+            <column name="initiated_by" type="VARCHAR(255)"/>
+            <column name="status" type="VARCHAR(50)" />
+            <column name="transaction_reference" type="VARCHAR(255)"/>
+            <column name="date_money_settled" type="DATE"/>
+            <column name="completed_date" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Create indexes with DESC where needed -->
+    <changeSet id="8a69fe82-bf34-4f51-9a43-305dc53aa001" author="Simbarashe Sheldon Chizhande">
+        <createIndex indexName="idx_payout_transaction_id" tableName="payout_transaction">
+            <column name="id" descending="true"/>
+        </createIndex>
+
+        <createIndex indexName="idx_payout_transaction_date_created" tableName="payout_transaction">
+            <column name="date_created" descending="true"/>
+        </createIndex>
+
+        <createIndex indexName="idx_payout_transaction_date_time" tableName="payout_transaction">
+            <column name="date_time" descending="true"/>
+        </createIndex>
+
+        <createIndex indexName="idx_payout_transaction_agent_id" tableName="payout_transaction">
+            <column name="agent_id"/>
+        </createIndex>
+
+        <createIndex indexName="idx_payout_transaction_status" tableName="payout_transaction">
+            <column name="status"/>
+        </createIndex>
+
+        <createIndex indexName="idx_payout_transaction_currency_code" tableName="payout_transaction">
+            <column name="currency_code"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <!-- Add settlement_status and payout_id columns -->
+    <changeSet id="5277696d-74d2-4885-b48b-f603bc7b48b9" author="Simbarashe Sheldon Chizhande">
+        <addColumn tableName="payment">
+            <column name="settlement_status" type="VARCHAR(50)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="payout_id" type="BIGINT">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <!-- Add indexes -->
+    <changeSet id="5277696d-74d2-4885-b48b-f603bc7b48b1" author="Simbarashe Sheldon Chizhande">
+        <createIndex indexName="idx_payment_settlement_status" tableName="payment">
+            <column name="settlement_status"/>
+        </createIndex>
+
+        <createIndex indexName="idx_payment_payout_id" tableName="payment">
+            <column name="payout_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

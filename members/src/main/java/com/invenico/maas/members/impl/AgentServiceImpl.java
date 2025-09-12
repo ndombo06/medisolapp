@@ -114,6 +114,12 @@ public class AgentServiceImpl implements AgentService {
                 .orElseThrow(() -> new RecordNotFoundException("Agent profile not found"));
     }
 
+    @Override
+    public Agent findById(String agentId) {
+        return agentRepository.findById(agentId)
+                .orElseThrow(() -> new RecordNotFoundException("Agent not found"));
+    }
+
     private CreateClientUserRequest getCreateClientUserRequest(final CreateAgentRequest request,
                                                                final Group group) {
         final String password = PasswordGenerator.generatePassword(6);

@@ -44,6 +44,8 @@ public class SystemConfigInitializingBean implements InitializingBean {
             case SME_SUBSCRIPTION_FEE, SME_REGISTRATION_FEE -> "10";
             case MEMBER_REGISTRATION_FEE -> "1";
             case SMS_GATEWAY -> SmsGatewayValues.valueOf(defaultSmsGateway).name();
+            case AGENT_COMMISSION_PERCENT_RATE -> "2";
+            case AGENT_COMMISSION_FIXED_RATE -> "0";
         };
     }
 }

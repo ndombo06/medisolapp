@@ -8,9 +8,12 @@ import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
 import com.invenico.maas.billing.dto.response.RegistrationFeeResponse;
 import com.invenico.maas.billing.model.Invoice;
+import com.invenico.maas.billing.model.Payment;
+import com.invenico.maas.members.enums.Currency;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
+import java.util.Collection;
 import java.util.List;
 
 public interface PaymentService {
@@ -45,5 +48,15 @@ public interface PaymentService {
 
     PaymentProcessingResponse makeRegistrationPayment(PayRegistrationPaymentRequest request);
 
-    Page<PaymentResponse> findAgentPayments(PageRequest createdDate);
+    Page<PaymentResponse> findAgentPayments(PageRequest pageRequest);
+
+    void completedStatusUpdate(Long completedPayoutTransactionId);
+
+    void addPayoutTransactionIdToPayment(Long payoutTransactionId, Collection<Payment> payments);
+
+    List<Payment> findDuePaymentsByAgentIdAndCurrency(String agentId, Currency currencyCode);
+
+    List<Payment> findAgentDuePayments();
+
+    Page<PaymentResponse> findPaymentsByPayoutId(Long payoutId, PageRequest pageRequest);
 }

@@ -1,14 +1,19 @@
 package com.invenico.maas.billing.repository;
 
+import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.enums.PaymentStatus;
 import com.invenico.maas.billing.model.Payment;
 import com.invenico.maas.commons.jpa.BaseRepository;
+import com.invenico.maas.members.enums.Currency;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,6 +40,19 @@ public interface PaymentRepository extends BaseRepository<Payment> {
     BigDecimal sumSuccessfulByProvider(@Param("providerId") Long providerId);
 
     @Query(value = "select p from Payment p where p.agentId = (select a.id from Agent a inner join User u on a.user.id = u.id where u.username =:username" +
-            ")")
+            ")", nativeQuery = true)
     Page<Payment> findAllByAgentUsername(@Param("username") String username, Pageable pageRequest);
+
+    @Transactional
+    @Modifying
+    @Query(value = "update payment set settlement_status = 'COMPLETED' where payout_id = :payoutId", nativeQuery = true)
+    void updatePaidPaymentStatus(@Param("payoutId") Long payoutId);
+
+    @Query(value = "select * from payment where settlement_status is null", nativeQuery = true)
+    List<Payment> findAgentDuePayments();
+
+    @Query(value = "select * from payment where settlement_status is null and agent_id=:agentId and currency =:currencyCode", nativeQuery = true)
+    List<Payment> findDuePaymentsByAgentIdAndCurrency(@Param("agentId") String agentId, @Param("currencyCode") Currency currencyCode);
+
+    Page<PaymentResponse> findByPayoutId(Long payoutId, Pageable pageable);
 }
