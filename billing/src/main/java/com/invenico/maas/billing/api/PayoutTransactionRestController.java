@@ -21,16 +21,16 @@ public class PayoutTransactionRestController {
 
     @GetMapping("/v1/payout-transactions/{page}/{size}")
     public Page<PayoutTransactionResponse> findAllPayoutTransaction(@RequestParam(required = false) final String agentId,
-                                                            @PathVariable final int page, @PathVariable final int size,
-                                                            @RequestParam(value = "search", required = false) final String search) {
+                                                                    @PathVariable final int page, @PathVariable final int size,
+                                                                    @RequestParam(value = "search", required = false) final String search) {
         return payoutTransactionService.findAll(PageRequest.of(page, size,
-                Sort.by(Sort.Direction.DESC, "dateCreated")), agentId, search);
+                Sort.by(Sort.Direction.DESC, "createdDate")), agentId, search);
     }
 
     @GetMapping("/v1/payout-transactions/{page}/{size}/agents")
     public Page<PayoutTransactionResponse> findAllPayoutTransactionByAgent(@PathVariable final int page,
                                                                            @PathVariable final int size) {
-        return payoutTransactionService.findAllByAgent(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "dateCreated")));
+        return payoutTransactionService.findAllByAgent(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdDate")));
     }
 
     @PostMapping("/v1/payout-transactions/complete")
@@ -45,7 +45,7 @@ public class PayoutTransactionRestController {
 
     @PostMapping("/v1/payout-transactions/agents/{agentId}/currency/{currencyCode}/create")
     public Collection<PayoutTransactionResponse> createPayoutTransactionByAgentAndCurrency(@PathVariable final String agentId,
-                                                                                   @PathVariable final Currency currencyCode) {
+                                                                                           @PathVariable final Currency currencyCode) {
         return payoutTransactionService.createPayoutTransactionByAgentAndCurrency(agentId, currencyCode);
     }
 }

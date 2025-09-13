@@ -11,7 +11,13 @@
             <column name="id" type="BIGINT">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
-            <column name="date_created" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
             <column name="date_time" type="TIMESTAMP"/>
             <column name="agent_id" type="BIGINT"/>
             <column name="payment_amount" type="NUMERIC(10,2)"/>
@@ -32,8 +38,8 @@
             <column name="id" descending="true"/>
         </createIndex>
 
-        <createIndex indexName="idx_payout_transaction_date_created" tableName="payout_transaction">
-            <column name="date_created" descending="true"/>
+        <createIndex indexName="idx_payout_transaction_created_date" tableName="payout_transaction">
+            <column name="created_date" descending="true"/>
         </createIndex>
 
         <createIndex indexName="idx_payout_transaction_date_time" tableName="payout_transaction">

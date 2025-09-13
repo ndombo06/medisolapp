@@ -8,7 +8,7 @@ import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import com.invenico.maas.billing.enums.PayoutStatus;
-import com.invenico.maas.commons.model.BaseEntity;
+import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.model.Agent;
 import jakarta.persistence.*;
@@ -25,7 +25,7 @@ import java.time.LocalDateTime;
         name = "payout_transaction",
         indexes = {
                 @Index(name = "idx_payout_transaction_id", columnList = "id desc"),
-                @Index(name = "idx_payout_transaction_date_created", columnList = "dateCreated desc"),
+                @Index(name = "idx_payout_transaction_created_date", columnList = "createdDate desc"),
                 @Index(name = "idx_payout_transaction_date_time", columnList = "dateTime desc"),
                 @Index(name = "idx_payout_transaction_agent_id", columnList = "agent_id"),
                 @Index(name = "idx_payout_transaction_status", columnList = "status"),
@@ -35,7 +35,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class PayoutTransaction extends BaseEntity {
+public class PayoutTransaction extends AbstractAuditingEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
