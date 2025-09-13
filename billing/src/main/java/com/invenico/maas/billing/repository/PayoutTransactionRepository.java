@@ -10,7 +10,5 @@ import org.springframework.data.repository.query.Param;
 public interface PayoutTransactionRepository extends BaseRepository<PayoutTransaction> {
     @Query(value = "select * from payout_transaction p where p.agent_id = (select a.id from agent a where a.user_id =(select id from user u where username =:username))",
             nativeQuery = true)
-    Page<PayoutTransaction> findAllByAgentUsername(@Param("param") String username, Pageable pageable);
-
-    Page<PayoutTransaction> findAllByAgentId(String agentId, Pageable pageable);
+    Page<PayoutTransaction> findAllByAgentUsername(@Param("username") String username, Pageable pageable);
 }
