@@ -24,13 +24,13 @@ public class PayoutTransactionRestController {
                                                             @PathVariable final int page, @PathVariable final int size,
                                                             @RequestParam(value = "search", required = false) final String search) {
         return payoutTransactionService.findAll(PageRequest.of(page, size,
-                Sort.by(Sort.Direction.DESC, "dateTime")), agentId, search);
+                Sort.by(Sort.Direction.DESC, "dateCreated")), agentId, search);
     }
 
     @GetMapping("/v1/payout-transactions/{page}/{size}/agents")
     public Page<PayoutTransactionResponse> findAllPayoutTransactionByAgent(@PathVariable final int page,
                                                                            @PathVariable final int size) {
-        return payoutTransactionService.findAllByAgent(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "dateTime")));
+        return payoutTransactionService.findAllByAgent(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "dateCreated")));
     }
 
     @PostMapping("/v1/payout-transactions/complete")
