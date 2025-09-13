@@ -30,7 +30,7 @@ public class PayoutTransactionRestController {
     @GetMapping("/v1/payout-transactions/{page}/{size}/agents")
     public Page<PayoutTransactionResponse> findAllPayoutTransactionByAgent(@PathVariable final int page,
                                                                            @PathVariable final int size) {
-        return payoutTransactionService.findAllByAgent(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdDate")));
+        return payoutTransactionService.findAllByAgent(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "created_date")));
     }
 
     @PostMapping("/v1/payout-transactions/complete")
