@@ -18,7 +18,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
-import java.util.Collection;
 
 import static java.util.Objects.isNull;
 
@@ -52,11 +51,6 @@ public class UserRestController {
     @GetMapping(value = "/{page}/{size}")
     public Page<UserResponse> getAllUsers(@PathVariable Integer page, @PathVariable Integer size) {
         return userService.findAll(PageRequest.of(page, size));
-    }
-
-    @GetMapping(value = "/all")
-    public Collection<User> getAllUsers() {
-        return userService.findAll();
     }
 
     @PutMapping("/{userId}")

@@ -14,4 +14,47 @@ public interface PaymentClient {
 
     @GetMapping("/payments/transaction/{orderReference}/status/check")
     PaymentStatusResponse checkStatus(@PathVariable String orderReference);
+
+    @PostMapping(
+            value = "/payments/express-checkout/innbucks",
+            consumes = "application/json",
+            produces = "application/json"
+    )
+    PaymentGatewayResponse initiateExpressCheckout(@RequestBody InnbucksCheckoutRequest request);
+
+    @PostMapping(
+            value = "/payments/express-checkout/ecocash",
+            consumes = "application/json",
+            produces = "application/json"
+    )
+    PaymentGatewayResponse initiateExpressCheckout(@RequestBody EcocashCheckoutRequest request);
+
+    @PostMapping(
+            value = "/payments/express-checkout/omari",
+            consumes = "application/json",
+            produces = "application/json"
+    )
+    PaymentGatewayResponse initiateExpressCheckout(@RequestBody OmariCheckoutRequest request);
+
+    @PostMapping(
+            value = "/payments/express-checkout/omari/confirmation",
+            consumes = "application/json",
+            produces = "application/json"
+    )
+    PaymentGatewayResponse confirmPayment(@RequestBody OmariConfirmPaymentRequest request);
+
+    @PostMapping(
+            value = "//payments/express-checkout/zb-payment",
+            consumes = "application/json",
+            produces = "application/json"
+    )
+    PaymentGatewayResponse initiateExpressCheckout(@RequestBody SmileCashCheckoutRequest request);
+
+    @PostMapping(
+            value = "/payments/express-checkout/zb-payment/confirmation",
+            consumes = "application/json",
+            produces = "application/json"
+    )
+    PaymentGatewayResponse confirmZbPayment(@RequestBody SmileCashConfirmPaymentRequest request);
+
 }

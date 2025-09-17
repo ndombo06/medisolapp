@@ -46,8 +46,6 @@ public interface MemberService {
 
     GenericResponse addImages(CreateMemberImagesRequest request);
 
-    List<Member> findAll();
-
     List<Member> findAllDependentsByMemberId(Long memberId);
 
     GenericResponse uploadImage(UploadMemberImagesRequest request);

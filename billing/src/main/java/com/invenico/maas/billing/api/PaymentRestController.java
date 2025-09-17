@@ -2,19 +2,17 @@ package com.invenico.maas.billing.api;
 
 import com.invenico.maas.auditlibrary.annotations.Audit;
 import com.invenico.maas.auditlibrary.audit.ActionType;
-import com.invenico.maas.billing.dto.request.PayInvoicePaymentRequest;
-import com.invenico.maas.billing.dto.request.MakeRegistrationPaymentRequest;
-import com.invenico.maas.billing.dto.request.PayRegistrationPaymentRequest;
+import com.invenico.maas.billing.dto.request.*;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
 import com.invenico.maas.billing.dto.response.RegistrationFeeResponse;
 import com.invenico.maas.billing.service.PaymentService;
+import com.invenico.maas.billing.service.RegistrationPaymentService;
 import com.invenico.maas.usermanager.permissions.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,9 +25,12 @@ import java.util.List;
 public class PaymentRestController {
 
     private final PaymentService paymentService;
+    private final RegistrationPaymentService registrationPaymentService;
 
-    public PaymentRestController(PaymentService paymentService) {
+    public PaymentRestController(PaymentService paymentService,
+                                 RegistrationPaymentService registrationPaymentService) {
         this.paymentService = paymentService;
+        this.registrationPaymentService = registrationPaymentService;
     }
 
     @PostMapping("/member/invoice")
@@ -38,12 +39,18 @@ public class PaymentRestController {
         return paymentService.makeInvoicePayment(request);
     }
 
+    @PostMapping("/member/invoice/express-checkout")
+    @Audit(resource = "Payments", action = "Pay Member Invoice", actionType = ActionType.CREATE)
+    public PaymentProcessingResponse makeInvoiceExpressPayment(@RequestBody PayInvoiceExpressPaymentRequest request) {
+        return paymentService.makeInvoiceExpressPayment(request);
+    }
+
     @PostMapping("/vendor/registration-fee")
     @CanMakeRegistrationPayment
     @Audit(resource = "Payments", action = "Pay Registration Fee", actionType = ActionType.CREATE)
     public PaymentProcessingResponse makeSmeRegistrationPayment(
             @RequestBody MakeRegistrationPaymentRequest request) {
-        return paymentService.makeSmeRegistrationPayment(request);
+        return registrationPaymentService.makeSmeRegistrationPayment(request);
     }
 
     @PostMapping("/member/registration-fee")
@@ -51,7 +58,7 @@ public class PaymentRestController {
     @Audit(resource = "Payments", action = "Pay Registration Fee", actionType = ActionType.CREATE)
     public PaymentProcessingResponse makeMemberRegistrationPayment(
             @RequestBody MakeRegistrationPaymentRequest request) {
-        return paymentService.makeMemberRegistrationPayment(request);
+        return registrationPaymentService.makeMemberRegistrationPayment(request);
     }
 
     @PostMapping("/registration-fee")
@@ -59,7 +66,21 @@ public class PaymentRestController {
     @Audit(resource = "Payments", action = "Pay Registration Fee", actionType = ActionType.CREATE)
     public PaymentProcessingResponse makeRegistrationPayment(
             @RequestBody PayRegistrationPaymentRequest request) {
-        return paymentService.makeRegistrationPayment(request);
+        return registrationPaymentService.makeRegistrationPayment(request);
+    }
+
+    @PostMapping("/registration-fee/express-checkout")
+    @CanMakeRegistrationPayment
+    @Audit(resource = "Payments", action = "Pay Registration Fee", actionType = ActionType.CREATE)
+    public PaymentProcessingResponse makeRegistrationExpressPayment(
+            @RequestBody PayRegistrationExpressPaymentRequest request) {
+        return registrationPaymentService.makeRegistrationExpressPayment(request);
+    }
+
+    @PostMapping("/express-checkout/confirm")
+    @CanMakeRegistrationPayment
+    public PaymentProcessingResponse confirmPayment(@RequestBody ConfirmExpressPaymentRequest request) {
+        return paymentService.confirmPayment(request);
     }
 
     @GetMapping("/invoices/{invoiceId}/{page}/{size}")

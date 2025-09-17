@@ -1,7 +1,6 @@
 package com.invenico.maas.billing.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.invenico.maas.billing.enums.PaymentMethod;
 import com.invenico.maas.billing.enums.PaymentStatus;
 import com.invenico.maas.billing.enums.PaymentType;
 import com.invenico.maas.billing.enums.SettlementStatus;
@@ -10,14 +9,13 @@ import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.model.Agent;
 import com.invenico.maas.members.model.Member;
 import jakarta.persistence.*;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -56,8 +54,7 @@ public class Payment extends AbstractAuditingEntity {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDate paymentDate;
 
-    @Enumerated(EnumType.STRING)
-    private PaymentMethod paymentMethod;
+    private String paymentMethod;
 
     @Enumerated(EnumType.STRING)
     private Currency currency;

@@ -8,4 +8,5 @@ public class PaymentGatewayResponse {
     private String responseCode;
     private String transactionReference;
     private String paymentUrl;
+    private String innbucksPaymentCode;
 }

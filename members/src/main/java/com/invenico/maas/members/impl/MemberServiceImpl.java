@@ -275,11 +275,6 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public List<Member> findAll() {
-        return memberRepository.findAll();
-    }
-
-    @Override
     public List<Member> findAllDependentsByMemberId(final Long memberId) {
         return memberRepository.findAllByHouseholdHeadId(memberId);
     }

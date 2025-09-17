@@ -17,6 +17,5 @@ public class PaymentGatewayRequest {
     private String lastName;
     private String mobilePhoneNumber;
     private String email;
-    private String cancelUrl;
-    private String failureUrl;
+    private String paymentMobileNumber;
 }
