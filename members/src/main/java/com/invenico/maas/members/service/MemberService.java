@@ -9,6 +9,7 @@ import com.invenico.maas.members.model.Member;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface MemberService {
@@ -46,8 +47,6 @@ public interface MemberService {
 
     GenericResponse addImages(CreateMemberImagesRequest request);
 
-    List<Member> findAllDependentsByMemberId(Long memberId);
-
     GenericResponse uploadImage(UploadMemberImagesRequest request);
 
     MemberResponse registerAgentMember(RegisterMemberRequest request);
@@ -65,4 +64,12 @@ public interface MemberService {
     Page<Member> findAllActiveMembers(PageRequest pageRequest);
 
     MemberStatus findMemberStatus(String memberNumber);
+
+    MemberResponse acceptCover(Long memberId);
+
+    Page<MemberResponse> getMembersWithFuneralCoverByDateRange(LocalDate startDate, LocalDate endDate,
+                                                               MemberStatus status,
+                                                               int page, int size);
+
+    Page<Member> findEnrolledFuneralCoverMembers(PageRequest pageRequest);
 }

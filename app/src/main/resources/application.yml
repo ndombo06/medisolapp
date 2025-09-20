@@ -109,7 +109,7 @@ cron:
   member-billing-job: ${MEMBER_BILLING_JOB}
   sme-billing-job: ${SME_BILLING_JOB}
   billing-cycle-reset-job: ${BILLING_CYCLE_RESET_JOB}
-
+  funeral-cover-billing-job: ${FUNERAL_COVER_BILLING_JOB}
 
 payment-gateway:
   url: ${ZB_WALLET_URL:https://zbnet.zb.co.zw/wallet_sandbox_api}

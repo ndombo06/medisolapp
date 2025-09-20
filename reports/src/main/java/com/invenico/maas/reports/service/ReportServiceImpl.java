@@ -31,6 +31,7 @@ public class ReportServiceImpl implements ReportService {
     private static final String VISIT_REPORT_NAME = "visit_report";
     private static final String AGENT_REPORT_NAME = "agent_report";
     private static final String PAYMENT_REPORT_NAME = "payment_report";
+    private static final String CASH_FUNERAL_COVER_REPORT_NAME = "cash_funeral_cover_members";
 
     private final JasperReportGenerator jasperReportGenerator;
 
@@ -117,6 +118,21 @@ public class ReportServiceImpl implements ReportService {
 
         val jasperReportDTO = JasperReportDTO.builder()
                 .reportName(PAYMENT_REPORT_NAME)
+                .reportType(type)
+                .parameters(parameters)
+                .build();
+
+        return jasperReportGenerator.generate(jasperReportDTO);
+    }
+
+    @Override
+    public ResponseEntity<Resource>  generateMembersWithFuneralCoverReport(ReportType type, LocalDate startDate, LocalDate endDate,
+                                                                      MemberStatus status) {
+        Map<String, Object> parameters = setParameters(startDate, endDate);
+        parameters.put("status", status.name());
+
+        val jasperReportDTO = JasperReportDTO.builder()
+                .reportName(CASH_FUNERAL_COVER_REPORT_NAME)
                 .reportType(type)
                 .parameters(parameters)
                 .build();

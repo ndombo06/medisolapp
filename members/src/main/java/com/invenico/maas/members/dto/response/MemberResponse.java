@@ -5,6 +5,7 @@ import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.enums.Relationship;
 import com.invenico.maas.members.model.Address;
+import com.invenico.maas.members.model.CashFuneralCover;
 import com.invenico.maas.members.model.MemberTerminationDetails;
 import lombok.Data;
 
@@ -59,4 +60,6 @@ public class MemberResponse {
     private LocalDate nextBillingDate;
 
     private SmeSummaryResponse vendorDetails;
+
+    private CashFuneralCover cashFuneralCover;
 }

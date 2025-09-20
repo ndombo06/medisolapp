@@ -33,7 +33,10 @@ import java.util.Set;
         @Index(name = "idx_member_surname", columnList = "surname"),
         @Index(name = "idx_member_relationship", columnList = "relationship"),
         @Index(name = "idx_member_created_date", columnList = "createdDate"),
-        @Index(name = "idx_member_status", columnList = "status")
+        @Index(name = "idx_member_status", columnList = "status"),
+        @Index(name = "idx_member_funeral_cover_status", columnList = "funeral_cover_status"),
+        @Index(name = "idx_member_funeral_cover_acceptance_date", columnList = "funeral_cover_acceptance_date"),
+        @Index(name = "idx_member_funeral_cover_waiting_period_end", columnList = "funeral_cover_waiting_period_end")
 })
 public class Member extends AbstractAuditingEntity {
 
@@ -140,6 +143,14 @@ public class Member extends AbstractAuditingEntity {
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDate upgradeDate;
+
+    @Embedded
+    @AttributeOverrides({
+            @AttributeOverride(name = "funeralCoverStatus", column = @Column(name = "funeral_cover_status")),
+            @AttributeOverride(name = "acceptanceDate", column = @Column(name = "funeral_cover_acceptance_date")),
+            @AttributeOverride(name = "waitingPeriodEnd", column = @Column(name = "funeral_cover_waiting_period_end"))
+    })
+    private CashFuneralCover cashFuneralCover;
 
     @Override
     public boolean equals(Object o) {

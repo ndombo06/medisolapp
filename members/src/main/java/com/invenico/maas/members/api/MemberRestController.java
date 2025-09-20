@@ -6,6 +6,7 @@ import com.invenico.maas.commons.GenericResponse;
 import com.invenico.maas.members.dto.request.*;
 import com.invenico.maas.members.dto.response.MemberProfileResponse;
 import com.invenico.maas.members.dto.response.MemberResponse;
+import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.mappers.MemberMapper;
 import com.invenico.maas.members.service.MemberService;
 import com.invenico.maas.usermanager.permissions.*;
@@ -13,9 +14,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -174,5 +177,21 @@ public class MemberRestController {
     public Page<MemberResponse> getAllDependentsByMemberProfile(@PathVariable int page, @PathVariable int size) {
         return memberService.findAllDependentsByMemberProfile(PageRequest.of(page, size,
                 Sort.by(Sort.Direction.DESC, "createdDate")));
+    }
+
+    @PostMapping("/{memberId}/funeral-cover/accept")
+    public MemberResponse acceptCover(@PathVariable Long memberId) {
+        return memberService.acceptCover(memberId);
+    }
+
+    @GetMapping("/funeral-cover")
+    public Page<MemberResponse> getMembersWithFuneralCover(
+            @RequestParam @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate startDate,
+            @RequestParam @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate endDate,
+            @RequestParam(required = false) MemberStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        return memberService.getMembersWithFuneralCoverByDateRange(startDate, endDate, status, page, size);
     }
 }

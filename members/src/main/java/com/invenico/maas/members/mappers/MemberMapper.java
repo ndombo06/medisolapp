@@ -58,6 +58,7 @@ public interface MemberMapper {
     @Mapping(target = "deceasedDate", ignore = true)
     @Mapping(target = "upgradedFromDependent", ignore = true)
     @Mapping(target = "upgradeDate", ignore = true)
+    @Mapping(target = "cashFuneralCover", ignore = true)
     Member map(SmeRequestDto request);
 
     @Mapping(target = "id", source = "member.id")

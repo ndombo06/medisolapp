@@ -25,4 +25,7 @@ public interface ReportService {
     ResponseEntity<Resource> generatePaymentsReport(ReportType type, LocalDate fromDate, LocalDate toDate,
                                                     PaymentType paymentType, PaymentStatus paymentStatus,
                                                     Long serviceProviderId, String customerType);
+
+    ResponseEntity<Resource>  generateMembersWithFuneralCoverReport(ReportType type, LocalDate startDate, LocalDate endDate,
+                                                               MemberStatus status);
 }

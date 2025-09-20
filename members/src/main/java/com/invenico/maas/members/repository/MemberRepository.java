@@ -7,10 +7,12 @@ import com.invenico.maas.members.enums.Relationship;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.usermanager.model.User;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -63,7 +65,7 @@ public interface MemberRepository extends BaseRepository<Member> {
     Page<Member> findAllActiveSmes(Pageable pageable);
 
     @Query(value = "select m from Member m where m.status ='ACTIVE'",
-    countQuery = "select count(m.id) from Member m where m.status ='ACTIVE'")
+            countQuery = "select count(m.id) from Member m where m.status ='ACTIVE'")
     Page<Member> findAllActiveMembers(Pageable pageRequest);
 
     boolean existsByMobileNumber(String mobileNumber);
@@ -83,26 +85,40 @@ public interface MemberRepository extends BaseRepository<Member> {
     long countActiveByProvider(@Param("providerId") Long providerId);
 
     @Query(value = """
-        SELECT
-            COALESCE(d.dependants, 0) AS numberOfDependants,
-            COALESCE(v.visits, 0) AS numberOfVisits,
-            COALESCE(i.pending_invoices, 0) AS pendingInvoices
-        FROM
-            (SELECT COUNT(*) AS dependants
-             FROM member
-             WHERE household_head_id = :memberId) d
-        CROSS JOIN
-            (SELECT remaining_visits AS visits
-             FROM member
-             WHERE id = :memberId) v
-        CROSS JOIN
-            (SELECT COUNT(*) AS pending_invoices
-             FROM invoice
-             WHERE member_id = :memberId
-               AND status in ('PAYMENT_FAILED', 'UNPAID')) i
-        """, nativeQuery = true)
+            SELECT
+                COALESCE(d.dependants, 0) AS numberOfDependants,
+                COALESCE(v.visits, 0) AS numberOfVisits,
+                COALESCE(i.pending_invoices, 0) AS pendingInvoices
+            FROM
+                (SELECT COUNT(*) AS dependants
+                 FROM member
+                 WHERE household_head_id = :memberId) d
+            CROSS JOIN
+                (SELECT remaining_visits AS visits
+                 FROM member
+                 WHERE id = :memberId) v
+            CROSS JOIN
+                (SELECT COUNT(*) AS pending_invoices
+                 FROM invoice
+                 WHERE member_id = :memberId
+                   AND status in ('PAYMENT_FAILED', 'UNPAID')) i
+            """, nativeQuery = true)
     MemberDashboardStatsDTO getMemberDashboardStats(@Param("memberId") Long memberId);
 
     @Query(value = "select m.status from Member m where m.memberNumber=:memberNumber")
     MemberStatus findMemberStatus(@Param("memberNumber") String memberNumber);
+
+    @Query("SELECT m FROM Member m " +
+            "WHERE m.cashFuneralCover.acceptanceDate BETWEEN :startDate AND :endDate " +
+            "AND (:status IS NULL OR m.cashFuneralCover.funeralCoverStatus = :status)" +
+            "order by m.cashFuneralCover.acceptanceDate desc ")
+    Page<Member> findAllByFuneralCoverAcceptanceDateAndStatus(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate,
+            @Param("status") MemberStatus status,
+            Pageable pageable);
+
+    @Query(value = "SELECT * FROM member m " +
+            "WHERE m.funeral_cover_status in ('WAITING_PERIOD', 'ACTIVE')", nativeQuery = true)
+    Page<Member> findEnrolledFuneralCoverMembers(Pageable pageRequest);
 }

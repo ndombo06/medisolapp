@@ -31,4 +31,6 @@ public interface InvoiceService {
     void save(Invoice invoice);
 
     void createSmeInvoice(Member member, BillingCycle billingCycle);
+
+    void createCashFuneralInvoice(Member member, BillingCycle billingCycle);
 }

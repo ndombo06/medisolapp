@@ -16,7 +16,10 @@ public enum Parameters {
     SMS_GATEWAY("Default SMS gateway"),
 
     AGENT_COMMISSION_PERCENT_RATE("Agent commission percent rate"),
-    AGENT_COMMISSION_FIXED_RATE("Agent commission fixed rate");
+    AGENT_COMMISSION_FIXED_RATE("Agent commission fixed rate"),
+
+    CASH_FUNERAL_COVER_PREMIUM("Cash funeral cover premium"),
+    CASH_FUNERAL_COVER_PREMIUM_CURRENCY("Agent commission fixed rate");
 
     private final String desc;
 

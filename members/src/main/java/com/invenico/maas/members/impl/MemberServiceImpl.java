@@ -13,9 +13,7 @@ import com.invenico.maas.members.enums.FileTypes;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.enums.Relationship;
-import com.invenico.maas.members.events.CreateDependentInvoiceEvent;
-import com.invenico.maas.members.events.CreateInvoiceEvent;
-import com.invenico.maas.members.events.CreateUpgradedMemberInvoiceEvent;
+import com.invenico.maas.members.events.*;
 import com.invenico.maas.members.mappers.MemberMapper;
 import com.invenico.maas.members.model.*;
 import com.invenico.maas.members.repository.AgentRepository;
@@ -272,11 +270,6 @@ public class MemberServiceImpl implements MemberService {
 
         memberRepository.save(householdHead);
         return new GenericResponse("Image successfully uploaded");
-    }
-
-    @Override
-    public List<Member> findAllDependentsByMemberId(final Long memberId) {
-        return memberRepository.findAllByHouseholdHeadId(memberId);
     }
 
     @Override
@@ -565,6 +558,45 @@ public class MemberServiceImpl implements MemberService {
     public MemberStatus findMemberStatus(String memberNumber) {
         return memberRepository.findMemberStatus(memberNumber);
     }
+
+    @Override
+    public MemberResponse acceptCover(final Long memberId) {
+        final Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new RecordNotFoundException("Member not found"));
+
+        if (member.getCashFuneralCover() != null) {
+            throw new InvalidRequestException("Cover already accepted");
+        }
+
+        final CashFuneralCover details = new CashFuneralCover();
+        details.setFuneralCoverStatus(MemberStatus.WAITING_PERIOD);
+        details.setAcceptanceDate(LocalDate.now());
+        details.setWaitingPeriodEnd(LocalDate.now().plusMonths(3));
+
+        member.setCashFuneralCover(details);
+
+        final Member persistedMember = memberRepository.save(member);
+
+        applicationEventPublisher.publishEvent(new CreateFuneralCoverInvoiceEvent(this, persistedMember));
+
+        return memberMapper.toResponse(persistedMember);
+    }
+
+    @Override
+    public Page<MemberResponse> getMembersWithFuneralCoverByDateRange(LocalDate startDate, LocalDate endDate,
+                                                                      MemberStatus status,
+                                                                      int page, int size) {
+
+        return memberRepository.findAllByFuneralCoverAcceptanceDateAndStatus(startDate, endDate, status,
+                PageRequest.of(page,size))
+                .map(memberMapper::toResponse);
+    }
+
+    @Override
+    public Page<Member> findEnrolledFuneralCoverMembers(PageRequest pageRequest) {
+        return memberRepository.findEnrolledFuneralCoverMembers(pageRequest);
+    }
+
 
     private void handleDeceasedPrimaryMember(final Member primaryMember, final Member newHead) {
         primaryMember.setStatus(MemberStatus.DECEASED);

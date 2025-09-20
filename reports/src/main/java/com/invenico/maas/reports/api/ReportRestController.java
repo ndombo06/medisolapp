@@ -81,4 +81,13 @@ public class ReportRestController {
         return reportService.generatePaymentsReport(type, fromDate, toDate, paymentType,
                 paymentStatus, serviceProviderId, customerType);
     }
+
+    @GetMapping("/members/funeral-cover")
+    public ResponseEntity<Resource>  generateMembersWithFuneralCoverReport(
+            @RequestParam(defaultValue = "XLSX") ReportType type,
+            @RequestParam @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate startDate,
+            @RequestParam @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate endDate,
+            @RequestParam(required = false) MemberStatus status) {
+        return reportService.generateMembersWithFuneralCoverReport(type, startDate, endDate, status);
+    }
 }

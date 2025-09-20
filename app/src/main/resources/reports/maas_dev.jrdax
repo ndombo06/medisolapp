@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<jdbcDataAdapter class="net.sf.jasperreports.data.jdbc.JdbcDataAdapterImpl">
+  <name>maas dev</name>
+  <driver>org.mariadb.jdbc.Driver</driver>
+  <username>devuser</username>
+  <password>Loritusintl?1986</password>
+  <url>jdbc:mariadb://89.117.59.31:3306/maas_dev?createDatabaseIfNotExist=true&amp;useSSL=false&amp;autoReconnect=true&amp;useUnicode=true&amp;characterEncoding=UTF-8&amp;failOverReadOnly=false&amp;allowMultiQueries=true&amp;serverTimezone=Africa/Harare&amp;allowPublicKeyRetrieval=true</url>
+  <database></database>
+  <savePassword>true</savePassword>
+  <serverAddress></serverAddress>
+</jdbcDataAdapter>

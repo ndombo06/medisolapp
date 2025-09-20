@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <!-- ChangeSet to add cash funeral cover fields -->
+    <changeSet id="72ebca22-ce76-49d5-b020-922c686aecba" author="simba">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="member" columnName="funeral_cover_status"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="member" nullable="true">
+            <column name="funeral_cover_status" type="varchar(50)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="72ebca22-ce76-49d5-b020-922c686aecbc" author="simba">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="member" columnName="funeral_cover_acceptance_date"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="member" nullable="true">
+            <column name="funeral_cover_acceptance_date" type="date"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="72ebca22-ce76-49d5-b020-922c686aecbd" author="simba">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="member" columnName="funeral_cover_waiting_period_end"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="member" nullable="true">
+            <column name="funeral_cover_waiting_period_end" type="date"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- ChangeSets to create indexes -->
+    <changeSet id="72ebca22-ce76-49d5-b020-922c686aecbb" author="simba">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="member" indexName="idx_member_funeral_cover_status"/>
+            </not>
+        </preConditions>
+        <createIndex indexName="idx_member_funeral_cover_status"
+                     tableName="member">
+            <column name="funeral_cover_status" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="72ebca22-ce76-49d5-b020-922c686aecbe" author="simba">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="member" indexName="idx_member_funeral_cover_acceptance_date"/>
+            </not>
+        </preConditions>
+        <createIndex indexName="idx_member_funeral_cover_acceptance_date"
+                     tableName="member">
+            <column name="funeral_cover_acceptance_date" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="72ebca22-ce76-49d5-b020-922c686aecbf" author="simba">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="member" indexName="idx_member_funeral_cover_waiting_period_end"/>
+            </not>
+        </preConditions>
+        <createIndex indexName="idx_member_funeral_cover_waiting_period_end"
+                     tableName="member">
+            <column name="funeral_cover_waiting_period_end" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

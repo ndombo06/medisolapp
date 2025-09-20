@@ -18,6 +18,6 @@ ADD app/target/*.jar /opt/app.jar
 
 WORKDIR /opt
 
-CMD ["java", "-jar" , "app.jar"]
+CMD ["java", "-Xms512m", "-Xmx1g", "-jar" , "app.jar"]
 
 EXPOSE 80

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.members.enums.Gender;
 import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.model.Address;
+import com.invenico.maas.members.model.CashFuneralCover;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -52,4 +53,6 @@ public class MemberProfileResponse {
     private String idFrontImageFileName;
 
     private String idBackImageFileName;
+
+    private CashFuneralCover cashFuneralCover;
 }

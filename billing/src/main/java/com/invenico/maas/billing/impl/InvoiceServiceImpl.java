@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 import static java.util.Objects.nonNull;
 
@@ -137,7 +138,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 createBaseInvoice(primaryMember, plan.getName(), dependent, InvoiceType.MEMBER_DEPENDENT,
                         billingPeriodKey, plan.getCurrency(), plan.getPrice());
         final Invoice persisted = invoiceRepository.save(invoice);
-        persisted.setInvoiceNumber(String.format("%07d", persisted.getId()));
+        persisted.setInvoiceNumber(invoiceNumber(persisted));
         return invoiceRepository.save(persisted);
     }
 
@@ -152,7 +153,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         final Invoice invoice = createBaseInvoice(member, plan.getName(), member, InvoiceType.MEMBER_PRIMARY,
                 billingPeriodKey, plan.getCurrency(), plan.getPrice());
         final Invoice persisted = invoiceRepository.save(invoice);
-        persisted.setInvoiceNumber(String.format("%07d", persisted.getId()));
+        persisted.setInvoiceNumber(invoiceNumber(persisted));
         return invoiceRepository.save(persisted);
     }
 
@@ -172,7 +173,27 @@ public class InvoiceServiceImpl implements InvoiceService {
                 billingPeriodKey, Currency.valueOf(currency), BigDecimal.valueOf(Long.parseLong(smeSubscriptionFee)));
 
         final Invoice persisted = invoiceRepository.save(invoice);
-        persisted.setInvoiceNumber(String.format("%07d", persisted.getId()));
+        persisted.setInvoiceNumber(invoiceNumber(persisted));
+        invoiceRepository.save(persisted);
+    }
+
+    @Override
+    public void createCashFuneralInvoice(final Member member, final BillingCycle billingCycle) {
+        log.info("---> Process invoice for cash funeral id [{}]", member.getId());
+
+        final String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(billingCycle, LocalDate.now());
+
+        final String fee = systemConfigsRepository.findValueByParameter(Parameters.CASH_FUNERAL_COVER_PREMIUM)
+                .orElse("0.5");
+
+        final String currency = systemConfigsRepository.findValueByParameter(Parameters.CASH_FUNERAL_COVER_PREMIUM_CURRENCY)
+                .orElse("USD");
+
+        final Invoice invoice = createBaseInvoice(member, null, member, InvoiceType.CASH_FUNERAL_COVER,
+                billingPeriodKey, Currency.valueOf(currency), BigDecimal.valueOf(Long.parseLong(fee)));
+
+        final Invoice persisted = invoiceRepository.save(invoice);
+        persisted.setInvoiceNumber(invoiceNumber(persisted));
         invoiceRepository.save(persisted);
     }
 
@@ -195,6 +216,13 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setMemberName(contextMember.getName());
         invoice.setMemberNumber(contextMember.getMemberNumber());
         return invoice;
+    }
+
+    private String invoiceNumber(final Invoice invoice) {
+        LocalDate now = LocalDate.now();
+        String yyMM = now.format(DateTimeFormatter.ofPattern("yyMM"));
+        String idPart = String.format("%06d", invoice.getId());
+        return yyMM + idPart;
     }
 
 }

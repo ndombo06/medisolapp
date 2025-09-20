@@ -20,4 +20,6 @@
     <include file="db/changelog/changesets/2.4-add-date-created-index-to-token.xml"/>
     <include file="db/changelog/changesets/2.5-add-payout-transaction-table.xml"/>
     <include file="db/changelog/changesets/2.6-add-payouts-to-payment.xml"/>
+    <include file="db/changelog/changesets/2.7-add-funeral-cover-to-member.xml"/>
+    <include file="db/changelog/changesets/2.8-sort-feedback-indexes.xml"/>
 </databaseChangeLog>

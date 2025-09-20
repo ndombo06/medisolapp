@@ -483,7 +483,7 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         if (PAID == invoice.getStatus()) {
-            throw new InvalidRequestException("The invoice has been payment");
+            throw new InvalidRequestException("The invoice has been paid");
         }
 
         val payments = findAllPaymentsByInvoiceId(invoice.getId());

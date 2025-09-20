@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.15.xsd">
+
+    <!-- Feedbacks ID Index -->
+    <changeSet id="1a2b3c4d-1111-2222-3333-444455556664" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_feedbacks_id" tableName="feedbacks"/>
+        </preConditions>
+        <dropIndex indexName="idx_feedbacks_id" tableName="feedbacks"/>
+        <createIndex indexName="idx_feedbacks_id" tableName="feedbacks">
+            <column name="id" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Feedbacks Submitted At Index -->
+    <changeSet id="2b3c4d5e-7777-8888-9999-aaaabbbbccc12" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_feedbacks_submitted_at" tableName="feedbacks"/>
+        </preConditions>
+        <dropIndex indexName="idx_feedbacks_submitted_at" tableName="feedbacks"/>
+        <createIndex indexName="idx_feedbacks_submitted_at" tableName="feedbacks">
+            <column name="submitted_at" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
