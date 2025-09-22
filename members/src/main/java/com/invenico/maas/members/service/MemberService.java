@@ -59,10 +59,6 @@ public interface MemberService {
 
     MemberResponse updateDependent(CreateDependentRequest request);
 
-    Page<Member> findActiveSmes(PageRequest pageRequest);
-
-    Page<Member> findAllActiveMembers(PageRequest pageRequest);
-
     MemberStatus findMemberStatus(String memberNumber);
 
     MemberResponse acceptCover(Long memberId);
@@ -70,6 +66,4 @@ public interface MemberService {
     Page<MemberResponse> getMembersWithFuneralCoverByDateRange(LocalDate startDate, LocalDate endDate,
                                                                MemberStatus status,
                                                                int page, int size);
-
-    Page<Member> findEnrolledFuneralCoverMembers(PageRequest pageRequest);
 }

@@ -545,16 +545,6 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public Page<Member> findActiveSmes(PageRequest pageRequest) {
-        return memberRepository.findAllActiveSmes(pageRequest);
-    }
-
-    @Override
-    public Page<Member> findAllActiveMembers(PageRequest pageRequest) {
-        return memberRepository.findAllActiveMembers(pageRequest);
-    }
-
-    @Override
     public MemberStatus findMemberStatus(String memberNumber) {
         return memberRepository.findMemberStatus(memberNumber);
     }
@@ -591,12 +581,6 @@ public class MemberServiceImpl implements MemberService {
                 PageRequest.of(page,size))
                 .map(memberMapper::toResponse);
     }
-
-    @Override
-    public Page<Member> findEnrolledFuneralCoverMembers(PageRequest pageRequest) {
-        return memberRepository.findEnrolledFuneralCoverMembers(pageRequest);
-    }
-
 
     private void handleDeceasedPrimaryMember(final Member primaryMember, final Member newHead) {
         primaryMember.setStatus(MemberStatus.DECEASED);

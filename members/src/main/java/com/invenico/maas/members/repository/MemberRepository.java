@@ -6,15 +6,17 @@ import com.invenico.maas.members.enums.MemberStatus;
 import com.invenico.maas.members.enums.Relationship;
 import com.invenico.maas.members.model.Member;
 import com.invenico.maas.usermanager.model.User;
+import jakarta.persistence.QueryHint;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.QueryHints;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 public interface MemberRepository extends BaseRepository<Member> {
 
@@ -64,9 +66,22 @@ public interface MemberRepository extends BaseRepository<Member> {
     )
     Page<Member> findAllActiveSmes(Pageable pageable);
 
+    @Query(
+            value = "SELECT m.* FROM member m " +
+                    "INNER JOIN vendor v ON v.member_id = m.id " +
+                    "WHERE v.vendor_status = 'ACTIVE'",
+            nativeQuery = true
+    )
+    @QueryHints(@QueryHint(name = org.hibernate.jpa.AvailableHints.HINT_FETCH_SIZE, value = "100"))
+    Stream<Member> streamAllActiveSmes();
+
     @Query(value = "select m from Member m where m.status ='ACTIVE'",
             countQuery = "select count(m.id) from Member m where m.status ='ACTIVE'")
     Page<Member> findAllActiveMembers(Pageable pageRequest);
+
+    @QueryHints(@QueryHint(name = org.hibernate.jpa.AvailableHints.HINT_FETCH_SIZE, value = "100"))
+    @Query("select m from Member m where m.status = 'ACTIVE'")
+    Stream<Member> streamAllActiveMembers();
 
     boolean existsByMobileNumber(String mobileNumber);
 
@@ -118,7 +133,20 @@ public interface MemberRepository extends BaseRepository<Member> {
             @Param("status") MemberStatus status,
             Pageable pageable);
 
+    @Query(
+            value = "SELECT * FROM member m " +
+                    "WHERE m.funeral_cover_status IN ('WAITING_PERIOD', 'ACTIVE')",
+            nativeQuery = true
+    )
+    @QueryHints(@QueryHint(name = org.hibernate.jpa.AvailableHints.HINT_FETCH_SIZE, value = "100"))
+    Stream<Member> streamEnrolledFuneralCoverMembers();
+
     @Query(value = "SELECT * FROM member m " +
             "WHERE m.funeral_cover_status in ('WAITING_PERIOD', 'ACTIVE')", nativeQuery = true)
     Page<Member> findEnrolledFuneralCoverMembers(Pageable pageRequest);
+
+    @QueryHints(@QueryHint(name = org.hibernate.jpa.AvailableHints.HINT_FETCH_SIZE, value = "100"))
+    @Query("SELECT m FROM Member m")
+    Stream<Member> streamAll();
+
 }
