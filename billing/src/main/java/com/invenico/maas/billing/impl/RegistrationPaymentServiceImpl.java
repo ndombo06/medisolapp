@@ -126,6 +126,9 @@ public class RegistrationPaymentServiceImpl implements RegistrationPaymentServic
             payment.setVendorName(member.getName());
         }
 
+        final Long serviceProviderId = member.getServiceProvider().getId();
+        payment.setServiceProviderId(serviceProviderId);
+
         payment = paymentRepository.save(payment);
 
         final PaymentGatewayRequest gatewayRequest = paymentGatewayRequestMapper.toRequest(payment, member,
@@ -156,6 +159,7 @@ public class RegistrationPaymentServiceImpl implements RegistrationPaymentServic
             return PaymentProcessingResponse.builder()
                     .transactionReference(gatewayRequest.getOrderReference())
                     .paymentStatus(PaymentStatus.FAILED)
+                    .message(e.getMessage())
                     .build();
         }
     }
@@ -180,14 +184,17 @@ public class RegistrationPaymentServiceImpl implements RegistrationPaymentServic
             payment.setVendorName(member.getName());
         }
 
+        final Long serviceProviderId = member.getServiceProvider().getId();
+        payment.setServiceProviderId(serviceProviderId);
+
         payment = paymentRepository.save(payment);
 
         final PaymentGatewayRequest gatewayRequest = paymentGatewayRequestMapper.toRequest(payment, member,
                 paymentProperties);
 
         try {
-            final PaymentGatewayResponse response =
-                    paymentGatewayService.initiatePayment(paymentMethodType, gatewayRequest);
+            final PaymentGatewayResponse response = paymentGatewayService.initiateExpressPayment(paymentMethodType,
+                    gatewayRequest, serviceProviderId, payment.getPaymentType());
 
             payment.setPaymentUrl(response.getPaymentUrl());
             payment.setGatewayTransactionReference(response.getTransactionReference());
@@ -210,6 +217,7 @@ public class RegistrationPaymentServiceImpl implements RegistrationPaymentServic
             return PaymentProcessingResponse.builder()
                     .transactionReference(gatewayRequest.getOrderReference())
                     .paymentStatus(PaymentStatus.FAILED)
+                    .message(e.getMessage())
                     .build();
         }
     }

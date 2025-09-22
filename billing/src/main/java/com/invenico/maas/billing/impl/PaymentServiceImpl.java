@@ -410,6 +410,7 @@ public class PaymentServiceImpl implements PaymentService {
             return PaymentProcessingResponse.builder()
                     .transactionReference(paymentGatewayRequest.getOrderReference())
                     .paymentStatus(PaymentStatus.FAILED)
+                    .message(e.getMessage())
                     .build();
         }
     }
@@ -445,8 +446,8 @@ public class PaymentServiceImpl implements PaymentService {
                 payment, invoice, member, paymentProperties);
 
         try {
-            final PaymentGatewayResponse response = paymentGatewayService.initiatePayment(request.getPaymentMethod(),
-                    paymentGatewayRequest);
+            final PaymentGatewayResponse response = paymentGatewayService.initiateExpressPayment(request.getPaymentMethod(),
+                    paymentGatewayRequest, serviceProviderId, payment.getPaymentType());
 
             payment.setGatewayResponseMessage(response.getResponseMessage());
             payment.setGatewayResponseCode(response.getResponseCode());
@@ -468,6 +469,7 @@ public class PaymentServiceImpl implements PaymentService {
             return PaymentProcessingResponse.builder()
                     .transactionReference(paymentGatewayRequest.getOrderReference())
                     .paymentStatus(PaymentStatus.FAILED)
+                    .message(e.getMessage())
                     .build();
         }
     }

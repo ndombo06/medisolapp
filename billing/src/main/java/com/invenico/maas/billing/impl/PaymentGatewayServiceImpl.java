@@ -10,6 +10,7 @@ import com.invenico.maas.billing.repository.IntegrationDetailsRepository;
 import com.invenico.maas.billing.service.PaymentGatewayService;
 import com.invenico.maas.billing.service.IntegrationDetailsService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.security.InvalidParameterException;
@@ -17,6 +18,7 @@ import java.security.InvalidParameterException;
 import static com.invenico.maas.billing.enums.PaymentType.SME_REGISTRATION;
 import static com.invenico.maas.billing.enums.PaymentType.SME_SUBSCRIPTION;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PaymentGatewayServiceImpl implements PaymentGatewayService {
@@ -30,20 +32,25 @@ public class PaymentGatewayServiceImpl implements PaymentGatewayService {
     private final IntegrationDetailsService integrationDetailsService;
 
     @Override
-    public PaymentGatewayResponse initiatePayment(final PaymentMethodType method, final PaymentGatewayRequest request) {
+    public PaymentGatewayResponse initiateExpressPayment(final PaymentMethodType method, final PaymentGatewayRequest request,
+                                                         final Long serviceProviderId, final PaymentType paymentType) {
+        final ApiCredentials creds = resolveCredentials(serviceProviderId, paymentType);
         return switch (method) {
-            case ECOCASH -> paymentClient.initiateExpressCheckout(expressCheckoutMapper.toEcocashRequest(request));
-            case INNBUCKS -> paymentClient.initiateExpressCheckout(expressCheckoutMapper.toInnBucksRequest(request));
-            case OMARI -> paymentClient.initiateExpressCheckout(expressCheckoutMapper.toOmariRequest(request));
-            case SMILE_CASH -> paymentClient.initiateExpressCheckout(expressCheckoutMapper.toSmileCashRequest(request));
+            case ECOCASH -> paymentClient.initiateExpressCheckout(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toEcocashRequest(request));
+            case INNBUCKS -> paymentClient.initiateExpressCheckout(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toInnBucksRequest(request));
+            case OMARI -> paymentClient.initiateExpressCheckout(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toOmariRequest(request));
+            case SMILE_CASH -> paymentClient.initiateExpressCheckout(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toSmileCashRequest(request));
         };
     }
 
     @Override
     public PaymentGatewayResponse confirmPayment(final PaymentMethodType method, final ConfirmPaymentRequest confirmationRequest) {
+        final ApiCredentials creds = null;//resolveCredentials(serviceProviderId, paymentType);
         return switch (method) {
-            case OMARI -> paymentClient.confirmPayment(expressCheckoutMapper.toConfirmOmari(confirmationRequest));
-            case SMILE_CASH ->  paymentClient.confirmZbPayment(expressCheckoutMapper.toConfirmSmileCash(confirmationRequest));
+            case OMARI ->
+                    paymentClient.confirmPayment(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toConfirmOmari(confirmationRequest));
+            case SMILE_CASH ->
+                    paymentClient.confirmZbPayment(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toConfirmSmileCash(confirmationRequest));
             default -> throw new IllegalArgumentException("Confirmation not supported for " + method);
         };
     }
@@ -61,15 +68,17 @@ public class PaymentGatewayServiceImpl implements PaymentGatewayService {
         if (paymentType == SME_REGISTRATION || SME_SUBSCRIPTION == paymentType) {
             final CouncilIntegrationDetails integrationDetails = integrationDetailsService.getCityCouncilIntegrationDetails();
             if (integrationDetails == null) {
+                log.info("No integration details found for payment gateway");
                 throw new InvalidParameterException("Failed to initiate the payment. Please contact the system administrator.");
             }
             return new ApiCredentials(integrationDetails.getApiKey(), integrationDetails.getApiSecret());
         }
 
         if (serviceProviderId == null) {
+            log.info("Service provider id not found for payment gateway");
             throw new InvalidParameterException("Failed to initiate the payment. Please contact the system administrator.");
         }
-
+        log.info("Payment gateway for payment gateway service provider {}", serviceProviderId);
         return integrationDetailsRepository
                 .findByServiceProviderId(serviceProviderId)
                 .map(d -> new ApiCredentials(d.getApiKey(), d.getApiSecret()))

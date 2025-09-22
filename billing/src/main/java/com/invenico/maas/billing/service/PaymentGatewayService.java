@@ -7,7 +7,8 @@ import com.invenico.maas.billing.enums.PaymentMethodType;
 import com.invenico.maas.billing.enums.PaymentType;
 
 public interface PaymentGatewayService {
-    PaymentGatewayResponse initiatePayment(PaymentMethodType method, PaymentGatewayRequest request);
+    PaymentGatewayResponse initiateExpressPayment(final PaymentMethodType method, final PaymentGatewayRequest request,
+                                                  final Long serviceProviderId, final PaymentType paymentType);
 
     PaymentGatewayResponse confirmPayment(PaymentMethodType method, ConfirmPaymentRequest confirmationRequest);
 

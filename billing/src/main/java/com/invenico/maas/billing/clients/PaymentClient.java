@@ -20,41 +20,53 @@ public interface PaymentClient {
             consumes = "application/json",
             produces = "application/json"
     )
-    PaymentGatewayResponse initiateExpressCheckout(@RequestBody InnbucksCheckoutRequest request);
+    PaymentGatewayResponse initiateExpressCheckout(@RequestHeader("x-api-key") String apiKey,
+                                                   @RequestHeader("x-api-secret") String apiSecret,
+                                                   @RequestBody InnbucksCheckoutRequest request);
 
     @PostMapping(
             value = "/payments/express-checkout/ecocash",
             consumes = "application/json",
             produces = "application/json"
     )
-    PaymentGatewayResponse initiateExpressCheckout(@RequestBody EcocashCheckoutRequest request);
+    PaymentGatewayResponse initiateExpressCheckout(@RequestHeader("x-api-key") String apiKey,
+                                                   @RequestHeader("x-api-secret") String apiSecret,
+                                                   @RequestBody EcocashCheckoutRequest request);
 
     @PostMapping(
             value = "/payments/express-checkout/omari",
             consumes = "application/json",
             produces = "application/json"
     )
-    PaymentGatewayResponse initiateExpressCheckout(@RequestBody OmariCheckoutRequest request);
+    PaymentGatewayResponse initiateExpressCheckout(@RequestHeader("x-api-key") String apiKey,
+                                                   @RequestHeader("x-api-secret") String apiSecret,
+                                                   @RequestBody OmariCheckoutRequest request);
 
     @PostMapping(
             value = "/payments/express-checkout/omari/confirmation",
             consumes = "application/json",
             produces = "application/json"
     )
-    PaymentGatewayResponse confirmPayment(@RequestBody OmariConfirmPaymentRequest request);
+    PaymentGatewayResponse confirmPayment(@RequestHeader("x-api-key") String apiKey,
+                                          @RequestHeader("x-api-secret") String apiSecret,
+                                          @RequestBody OmariConfirmPaymentRequest request);
 
     @PostMapping(
             value = "//payments/express-checkout/zb-payment",
             consumes = "application/json",
             produces = "application/json"
     )
-    PaymentGatewayResponse initiateExpressCheckout(@RequestBody SmileCashCheckoutRequest request);
+    PaymentGatewayResponse initiateExpressCheckout(@RequestHeader("x-api-key") String apiKey,
+                                                   @RequestHeader("x-api-secret") String apiSecret,
+                                                   @RequestBody SmileCashCheckoutRequest request);
 
     @PostMapping(
             value = "/payments/express-checkout/zb-payment/confirmation",
             consumes = "application/json",
             produces = "application/json"
     )
-    PaymentGatewayResponse confirmZbPayment(@RequestBody SmileCashConfirmPaymentRequest request);
+    PaymentGatewayResponse confirmZbPayment(@RequestHeader("x-api-key") String apiKey,
+                                            @RequestHeader("x-api-secret") String apiSecret,
+                                            @RequestBody SmileCashConfirmPaymentRequest request);
 
 }

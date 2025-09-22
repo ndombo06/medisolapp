@@ -15,4 +15,5 @@ public class PaymentProcessingResponse {
     private String paymentUrl;
     private PaymentStatus paymentStatus;
     private String transactionReference;
+    private String message;
 }
