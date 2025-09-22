@@ -9,5 +9,6 @@ public enum PaymentStatus {
     PENDING_REVERSAL,
     REVERSED,
     CANCELLED,
-    EXPIRED
+    EXPIRED,
+    AWAITING_PAYMENT
 }

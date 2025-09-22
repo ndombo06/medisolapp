@@ -9,4 +9,5 @@ public class PaymentGatewayResponse {
     private String transactionReference;
     private String paymentUrl;
     private String innbucksPaymentCode;
+    private String status;
 }

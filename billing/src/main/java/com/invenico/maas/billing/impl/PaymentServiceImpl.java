@@ -457,9 +457,10 @@ public class PaymentServiceImpl implements PaymentService {
 
             return PaymentProcessingResponse.builder()
                     .transactionReference(paymentGatewayRequest.getOrderReference())
-                    .paymentStatus(PaymentStatus.PROCESSING)
+                    .paymentStatus(PaymentStatus.valueOf(response.getStatus()))
                     .gatewayTransactionReference(response.getTransactionReference())
                     .paymentUrl(response.getPaymentUrl())
+                    .message(response.getResponseMessage())
                     .build();
 
         } catch (Exception e) {

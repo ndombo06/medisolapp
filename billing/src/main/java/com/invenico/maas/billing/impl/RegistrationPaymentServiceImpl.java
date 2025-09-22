@@ -146,9 +146,10 @@ public class RegistrationPaymentServiceImpl implements RegistrationPaymentServic
 
             return PaymentProcessingResponse.builder()
                     .transactionReference(gatewayRequest.getOrderReference())
-                    .paymentStatus(PaymentStatus.PROCESSING)
+                    .paymentStatus(PaymentStatus.valueOf(response.getStatus()))
                     .gatewayTransactionReference(response.getTransactionReference())
                     .paymentUrl(response.getPaymentUrl())
+                    .message(response.getResponseMessage())
                     .build();
 
         } catch (final Exception e) {
@@ -204,9 +205,10 @@ public class RegistrationPaymentServiceImpl implements RegistrationPaymentServic
 
             return PaymentProcessingResponse.builder()
                     .transactionReference(gatewayRequest.getOrderReference())
-                    .paymentStatus(PaymentStatus.PROCESSING)
+                    .paymentStatus(PaymentStatus.valueOf(response.getStatus()))
                     .gatewayTransactionReference(response.getTransactionReference())
                     .paymentUrl(response.getPaymentUrl())
+                    .message(response.getResponseMessage())
                     .build();
 
         } catch (final Exception e) {

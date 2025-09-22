@@ -75,6 +75,7 @@ jwt:
 #logging.level.org.hibernate.SQL: DEBUG
 #logging.level.org.hibernate.type.descriptor.sql: TRACE
 
+
 management:
   endpoints:
     web:
@@ -119,4 +120,6 @@ payment-gateway:
   apiSecret: ${ZB_WALLET_DEFAULT_API_SECRET:38f0590b-1f9c-4d4b-bd5b-553f8015afae}
   registration:
     api-key: ${ZB_WALLET_WALLET_ACCOUNT_REG_API_KEY:492301c9-4c25-4727-b95b-dfac8bc19763}
-
+logging:
+  level:
+    com.invenico.maas.billing.clients: debug
