@@ -1,6 +1,7 @@
 package com.invenico.maas.billing.dto.request;
 
 import com.invenico.maas.billing.enums.PaymentMethodType;
+import com.invenico.maas.billing.enums.PaymentType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -15,4 +16,7 @@ public class PayRegistrationExpressPaymentRequest {
 
     @NotBlank(message = "Mobile number should be provided")
     private String paymentMobileNumber;
+
+    @NotNull(message = "Payment type is required")
+    private PaymentType paymentType;
 }

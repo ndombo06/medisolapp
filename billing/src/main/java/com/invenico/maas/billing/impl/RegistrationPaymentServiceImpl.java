@@ -61,6 +61,7 @@ public class RegistrationPaymentServiceImpl implements RegistrationPaymentServic
     @Override
     @Transactional
     public PaymentProcessingResponse makeRegistrationPayment(final PayRegistrationPaymentRequest request) {
+        validate(request);
 
         if (SME_REGISTRATION == request.getPaymentType()) {
             return makeSmeRegistrationPayment(request);
@@ -97,8 +98,10 @@ public class RegistrationPaymentServiceImpl implements RegistrationPaymentServic
     @Override
     public PaymentProcessingResponse makeRegistrationExpressPayment(final PayRegistrationExpressPaymentRequest request) {
 
+        validate(request);
+
         final PayRegistrationWrapper payRegistrationWrapper =
-                getRegDetailsWrapper(request.getMemberId(), SME_REGISTRATION);
+                getRegDetailsWrapper(request.getMemberId(), request.getPaymentType());
 
         return processRegistrationExpressPayment(request.getPaymentMethod(), payRegistrationWrapper);
     }
