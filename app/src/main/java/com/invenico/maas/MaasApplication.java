@@ -1,7 +1,9 @@
 package com.invenico.maas;
 
 import com.invenico.maas.billing.properties.PaymentProperties;
+import com.invenico.maas.notifications.smses.SmsService;
 import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;

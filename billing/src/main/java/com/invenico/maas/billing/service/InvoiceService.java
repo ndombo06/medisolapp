@@ -8,9 +8,6 @@ import com.invenico.maas.members.model.Member;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
 
 public interface InvoiceService {
     InvoiceResponse findInvoiceById(Long invoiceId);
@@ -36,13 +33,4 @@ public interface InvoiceService {
     void createSmeInvoice(Member member, BillingCycle billingCycle);
 
     void createCashFuneralInvoice(Member member, BillingCycle billingCycle);
-
-    @Transactional
-    void updateMemberBilling(Member member, LocalDate today);
-
-    @Transactional
-    void updateSmeBilling(Member member, LocalDate today);
-
-    @Transactional
-    void updateFuneralCoverBilling(Member member, LocalDate today);
 }
