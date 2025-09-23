@@ -2,7 +2,7 @@ package com.invenico.maas.billing.impl;
 
 import com.invenico.maas.billing.dto.response.InvoiceResponse;
 import com.invenico.maas.billing.enums.InvoiceStatus;
-import com.invenico.maas.billing.enums.InvoiceType;
+import com.invenico.maas.members.enums.InvoiceType;
 import com.invenico.maas.billing.events.SendInvoiceEvent;
 import com.invenico.maas.billing.mappers.InvoiceMapper;
 import com.invenico.maas.billing.model.Invoice;
@@ -118,7 +118,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 previousPrimaryMember.getId(), billingPeriodKey, InvoiceStatus.PAID, InvoiceType.MEMBER_DEPENDENT);
 
         if (!anyPaid) {
-            createMemberInvoice(primaryMember);
+            createMemberInvoice(primaryMember, InvoiceType.MEMBER_PRIMARY, billingPeriodKey);
         }
     }
 
@@ -127,30 +127,17 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoiceRepository.save(invoice);
     }
 
-    @Override
-    public Invoice processDependentBilling(final Member dependent, final Member primaryMember) {
-        log.info("---> Processing billing for new dependent [{}]", dependent.getId());
-
-        final Plan plan = dependent.getPlan();
-        final String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(plan.getBillingCycle(), LocalDate.now());
-
-        final Invoice invoice =
-                createBaseInvoice(primaryMember, plan.getName(), dependent, InvoiceType.MEMBER_DEPENDENT,
-                        billingPeriodKey, plan.getCurrency(), plan.getPrice());
-        final Invoice persisted = invoiceRepository.save(invoice);
-        persisted.setInvoiceNumber(invoiceNumber(persisted));
-        return invoiceRepository.save(persisted);
-    }
-
-    @Override
     @Transactional
-    public Invoice createMemberInvoice(final Member member) {
+    @Override
+    public Invoice createMemberInvoice(final Member member, final InvoiceType invoiceType,
+                                       final String billingPeriodKey) {
         log.info("---> Process invoice for member id [{}]", member.getId());
 
         final Plan plan = member.getPlan();
-        final String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(plan.getBillingCycle(), LocalDate.now());
 
-        final Invoice invoice = createBaseInvoice(member, plan.getName(), member, InvoiceType.MEMBER_PRIMARY,
+        final Member primaryMember = InvoiceType.MEMBER_DEPENDENT == invoiceType ? member.getHouseholdHead() : member;
+
+        final Invoice invoice = createBaseInvoice(primaryMember, plan.getName(), member, invoiceType,
                 billingPeriodKey, plan.getCurrency(), plan.getPrice());
         final Invoice persisted = invoiceRepository.save(invoice);
         persisted.setInvoiceNumber(invoiceNumber(persisted));

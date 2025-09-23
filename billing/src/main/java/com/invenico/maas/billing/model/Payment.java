@@ -2,7 +2,7 @@ package com.invenico.maas.billing.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invenico.maas.billing.enums.PaymentStatus;
-import com.invenico.maas.billing.enums.PaymentType;
+import com.invenico.maas.members.enums.PaymentType;
 import com.invenico.maas.billing.enums.SettlementStatus;
 import com.invenico.maas.commons.model.AbstractAuditingEntity;
 import com.invenico.maas.members.enums.Currency;

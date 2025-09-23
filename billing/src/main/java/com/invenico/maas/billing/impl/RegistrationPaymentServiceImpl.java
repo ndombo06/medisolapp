@@ -9,7 +9,7 @@ import com.invenico.maas.billing.dto.request.PayRegistrationWrapper;
 import com.invenico.maas.billing.dto.response.PaymentProcessingResponse;
 import com.invenico.maas.billing.enums.PaymentMethodType;
 import com.invenico.maas.billing.enums.PaymentStatus;
-import com.invenico.maas.billing.enums.PaymentType;
+import com.invenico.maas.members.enums.PaymentType;
 import com.invenico.maas.billing.mappers.PaymentGatewayRequestMapper;
 import com.invenico.maas.billing.model.Payment;
 import com.invenico.maas.billing.properties.PaymentProperties;
@@ -34,8 +34,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-import static com.invenico.maas.billing.enums.PaymentType.MEMBER_REGISTRATION;
-import static com.invenico.maas.billing.enums.PaymentType.SME_REGISTRATION;
+import static com.invenico.maas.members.enums.PaymentType.MEMBER_REGISTRATION;
+import static com.invenico.maas.members.enums.PaymentType.SME_REGISTRATION;
 import static com.invenico.maas.commons.BeanValidator.validate;
 import static com.invenico.maas.members.enums.MemberStatus.PAYMENT_PENDING;
 

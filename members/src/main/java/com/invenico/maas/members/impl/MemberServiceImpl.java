@@ -9,10 +9,7 @@ import com.invenico.maas.commons.jpa.CustomSpecificationTemplateImplBuilder;
 import com.invenico.maas.commons.utils.MobileNumberUtil;
 import com.invenico.maas.members.dto.request.*;
 import com.invenico.maas.members.dto.response.*;
-import com.invenico.maas.members.enums.FileTypes;
-import com.invenico.maas.members.enums.Gender;
-import com.invenico.maas.members.enums.MemberStatus;
-import com.invenico.maas.members.enums.Relationship;
+import com.invenico.maas.members.enums.*;
 import com.invenico.maas.members.events.*;
 import com.invenico.maas.members.mappers.MemberMapper;
 import com.invenico.maas.members.model.*;
@@ -119,7 +116,8 @@ public class MemberServiceImpl implements MemberService {
         persistedMember.setUser(user);
         final Member updateMember = memberRepository.save(persistedMember);
 
-        applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, updateMember));
+        applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, updateMember,
+                InvoiceType.MEMBER_PRIMARY));
 
         walletService.register(updateMember);
 
@@ -252,7 +250,8 @@ public class MemberServiceImpl implements MemberService {
         dependent.setRelationship(request.getRelationship());
         final Member savedDependent = memberRepository.save(dependent);
 
-        applicationEventPublisher.publishEvent(new CreateDependentInvoiceEvent(this, savedDependent));
+        applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, savedDependent,
+                InvoiceType.MEMBER_DEPENDENT));
 
         return memberMapper.toResponse(savedDependent);
     }
@@ -330,7 +329,8 @@ public class MemberServiceImpl implements MemberService {
         persistedMember.setUser(user);
         final Member updatedMember = memberRepository.save(persistedMember);
 
-        applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, updatedMember));
+        applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, updatedMember,
+                InvoiceType.MEMBER_PRIMARY));
 
         walletService.register(updatedMember);
 
@@ -482,7 +482,8 @@ public class MemberServiceImpl implements MemberService {
 
         final Member updateMember = memberRepository.save(member);
 
-        applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, updateMember));
+        applicationEventPublisher.publishEvent(new CreateInvoiceEvent(this, updateMember,
+                InvoiceType.MEMBER_PRIMARY));
 
         return updateMember;
     }

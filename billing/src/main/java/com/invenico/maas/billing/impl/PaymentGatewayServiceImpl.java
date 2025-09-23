@@ -3,7 +3,7 @@ package com.invenico.maas.billing.impl;
 import com.invenico.maas.billing.clients.*;
 import com.invenico.maas.billing.dto.response.ApiCredentials;
 import com.invenico.maas.billing.enums.PaymentMethodType;
-import com.invenico.maas.billing.enums.PaymentType;
+import com.invenico.maas.members.enums.PaymentType;
 import com.invenico.maas.billing.mappers.ExpressCheckoutMapper;
 import com.invenico.maas.billing.model.CouncilIntegrationDetails;
 import com.invenico.maas.billing.repository.IntegrationDetailsRepository;
@@ -15,8 +15,8 @@ import org.springframework.stereotype.Service;
 
 import java.security.InvalidParameterException;
 
-import static com.invenico.maas.billing.enums.PaymentType.SME_REGISTRATION;
-import static com.invenico.maas.billing.enums.PaymentType.SME_SUBSCRIPTION;
+import static com.invenico.maas.members.enums.PaymentType.SME_REGISTRATION;
+import static com.invenico.maas.members.enums.PaymentType.SME_SUBSCRIPTION;
 
 @Slf4j
 @Service

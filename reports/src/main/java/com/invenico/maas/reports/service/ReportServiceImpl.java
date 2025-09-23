@@ -1,7 +1,7 @@
 package com.invenico.maas.reports.service;
 
 import com.invenico.maas.billing.enums.PaymentStatus;
-import com.invenico.maas.billing.enums.PaymentType;
+import com.invenico.maas.members.enums.PaymentType;
 import com.invenico.maas.commons.reports.JasperReportDTO;
 import com.invenico.maas.commons.reports.JasperReportGenerator;
 import com.invenico.maas.commons.reports.ReportType;

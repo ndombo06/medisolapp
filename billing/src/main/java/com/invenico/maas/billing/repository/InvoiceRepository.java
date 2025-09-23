@@ -2,7 +2,7 @@ package com.invenico.maas.billing.repository;
 
 import com.invenico.maas.billing.dto.response.ValidateMembershipResponse;
 import com.invenico.maas.billing.enums.InvoiceStatus;
-import com.invenico.maas.billing.enums.InvoiceType;
+import com.invenico.maas.members.enums.InvoiceType;
 import com.invenico.maas.billing.model.Invoice;
 import com.invenico.maas.commons.jpa.BaseRepository;
 import org.springframework.data.domain.Page;

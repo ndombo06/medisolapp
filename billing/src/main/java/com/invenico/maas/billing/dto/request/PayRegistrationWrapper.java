@@ -1,6 +1,6 @@
 package com.invenico.maas.billing.dto.request;
 
-import com.invenico.maas.billing.enums.PaymentType;
+import com.invenico.maas.members.enums.PaymentType;
 import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.model.Member;
 import lombok.Data;

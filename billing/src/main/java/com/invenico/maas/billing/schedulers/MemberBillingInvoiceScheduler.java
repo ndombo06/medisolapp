@@ -1,6 +1,6 @@
 package com.invenico.maas.billing.schedulers;
 
-import com.invenico.maas.billing.enums.InvoiceType;
+import com.invenico.maas.members.enums.InvoiceType;
 import com.invenico.maas.billing.repository.InvoiceRepository;
 import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.members.enums.BillingCycle;
@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 
 import static com.invenico.maas.members.enums.Relationship.SELF;
-
+/*
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -57,7 +57,12 @@ public class MemberBillingInvoiceScheduler {
 
                 if (!alreadyInvoiced) {
                     try {
-                        invoiceService.createMemberInvoice(member);
+                        invoiceService.createMemberInvoice(member, invoiceType);
+                        member.setRemainingVisits(0);
+                        member.setLastResetDate(cycleStart);
+                        final LocalDate next = BillingCycleUtil.nextCycleStart(cycleStart, cycle);
+                        member.setNextBillingDate(next);
+                        memberService.save(member);
 
                         log.info("Invoice created for member [{}] for [{}]", member.getId(), billingPeriodKey);
                     } catch (Exception e) {
@@ -73,4 +78,4 @@ public class MemberBillingInvoiceScheduler {
 
         log.info("Billing cycle invoice generation completed.");
     }
-}
+}*/

@@ -1,6 +1,6 @@
 package com.invenico.maas.billing.schedulers;
 
-import com.invenico.maas.billing.enums.InvoiceType;
+import com.invenico.maas.members.enums.InvoiceType;
 import com.invenico.maas.billing.repository.InvoiceRepository;
 import com.invenico.maas.billing.service.InvoiceService;
 import com.invenico.maas.members.enums.BillingCycle;
@@ -28,7 +28,7 @@ public class FuneralCoverBillingInvoiceScheduler {
     private static final int MAX_SIZE = 100;
     private final BillingCycle billingCycle = BillingCycle.MONTHLY;
 
-    @Scheduled(cron = "${cron.funeral-cover-billing-job:0 30 2 * * *}") // Daily at 01:30 AM
+    //@Scheduled(cron = "${cron.funeral-cover-billing-job:0 30 2 * * *}") // Daily at 01:30 AM
     public void generateInvoicesByBillingCycle() {
         log.info("Starting funeral cover billing cycle invoice generation...");
 

@@ -1,7 +1,7 @@
 package com.invenico.maas.reports.api;
 
 import com.invenico.maas.billing.enums.PaymentStatus;
-import com.invenico.maas.billing.enums.PaymentType;
+import com.invenico.maas.members.enums.PaymentType;
 import com.invenico.maas.commons.reports.ReportType;
 import com.invenico.maas.members.enums.AgentStatus;
 import com.invenico.maas.members.enums.MemberStatus;

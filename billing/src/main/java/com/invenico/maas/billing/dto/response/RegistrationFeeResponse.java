@@ -1,6 +1,6 @@
 package com.invenico.maas.billing.dto.response;
 
-import com.invenico.maas.billing.enums.PaymentType;
+import com.invenico.maas.members.enums.PaymentType;
 import com.invenico.maas.members.enums.Currency;
 import lombok.Data;
 

@@ -1,4 +1,4 @@
-package com.invenico.maas.billing.enums;
+package com.invenico.maas.members.enums;
 
 public enum PaymentType {
     SME_SUBSCRIPTION,

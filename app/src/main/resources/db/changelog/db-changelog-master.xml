@@ -22,4 +22,5 @@
     <include file="db/changelog/changesets/2.6-add-payouts-to-payment.xml"/>
     <include file="db/changelog/changesets/2.7-add-funeral-cover-to-member.xml"/>
     <include file="db/changelog/changesets/2.8-sort-feedback-indexes.xml"/>
+    <include file="db/changelog/changesets/2.9-add-batch-program.xml"/>
 </databaseChangeLog>
