@@ -103,7 +103,8 @@ public class RegistrationPaymentServiceImpl implements RegistrationPaymentServic
         final PayRegistrationWrapper payRegistrationWrapper =
                 getRegDetailsWrapper(request.getMemberId(), request.getPaymentType());
 
-        return processRegistrationExpressPayment(request.getPaymentMethod(), payRegistrationWrapper);
+        return processRegistrationExpressPayment(request.getPaymentMethod(), payRegistrationWrapper,
+                request.getPaymentMobileNumber());
     }
 
 
@@ -166,7 +167,8 @@ public class RegistrationPaymentServiceImpl implements RegistrationPaymentServic
     }
 
     private PaymentProcessingResponse processRegistrationExpressPayment(final PaymentMethodType paymentMethodType,
-                                                                        final PayRegistrationWrapper payRegistrationWrapper) {
+                                                                        final PayRegistrationWrapper payRegistrationWrapper,
+                                                                        final String paymentMobileNumber) {
 
         final Member member = payRegistrationWrapper.getMember();
         Payment payment = new Payment();
@@ -192,6 +194,7 @@ public class RegistrationPaymentServiceImpl implements RegistrationPaymentServic
 
         final PaymentGatewayRequest gatewayRequest = paymentGatewayRequestMapper.toRequest(payment, member,
                 paymentProperties);
+        gatewayRequest.setPaymentMobileNumber(paymentMobileNumber);
 
         try {
             final PaymentGatewayResponse response = paymentGatewayService.initiateExpressPayment(paymentMethodType,

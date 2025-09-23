@@ -444,6 +444,7 @@ public class PaymentServiceImpl implements PaymentService {
 
         final PaymentGatewayRequest paymentGatewayRequest = paymentGatewayRequestMapper.toRequest(
                 payment, invoice, member, paymentProperties);
+        paymentGatewayRequest.setPaymentMobileNumber(request.getPaymentMobileNumber());
 
         try {
             final PaymentGatewayResponse response = paymentGatewayService.initiateExpressPayment(request.getPaymentMethod(),

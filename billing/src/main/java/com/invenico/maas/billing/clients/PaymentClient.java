@@ -1,6 +1,7 @@
 package com.invenico.maas.billing.clients;
 
 import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
+import jakarta.validation.Valid;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
@@ -10,7 +11,7 @@ public interface PaymentClient {
     @PostMapping("/payments/initiate-transaction")
     PaymentGatewayResponse initiateTransaction(@RequestHeader("x-api-key") String apiKey,
                                                @RequestHeader("x-api-secret") String apiSecret,
-                                               @RequestBody PaymentGatewayRequest paymentRequest);
+                                               @RequestBody @Valid PaymentGatewayRequest paymentRequest);
 
     @GetMapping("/payments/transaction/{orderReference}/status/check")
     PaymentStatusResponse checkStatus(@PathVariable String orderReference);
@@ -22,7 +23,7 @@ public interface PaymentClient {
     )
     PaymentGatewayResponse initiateExpressCheckout(@RequestHeader("x-api-key") String apiKey,
                                                    @RequestHeader("x-api-secret") String apiSecret,
-                                                   @RequestBody InnbucksCheckoutRequest request);
+                                                   @RequestBody @Valid InnbucksCheckoutRequest request);
 
     @PostMapping(
             value = "/payments/express-checkout/ecocash",
@@ -31,7 +32,7 @@ public interface PaymentClient {
     )
     PaymentGatewayResponse initiateExpressCheckout(@RequestHeader("x-api-key") String apiKey,
                                                    @RequestHeader("x-api-secret") String apiSecret,
-                                                   @RequestBody EcocashCheckoutRequest request);
+                                                   @RequestBody @Valid EcocashCheckoutRequest request);
 
     @PostMapping(
             value = "/payments/express-checkout/omari",
@@ -40,7 +41,7 @@ public interface PaymentClient {
     )
     PaymentGatewayResponse initiateExpressCheckout(@RequestHeader("x-api-key") String apiKey,
                                                    @RequestHeader("x-api-secret") String apiSecret,
-                                                   @RequestBody OmariCheckoutRequest request);
+                                                   @RequestBody @Valid OmariCheckoutRequest request);
 
     @PostMapping(
             value = "/payments/express-checkout/omari/confirmation",
@@ -49,7 +50,7 @@ public interface PaymentClient {
     )
     PaymentGatewayResponse confirmPayment(@RequestHeader("x-api-key") String apiKey,
                                           @RequestHeader("x-api-secret") String apiSecret,
-                                          @RequestBody OmariConfirmPaymentRequest request);
+                                          @RequestBody @Valid OmariConfirmPaymentRequest request);
 
     @PostMapping(
             value = "//payments/express-checkout/zb-payment",
@@ -58,7 +59,7 @@ public interface PaymentClient {
     )
     PaymentGatewayResponse initiateExpressCheckout(@RequestHeader("x-api-key") String apiKey,
                                                    @RequestHeader("x-api-secret") String apiSecret,
-                                                   @RequestBody SmileCashCheckoutRequest request);
+                                                   @RequestBody @Valid SmileCashCheckoutRequest request);
 
     @PostMapping(
             value = "/payments/express-checkout/zb-payment/confirmation",
@@ -67,6 +68,6 @@ public interface PaymentClient {
     )
     PaymentGatewayResponse confirmZbPayment(@RequestHeader("x-api-key") String apiKey,
                                             @RequestHeader("x-api-secret") String apiSecret,
-                                            @RequestBody SmileCashConfirmPaymentRequest request);
+                                            @RequestBody @Valid SmileCashConfirmPaymentRequest request);
 
 }

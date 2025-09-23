@@ -176,7 +176,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .orElse("USD");
 
         final Invoice invoice = createBaseInvoice(member, null, member, InvoiceType.SME_SUBSCRIPTION,
-                billingPeriodKey, Currency.valueOf(currency), BigDecimal.valueOf(Long.parseLong(smeSubscriptionFee)));
+                billingPeriodKey, Currency.valueOf(currency), BigDecimal.valueOf(Double.parseDouble(smeSubscriptionFee)));
 
         final Invoice persisted = invoiceRepository.save(invoice);
         persisted.setInvoiceNumber(invoiceNumber(persisted));
@@ -196,7 +196,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .orElse("USD");
 
         final Invoice invoice = createBaseInvoice(member, null, member, InvoiceType.CASH_FUNERAL_COVER,
-                billingPeriodKey, Currency.valueOf(currency), BigDecimal.valueOf(Long.parseLong(fee)));
+                billingPeriodKey, Currency.valueOf(currency), BigDecimal.valueOf(Double.parseDouble(fee)));
 
         final Invoice persisted = invoiceRepository.save(invoice);
         persisted.setInvoiceNumber(invoiceNumber(persisted));

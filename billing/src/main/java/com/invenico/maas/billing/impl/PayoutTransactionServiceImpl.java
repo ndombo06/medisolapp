@@ -144,10 +144,10 @@ public class PayoutTransactionServiceImpl implements PayoutTransactionService {
     }
 
     private BigDecimal calculateCommission(final BigDecimal totalAmount) {
-        final BigDecimal percentRate = BigDecimal.valueOf(Long.parseLong(systemConfigsRepository.findValueByParameter(Parameters.AGENT_COMMISSION_PERCENT_RATE)
+        final BigDecimal percentRate = BigDecimal.valueOf(Double.parseDouble(systemConfigsRepository.findValueByParameter(Parameters.AGENT_COMMISSION_PERCENT_RATE)
                 .orElse("0")));
 
-        final BigDecimal fixedRate = BigDecimal.valueOf(Long.parseLong(systemConfigsRepository.findValueByParameter(Parameters.AGENT_COMMISSION_FIXED_RATE)
+        final BigDecimal fixedRate = BigDecimal.valueOf(Double.parseDouble(systemConfigsRepository.findValueByParameter(Parameters.AGENT_COMMISSION_FIXED_RATE)
                 .orElse("0")));
 
         final BigDecimal percentCommission = totalAmount

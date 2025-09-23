@@ -126,10 +126,10 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    public ResponseEntity<Resource>  generateMembersWithFuneralCoverReport(ReportType type, LocalDate startDate, LocalDate endDate,
-                                                                      MemberStatus status) {
+    public ResponseEntity<Resource> generateMembersWithFuneralCoverReport(ReportType type, LocalDate startDate, LocalDate endDate,
+                                                                          MemberStatus status) {
         Map<String, Object> parameters = setParameters(startDate, endDate);
-        parameters.put("status", status.name());
+        parameters.put("status", status != null ? status.name() : null);
 
         val jasperReportDTO = JasperReportDTO.builder()
                 .reportName(CASH_FUNERAL_COVER_REPORT_NAME)
