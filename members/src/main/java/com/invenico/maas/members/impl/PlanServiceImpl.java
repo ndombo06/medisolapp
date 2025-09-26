@@ -7,6 +7,7 @@ import com.invenico.maas.members.dto.request.CreatePlanBenefitRequest;
 import com.invenico.maas.members.dto.request.CreatePlanRequest;
 import com.invenico.maas.members.dto.request.UpdatePlanRequest;
 import com.invenico.maas.members.dto.response.PlanBenefitResponse;
+import com.invenico.maas.members.enums.BillingCycle;
 import com.invenico.maas.members.enums.Currency;
 import com.invenico.maas.members.model.Benefit;
 import com.invenico.maas.members.model.Plan;
@@ -61,7 +62,7 @@ public class PlanServiceImpl extends ReadBaseServiceImpl<Plan> implements PlanSe
         plan.setCurrency(request.getCurrency());
         plan.setPrice(request.getPrice());
         plan.setVisitLimit(request.getVisitLimit());
-        plan.setBillingCycle(request.getBillingCycle());
+        plan.setBillingCycle(BillingCycle.YEARLY);
 
         return planRepository.save(plan);
     }

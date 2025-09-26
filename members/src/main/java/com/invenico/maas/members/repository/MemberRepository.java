@@ -9,6 +9,7 @@ import com.invenico.maas.usermanager.model.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -54,19 +55,6 @@ public interface MemberRepository extends BaseRepository<Member> {
             nativeQuery = true)
     Page<Member> findIdsByHouseholdHeadIdIsNullAndServiceProviderId(@Param("providerId") Long serviceProviderId,
                                                                     Pageable pageable);
-
-    @Query(
-            value = "SELECT m.* FROM member m " +
-                    "INNER JOIN vendor v ON v.member_id = m.id WHERE v.vendor_status = 'ACTIVE'",
-            countQuery = "SELECT COUNT(*) FROM member m " +
-                    "INNER JOIN vendor v ON v.member_id = m.id WHERE v.vendor_status = 'ACTIVE'",
-            nativeQuery = true
-    )
-    Page<Member> findAllActiveSmes(Pageable pageable);
-
-    @Query(value = "select m from Member m where m.status ='ACTIVE'",
-            countQuery = "select count(m.id) from Member m where m.status ='ACTIVE'")
-    Page<Member> findAllActiveMembers(Pageable pageRequest);
 
     boolean existsByMobileNumber(String mobileNumber);
 
@@ -118,7 +106,19 @@ public interface MemberRepository extends BaseRepository<Member> {
             @Param("status") MemberStatus status,
             Pageable pageable);
 
-    @Query(value = "SELECT * FROM member m " +
-            "WHERE m.funeral_cover_status in ('WAITING_PERIOD', 'ACTIVE')", nativeQuery = true)
-    Page<Member> findEnrolledFuneralCoverMembers(Pageable pageRequest);
+    @Modifying
+    @Query("""
+                UPDATE Member m
+                SET m.remainingVisits = 0,
+                    m.lastResetDate = :lastResetDate,
+                    m.nextBillingDate = :nextBillingDate,
+                    m.remainingVisits = 0                   
+                WHERE m.id IN :memberIds
+            """)
+    int updateBillingDates(
+            @Param("memberIds") List<Long> memberIds,
+            @Param("lastResetDate") LocalDate lastResetDate,
+            @Param("nextBillingDate") LocalDate nextBillingDate
+    );
+
 }

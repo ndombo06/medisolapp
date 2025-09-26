@@ -127,7 +127,6 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoiceRepository.save(invoice);
     }
 
-    @Transactional
     @Override
     public Invoice createMemberInvoice(final Member member, final InvoiceType invoiceType,
                                        final String billingPeriodKey) {
@@ -139,9 +138,9 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         final Invoice invoice = createBaseInvoice(primaryMember, plan.getName(), member, invoiceType,
                 billingPeriodKey, plan.getCurrency(), plan.getPrice());
-        final Invoice persisted = invoiceRepository.save(invoice);
+        final Invoice persisted = invoiceRepository.saveAndFlush(invoice);
         persisted.setInvoiceNumber(invoiceNumber(persisted));
-        return invoiceRepository.save(persisted);
+        return invoiceRepository.saveAndFlush(persisted);
     }
 
     @Override

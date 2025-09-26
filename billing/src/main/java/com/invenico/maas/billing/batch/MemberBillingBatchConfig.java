@@ -6,9 +6,11 @@ import com.invenico.maas.members.enums.BillingCycle;
 import com.invenico.maas.members.enums.InvoiceType;
 import com.invenico.maas.members.enums.Relationship;
 import com.invenico.maas.members.model.Member;
-import com.invenico.maas.members.service.MemberService;
+import com.invenico.maas.members.repository.MemberRepository;
 import com.invenico.maas.members.utils.BillingCycleUtil;
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.Job;
@@ -25,6 +27,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 @Configuration
 @RequiredArgsConstructor
@@ -34,79 +39,102 @@ public class MemberBillingBatchConfig {
     private final EntityManagerFactory entityManagerFactory;
     private final InvoiceRepository invoiceRepository;
     private final InvoiceService invoiceService;
-    private final MemberService memberService;
+    @PersistenceContext
+    private final EntityManager entityManager;
+    private final MemberRepository memberRepository;
 
-    private static final int CHUNK_SIZE = 100;
-    private static final int READER_PAGE_SIZE = 100;
+    private static final int CHUNK_SIZE = 500;
+    private static final int READER_PAGE_SIZE = 500;
 
     @Bean
     public JpaPagingItemReader<Member> memberReader() {
-        String jpql = "SELECT m FROM Member m WHERE m.status = 'ACTIVE' ORDER BY m.id";
+        final String jpql = "SELECT m FROM Member m " +
+                "JOIN FETCH m.plan p " +
+                "WHERE m.status = 'ACTIVE' " +
+                "  AND (m.nextBillingDate = :today OR m.nextBillingDate IS NULL) " +
+                "ORDER BY m.id ASC";
+
         return new JpaPagingItemReaderBuilder<Member>()
                 .name("memberPagingReader")
                 .entityManagerFactory(entityManagerFactory)
                 .queryString(jpql)
+                .parameterValues(Map.of("today", LocalDate.now()))
                 .pageSize(READER_PAGE_SIZE)
                 .build();
     }
 
     @Bean
-    public ItemProcessor<Member, MemberBillingRequest> memberBillingProcessor() {
+    public ItemProcessor<Member, BillingRequest> memberBillingProcessor() {
         return member -> {
-            log.info("Creating member billing request for member id {}", member.getId());
-            LocalDate today = LocalDate.now();
-            BillingCycle cycle = member.getPlan().getBillingCycle();
-            LocalDate cycleStart = BillingCycleUtil.cycleStart(today, cycle);
 
-            if (!today.equals(cycleStart)) {
-                return null; // skip, not billable today
+            if (member.getId() % 1000 == 0) {
+                log.info("Processed {} members so far", member.getId());
             }
 
-            InvoiceType invoiceType =
-                    (member.getRelationship() == Relationship.SELF)
-                            ? InvoiceType.MEMBER_PRIMARY
-                            : InvoiceType.MEMBER_DEPENDENT;
+            final LocalDate today = LocalDate.now();
+            final BillingCycle cycle = member.getPlan().getBillingCycle();
 
-            String billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(cycle, today);
+            String billingPeriodKey = null;
 
-            boolean alreadyInvoiced = invoiceRepository.existsByMemberIdAndPeriodBilledAndInvoiceType(
-                    member.getId(), billingPeriodKey, invoiceType);
+            if (today.equals(member.getNextBillingDate())) {
+                final InvoiceType invoiceType = (member.getRelationship() == Relationship.SELF)
+                        ? InvoiceType.MEMBER_PRIMARY
+                        : InvoiceType.MEMBER_DEPENDENT;
 
-            if (alreadyInvoiced) {
-                log.info("Skipping member [{}] - invoice already exists for [{}]",
-                        member.getId(), billingPeriodKey);
-                return null;
+                billingPeriodKey = BillingCycleUtil.getBillingPeriodKey(cycle, today);
+
+                final boolean alreadyInvoiced = invoiceRepository.existsByMemberIdAndPeriodBilledAndInvoiceType(
+                        member.getId(), billingPeriodKey, invoiceType);
+
+                if (!alreadyInvoiced) {
+                    invoiceService.createMemberInvoice(member, invoiceType, billingPeriodKey);
+                } else {
+                    billingPeriodKey = null;
+                }
             }
 
-            invoiceService.createMemberInvoice(member, invoiceType, billingPeriodKey);
+            if (member.getNextBillingDate() == null) {
+                final LocalDate cycleStart = BillingCycleUtil.cycleStart(today, cycle);
+                member.setNextBillingDate(BillingCycleUtil.nextCycleStart(cycleStart, cycle));
+            }
 
-            return new MemberBillingRequest(member, invoiceType, billingPeriodKey);
+            return new BillingRequest(member, billingPeriodKey);
         };
     }
 
     @Bean
-    public ItemWriter<MemberBillingRequest> memberBillingWriter() {
+    public ItemWriter<BillingRequest> memberBillingWriter() {
         return items -> {
-            for (MemberBillingRequest req : items) {
+            final LocalDate today = LocalDate.now();
+            final List<Member> membersToSave = new ArrayList<>(items.size());
+
+            for (BillingRequest req : items) {
                 Member member = req.getMember();
-                try {
+                BillingCycle cycle = member.getPlan().getBillingCycle();
 
-                    BillingCycle cycle = member.getPlan().getBillingCycle();
-                    LocalDate cycleStart = BillingCycleUtil.cycleStart(LocalDate.now(), cycle);
+                if (member.getNextBillingDate() == null) {
+                    LocalDate cycleStart = BillingCycleUtil.cycleStart(today, cycle);
+                    member.setNextBillingDate(BillingCycleUtil.nextCycleStart(cycleStart, cycle));
+                }
 
+                if (req.getBillingPeriodKey() != null) {
+                    LocalDate cycleStart = BillingCycleUtil.cycleStart(today, cycle);
                     member.setRemainingVisits(0);
                     member.setLastResetDate(cycleStart);
-                    LocalDate next = BillingCycleUtil.nextCycleStart(cycleStart, cycle);
-                    member.setNextBillingDate(next);
+                    member.setNextBillingDate(BillingCycleUtil.nextCycleStart(cycleStart, cycle));
 
-                    memberService.save(member);
-
-                    log.info("Invoice created for member [{}], period [{}]",
-                            member.getId(), req.getBillingPeriodKey());
-                } catch (Exception e) {
-                    log.error("Failed to process member [{}]: {}", member.getId(), e.getMessage(), e);
-                    throw e; // let batch retry/skip handle it
+                    log.debug("Invoice created for member [{}], period [{}]",
+                            member.getMemberNumber(), req.getBillingPeriodKey());
                 }
+
+                membersToSave.add(member);
+            }
+
+            if (!membersToSave.isEmpty()) {
+                log.info("saving members to database");
+                memberRepository.saveAllAndFlush(membersToSave);
+                entityManager.clear();
+                log.info("Saved and flushed {} members", membersToSave.size());
             }
         };
     }
@@ -115,13 +143,10 @@ public class MemberBillingBatchConfig {
     public Step memberBillingStep(JobRepository jobRepository,
                                   PlatformTransactionManager transactionManager) {
         return new StepBuilder("memberBillingStep", jobRepository)
-                .<Member, MemberBillingRequest>chunk(CHUNK_SIZE, transactionManager)
+                .<Member, BillingRequest>chunk(CHUNK_SIZE, transactionManager)
                 .reader(memberReader())
                 .processor(memberBillingProcessor())
                 .writer(memberBillingWriter())
-                .faultTolerant()
-                .skip(Exception.class)
-                .skipLimit(1000)
                 .build();
     }
 

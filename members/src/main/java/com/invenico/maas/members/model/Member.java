@@ -33,6 +33,9 @@ import java.util.Set;
         @Index(name = "idx_member_surname", columnList = "surname"),
         @Index(name = "idx_member_relationship", columnList = "relationship"),
         @Index(name = "idx_member_created_date", columnList = "createdDate"),
+        @Index(name = "idx_member_next_billing_date", columnList = "nextBillingDate"),
+        @Index(name = "idx_member_next_sme_billing_date", columnList = "nextSmeBillingDate"),
+        @Index(name = "idx_member_next_funeral_cover_billing_date", columnList = "nextFuneralCoverBillingDate"),
         @Index(name = "idx_member_status", columnList = "status"),
         @Index(name = "idx_member_funeral_cover_status", columnList = "funeral_cover_status"),
         @Index(name = "idx_member_funeral_cover_acceptance_date", columnList = "funeral_cover_acceptance_date"),
@@ -106,6 +109,12 @@ public class Member extends AbstractAuditingEntity {
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
     private LocalDate nextBillingDate;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
+    private LocalDate nextFuneralCoverBillingDate;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy", locale = "en_ZW", timezone = "Africa/Harare")
+    private LocalDate nextSmeBillingDate;
 
     @Enumerated(EnumType.STRING)
     private MemberStatus status;
