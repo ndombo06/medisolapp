@@ -1,14 +1,18 @@
 package com.invenico.maas.billing.impl;
 
-import com.invenico.maas.billing.clients.*;
+import com.invenico.maas.billing.clients.PaymentClient;
+import com.invenico.maas.billing.clients.PaymentGatewayRequest;
+import com.invenico.maas.billing.clients.PaymentGatewayResponse;
+import com.invenico.maas.billing.dto.request.ConfirmExpressPaymentRequest;
 import com.invenico.maas.billing.dto.response.ApiCredentials;
 import com.invenico.maas.billing.enums.PaymentMethodType;
-import com.invenico.maas.members.enums.PaymentType;
 import com.invenico.maas.billing.mappers.ExpressCheckoutMapper;
 import com.invenico.maas.billing.model.CouncilIntegrationDetails;
+import com.invenico.maas.billing.model.Payment;
 import com.invenico.maas.billing.repository.IntegrationDetailsRepository;
-import com.invenico.maas.billing.service.PaymentGatewayService;
 import com.invenico.maas.billing.service.IntegrationDetailsService;
+import com.invenico.maas.billing.service.PaymentGatewayService;
+import com.invenico.maas.members.enums.PaymentType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -36,22 +40,28 @@ public class PaymentGatewayServiceImpl implements PaymentGatewayService {
                                                          final Long serviceProviderId, final PaymentType paymentType) {
         final ApiCredentials creds = resolveCredentials(serviceProviderId, paymentType);
         return switch (method) {
-            case ECOCASH -> paymentClient.initiateExpressCheckout(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toEcocashRequest(request));
-            case INNBUCKS -> paymentClient.initiateExpressCheckout(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toInnBucksRequest(request));
-            case OMARI -> paymentClient.initiateExpressCheckout(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toOmariRequest(request));
-            case SMILE_CASH -> paymentClient.initiateExpressCheckout(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toSmileCashRequest(request));
+            case ECOCASH ->
+                    paymentClient.initiateExpressCheckout(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toEcocashRequest(request));
+            case INNBUCKS ->
+                    paymentClient.initiateExpressCheckout(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toInnBucksRequest(request));
+            case OMARI ->
+                    paymentClient.initiateExpressCheckout(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toOmariRequest(request));
+            case SMILE_CASH ->
+                    paymentClient.initiateExpressCheckout(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toSmileCashRequest(request));
         };
     }
 
     @Override
-    public PaymentGatewayResponse confirmPayment(final PaymentMethodType method, final ConfirmPaymentRequest confirmationRequest) {
-        final ApiCredentials creds = null;//resolveCredentials(serviceProviderId, paymentType);
-        return switch (method) {
-            case OMARI ->
-                    paymentClient.confirmPayment(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toConfirmOmari(confirmationRequest));
-            case SMILE_CASH ->
-                    paymentClient.confirmZbPayment(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toConfirmSmileCash(confirmationRequest));
-            default -> throw new IllegalArgumentException("Confirmation not supported for " + method);
+    public PaymentGatewayResponse confirmPayment(final Payment payment,
+                                                 final ConfirmExpressPaymentRequest confirmationRequest) {
+        final ApiCredentials creds = resolveCredentials(payment.getServiceProviderId(), payment.getPaymentType());
+        return switch (PaymentMethodType.valueOf(payment.getPaymentMethod())) {
+            case OMARI -> paymentClient.confirmPayment(creds.getApiKey(), creds.getApiSecret(),
+                    expressCheckoutMapper.toConfirmOmari(confirmationRequest));
+            case SMILE_CASH -> paymentClient.confirmZbPayment(creds.getApiKey(), creds.getApiSecret(),
+                    expressCheckoutMapper.toConfirmSmileCash(confirmationRequest));
+            default ->
+                    throw new IllegalArgumentException("Confirmation not supported for " + payment.getPaymentMethod());
         };
     }
 

@@ -263,7 +263,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     private void updatePayment(final Payment payment, final PaymentStatusResponse response) {
-        final PaymentStatus newStatus = getPaymentStatus(response, payment);
+        final PaymentStatus newStatus = getPaymentStatus(response.getStatus(), payment);
 
         payment.setGatewayTransactionStatus(response.getStatus());
         payment.setGatewayTransactionReference(response.getReference());
@@ -326,17 +326,17 @@ public class PaymentServiceImpl implements PaymentService {
         return System.currentTimeMillis() - createDate.getTime() > thirtyMinutesInMillis;
     }
 
-    private static PaymentStatus getPaymentStatus(PaymentStatusResponse response, Payment payment) {
+    private static PaymentStatus getPaymentStatus(final String status, final Payment payment) {
 
-        if ("PAID".equalsIgnoreCase(response.getStatus())) {
+        if ("PAID".equalsIgnoreCase(status)) {
             return SUCCESS;
         }
-        if ("EXPIRED".equalsIgnoreCase(response.getStatus())) {
+        if ("EXPIRED".equalsIgnoreCase(status)) {
             return FAILED;
         }
 
         try {
-            final PaymentStatus paymentStatus = PaymentStatus.valueOf(response.getStatus());
+            final PaymentStatus paymentStatus = PaymentStatus.valueOf(status);
             if (PENDING == paymentStatus && isOlderThan30Minutes(payment.getCreatedDate())) {
                 return FAILED;
             }
@@ -477,7 +477,54 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public PaymentProcessingResponse confirmPayment(ConfirmExpressPaymentRequest request) {
-        return null;
+        validate(request);
+
+        final Payment payment = paymentRepository.findByTransactionReference(request.getTransactionReference())
+                .orElseThrow(() -> new RecordNotFoundException("Payment not found for transaction reference " + request.getTransactionReference()));
+
+        final PaymentGatewayResponse response = paymentGatewayService.confirmPayment(payment, request);
+
+        int retries = 3;
+        while (retries > 0) {
+            try {
+                updatePayment(response, payment);
+                updateInvoiceAndSubscription(payment);
+                updateRegistration(payment);
+
+            } catch (ObjectOptimisticLockingFailureException | OptimisticLockException | StaleStateException ex) {
+                retries--;
+                if (retries == 0) {
+                    log.error("Failed to process payment after retries due to concurrent modification: {}",
+                            payment.getTransactionReference(), ex);
+                    throw ex;
+                }
+                log.warn("Optimistic lock failure while confirming payment [{}], retrying... ({} left)",
+                        payment.getTransactionReference(), retries);
+                try {
+                    Thread.sleep(100L);
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
+
+        return PaymentProcessingResponse.builder()
+                .transactionReference(payment.getTransactionReference())
+                .paymentStatus(PaymentStatus.valueOf(response.getStatus()))
+                .gatewayTransactionReference(response.getTransactionReference())
+                .paymentUrl(response.getPaymentUrl())
+                .message(response.getResponseMessage())
+                .build();
+    }
+
+    private void updatePayment(final PaymentGatewayResponse response, final Payment payment) {
+        final PaymentStatus newStatus = getPaymentStatus(response.getStatus(), payment);
+        payment.setPaymentStatus(newStatus);
+        payment.setGatewayResponseMessage(response.getResponseMessage());
+        payment.setGatewayResponseCode(response.getResponseCode());
+        payment.setGatewayTransactionReference(response.getTransactionReference());
+
+        paymentRepository.save(payment);
     }
 
     private void validateInvoice(final Invoice invoice) {

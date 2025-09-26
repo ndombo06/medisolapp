@@ -1,6 +1,7 @@
 package com.invenico.maas.billing.mappers;
 
 import com.invenico.maas.billing.clients.*;
+import com.invenico.maas.billing.dto.request.ConfirmExpressPaymentRequest;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
@@ -20,8 +21,8 @@ public interface ExpressCheckoutMapper {
     @Mapping(target = "ecocashMobile", source = "paymentMobileNumber")
     EcocashCheckoutRequest toEcocashRequest(PaymentGatewayRequest request);
 
-    @Mapping(target = "omariMobile", source = "mobileNumber")
-    OmariConfirmPaymentRequest  toConfirmOmari(ConfirmPaymentRequest request);
+    @Mapping(target = "omariMobile", source = "paymentMobileNumber")
+    OmariConfirmPaymentRequest  toConfirmOmari(ConfirmExpressPaymentRequest request);
 
-    SmileCashConfirmPaymentRequest  toConfirmSmileCash(ConfirmPaymentRequest request);
+    SmileCashConfirmPaymentRequest  toConfirmSmileCash(ConfirmExpressPaymentRequest request);
 }
