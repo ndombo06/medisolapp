@@ -46,7 +46,7 @@ public class PaymentGatewayServiceImpl implements PaymentGatewayService {
                     paymentClient.initiateExpressCheckout(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toInnBucksRequest(request));
             case OMARI ->
                     paymentClient.initiateExpressCheckout(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toOmariRequest(request));
-            case SMILE_CASH ->
+            case SMILE_CASH, WALLETPLUS ->
                     paymentClient.initiateExpressCheckout(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toSmileCashRequest(request));
         };
     }
@@ -58,7 +58,7 @@ public class PaymentGatewayServiceImpl implements PaymentGatewayService {
         return switch (PaymentMethodType.valueOf(payment.getPaymentMethod())) {
             case OMARI -> paymentClient.confirmPayment(creds.getApiKey(), creds.getApiSecret(),
                     expressCheckoutMapper.toConfirmOmari(confirmationRequest));
-            case SMILE_CASH -> paymentClient.confirmZbPayment(creds.getApiKey(), creds.getApiSecret(),
+            case SMILE_CASH, WALLETPLUS -> paymentClient.confirmZbPayment(creds.getApiKey(), creds.getApiSecret(),
                     expressCheckoutMapper.toConfirmSmileCash(confirmationRequest));
             default ->
                     throw new IllegalArgumentException("Confirmation not supported for " + payment.getPaymentMethod());

@@ -268,7 +268,7 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setGatewayTransactionStatus(response.getStatus());
         payment.setGatewayTransactionReference(response.getReference());
         payment.setPaymentStatus(newStatus);
-        payment.setPaymentMethod(response.getPaymentOption());
+        payment.setPaymentMethod(nonNull(payment.getPaymentMethod()) ? payment.getPaymentMethod() : response.getPaymentOption());
 
         paymentRepository.saveAndFlush(payment);
     }

@@ -5,5 +5,6 @@ public enum PaymentMethodType {
     INNBUCKS,
     OMARI,
     SMILE_CASH,
+    WALLETPLUS
 
 }
