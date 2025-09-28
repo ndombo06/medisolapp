@@ -56,10 +56,10 @@ public class PaymentGatewayServiceImpl implements PaymentGatewayService {
                                                  final ConfirmExpressPaymentRequest confirmationRequest) {
         final ApiCredentials creds = resolveCredentials(payment.getServiceProviderId(), payment.getPaymentType());
         return switch (PaymentMethodType.valueOf(payment.getPaymentMethod())) {
-            case OMARI -> paymentClient.confirmPayment(creds.getApiKey(), creds.getApiSecret(),
-                    expressCheckoutMapper.toConfirmOmari(confirmationRequest));
-            case SMILE_CASH, WALLETPLUS -> paymentClient.confirmZbPayment(creds.getApiKey(), creds.getApiSecret(),
-                    expressCheckoutMapper.toConfirmSmileCash(confirmationRequest));
+            case OMARI ->
+                    paymentClient.confirmPayment(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toConfirmOmari(confirmationRequest, payment));
+            case SMILE_CASH, WALLETPLUS ->
+                    paymentClient.confirmZbPayment(creds.getApiKey(), creds.getApiSecret(), expressCheckoutMapper.toConfirmSmileCash(confirmationRequest, payment));
             default ->
                     throw new IllegalArgumentException("Confirmation not supported for " + payment.getPaymentMethod());
         };

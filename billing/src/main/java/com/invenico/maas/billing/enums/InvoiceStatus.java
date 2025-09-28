@@ -9,7 +9,7 @@ public enum InvoiceStatus {
 
     public static InvoiceStatus getInvoiceStatus(final PaymentStatus paymentStatus) {
         return switch (paymentStatus) {
-            case PAID, SUCCESS -> InvoiceStatus.PAID;
+            case PAID, SUCCESS, COMPLETED -> InvoiceStatus.PAID;
             case PENDING_REVERSAL, PROCESSING, PENDING, AWAITING_PAYMENT -> UNPAID;
             case REVERSED, CANCELLED, FAILED, EXPIRED -> PAYMENT_FAILED;
         };

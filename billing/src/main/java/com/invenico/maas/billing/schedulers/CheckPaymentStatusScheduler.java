@@ -6,6 +6,7 @@ import com.invenico.maas.billing.dto.response.PaymentStatusResponse;
 import com.invenico.maas.billing.service.PaymentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -22,6 +23,9 @@ public class CheckPaymentStatusScheduler {
     private final PaymentClient paymentClient;
 
     @Scheduled(fixedRate = 1, timeUnit = TimeUnit.MINUTES)
+    @SchedulerLock(name = "checkPaymentStatusTask",
+            lockAtLeastFor = "PT30S",
+            lockAtMostFor = "PT2M")
     public void checkPaymentStatus() {
         int pageNumber = 0;
         int pageSize = 50;
