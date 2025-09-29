@@ -268,7 +268,7 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setGatewayTransactionStatus(response.getStatus());
         payment.setGatewayTransactionReference(response.getReference());
         payment.setPaymentStatus(newStatus);
-        payment.setPaymentMethod(nonNull(payment.getPaymentMethod()) ? payment.getPaymentMethod() : response.getPaymentOption());
+        payment.setPaymentMethod(nonNull(response.getPaymentOption()) ? response.getPaymentOption() : payment.getPaymentMethod());
 
         paymentRepository.saveAndFlush(payment);
     }
@@ -328,7 +328,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     private static PaymentStatus getPaymentStatus(final String status, final Payment payment) {
 
-        if ("PAID".equalsIgnoreCase(status)) {
+        if ("PAID".equalsIgnoreCase(status) || "COMPLETED".equalsIgnoreCase(status)) {
             return SUCCESS;
         }
         if ("EXPIRED".equalsIgnoreCase(status)) {
