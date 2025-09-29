@@ -25,4 +25,5 @@
     <include file="db/changelog/changesets/2.9-add-batch-program.xml"/>
     <include file="db/changelog/changesets/3.0-create-billing-dates.xml"/>
     <include file="db/changelog/changesets/3.1-create-shedlock-table.xml"/>
+    <include file="db/changelog/changesets/3.2-add-key-type-to-integration-details.xml"/>
 </databaseChangeLog>

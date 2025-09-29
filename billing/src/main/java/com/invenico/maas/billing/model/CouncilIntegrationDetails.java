@@ -1,5 +1,7 @@
 package com.invenico.maas.billing.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.invenico.maas.billing.enums.KeyType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,4 +22,13 @@ public class CouncilIntegrationDetails {
     private String apiKey;
 
     private String apiSecret;
+
+    @Enumerated(EnumType.STRING)
+    @Column(unique = true)
+    private KeyType keyType;
+
+    @JsonProperty("keyTypeDescription")
+    public String keyTypeDescription() {
+        return keyType != null ? keyType.name() : null;
+    }
 }

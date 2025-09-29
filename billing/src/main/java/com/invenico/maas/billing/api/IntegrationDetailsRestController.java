@@ -12,6 +12,8 @@ import com.invenico.maas.usermanager.permissions.CanUpdatePayments;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/v1/")
 @RequiredArgsConstructor
@@ -42,8 +44,8 @@ public class IntegrationDetailsRestController {
 
     @GetMapping("/city-council/integration-details")
     @CanReadPayments
-    public CouncilIntegrationDetails getCityCouncilIntegrationDetails() {
-        return integrationDetailsService.getCityCouncilIntegrationDetails();
+    public List<CouncilIntegrationDetails> getAllIntegrationDetails() {
+        return integrationDetailsService.findAllIntegrationDetails();
     }
 
 }

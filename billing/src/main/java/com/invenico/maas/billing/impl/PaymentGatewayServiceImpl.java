@@ -5,6 +5,7 @@ import com.invenico.maas.billing.clients.PaymentGatewayRequest;
 import com.invenico.maas.billing.clients.PaymentGatewayResponse;
 import com.invenico.maas.billing.dto.request.ConfirmExpressPaymentRequest;
 import com.invenico.maas.billing.dto.response.ApiCredentials;
+import com.invenico.maas.billing.enums.KeyType;
 import com.invenico.maas.billing.enums.PaymentMethodType;
 import com.invenico.maas.billing.mappers.ExpressCheckoutMapper;
 import com.invenico.maas.billing.model.CouncilIntegrationDetails;
@@ -19,8 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.security.InvalidParameterException;
 
-import static com.invenico.maas.members.enums.PaymentType.SME_REGISTRATION;
-import static com.invenico.maas.members.enums.PaymentType.SME_SUBSCRIPTION;
+import static com.invenico.maas.members.enums.PaymentType.*;
 
 @Slf4j
 @Service
@@ -76,11 +76,14 @@ public class PaymentGatewayServiceImpl implements PaymentGatewayService {
     private ApiCredentials resolveCredentials(final Long serviceProviderId, final PaymentType paymentType) {
 
         if (paymentType == SME_REGISTRATION || SME_SUBSCRIPTION == paymentType) {
-            final CouncilIntegrationDetails integrationDetails = integrationDetailsService.getCityCouncilIntegrationDetails();
-            if (integrationDetails == null) {
-                log.info("No integration details found for payment gateway");
-                throw new InvalidParameterException("Failed to initiate the payment. Please contact the system administrator.");
-            }
+            final CouncilIntegrationDetails integrationDetails =
+                    integrationDetailsService.findIntegrationDetailsByType(KeyType.CITY_COUNCIL_MERCHANT);
+            return new ApiCredentials(integrationDetails.getApiKey(), integrationDetails.getApiSecret());
+        }
+
+        if (paymentType == FUNERAL_COVER_PREMIUM) {
+            final CouncilIntegrationDetails integrationDetails =
+                    integrationDetailsService.findIntegrationDetailsByType(KeyType.ZB_LIFE_MERCHANT);
             return new ApiCredentials(integrationDetails.getApiKey(), integrationDetails.getApiSecret());
         }
 
