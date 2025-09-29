@@ -47,7 +47,7 @@ public interface PaymentRepository extends BaseRepository<Payment> {
     @Query(value = "update payment set settlement_status = 'COMPLETED' where payout_id = :payoutId", nativeQuery = true)
     void updatePaidPaymentStatus(@Param("payoutId") Long payoutId);
 
-    @Query(value = "select * from payment where settlement_status is null and payment_status ='PAID'", nativeQuery = true)
+    @Query(value = "select * from payment where settlement_status is null and agent_id is not null and payment_status ='SUCCESS'", nativeQuery = true)
     List<Payment> findAgentDuePayments();
 
     @Query(value = "select * from payment where settlement_status is null and agent_id=:agentId and currency =:currencyCode and payment_status ='PAID'", nativeQuery = true)
