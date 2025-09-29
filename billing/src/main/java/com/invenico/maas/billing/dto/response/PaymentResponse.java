@@ -1,11 +1,10 @@
 package com.invenico.maas.billing.dto.response;
 
-import com.invenico.maas.billing.enums.PaymentMethod;
 import com.invenico.maas.billing.enums.PaymentStatus;
-import com.invenico.maas.members.enums.PaymentType;
 import com.invenico.maas.billing.enums.SettlementStatus;
 import com.invenico.maas.members.dto.response.MemberSummary;
 import com.invenico.maas.members.enums.Currency;
+import com.invenico.maas.members.enums.PaymentType;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -24,7 +23,7 @@ public class PaymentResponse {
 
     private LocalDate paymentDate;
 
-    private PaymentMethod paymentMethod;
+    private String paymentMethod;
 
     private Currency currency;
 
