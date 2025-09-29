@@ -484,29 +484,9 @@ public class PaymentServiceImpl implements PaymentService {
 
         final PaymentGatewayResponse response = paymentGatewayService.confirmPayment(payment, request);
 
-        int retries = 3;
-        while (retries > 0) {
-            try {
-                updatePayment(response, payment);
-                updateInvoiceAndSubscription(payment);
-                updateRegistration(payment);
-
-            } catch (ObjectOptimisticLockingFailureException | OptimisticLockException | StaleStateException ex) {
-                retries--;
-                if (retries == 0) {
-                    log.error("Failed to process payment after retries due to concurrent modification: {}",
-                            payment.getTransactionReference(), ex);
-                    throw ex;
-                }
-                log.warn("Optimistic lock failure while confirming payment [{}], retrying... ({} left)",
-                        payment.getTransactionReference(), retries);
-                try {
-                    Thread.sleep(100L);
-                } catch (InterruptedException ignored) {
-                    Thread.currentThread().interrupt();
-                }
-            }
-        }
+        updatePayment(response, payment);
+        updateInvoiceAndSubscription(payment);
+        updateRegistration(payment);
 
         return PaymentProcessingResponse.builder()
                 .transactionReference(payment.getTransactionReference())
