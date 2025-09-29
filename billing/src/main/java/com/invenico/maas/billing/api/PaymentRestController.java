@@ -152,7 +152,7 @@ public class PaymentRestController {
     public ResponseEntity<Page<PaymentResponse>> getAgentsPayments(
             @PathVariable int page, @PathVariable int size) {
         return ResponseEntity.ok(paymentService.findAgentPayments(
-                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdDate"))));
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "created_date"))));
     }
 
     @GetMapping("/payouts/{payoutId}/{page}/{size}")
