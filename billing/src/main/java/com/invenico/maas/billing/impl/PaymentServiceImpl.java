@@ -35,6 +35,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -156,7 +157,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public List<Payment> findDuePaymentsByAgentIdAndCurrency(String agentId, Currency currencyCode) {
-        return paymentRepository.findDuePaymentsByAgentIdAndCurrency(agentId, currencyCode);
+        return paymentRepository.findDuePaymentsByAgentIdAndCurrency(agentId, currencyCode.name());
     }
 
     @Override
@@ -228,7 +229,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void processPaymentResponse(PaymentStatusResponse response, String transactionReference) {
         log.info("→ Processing payment response: {}", response);
 
@@ -239,9 +240,9 @@ public class PaymentServiceImpl implements PaymentService {
                         .orElseThrow(() -> new RecordNotFoundException(
                                 "Payment not found for reference: " + response.getOrderReference()));
 
-                updatePayment(payment, response);
-                updateInvoiceAndSubscription(payment);
-                updateRegistration(payment);
+                final Payment updatedPayment = updatePayment(payment, response);
+                updateInvoiceAndSubscription(updatedPayment);
+                updateRegistration(updatedPayment);
 
                 return;
 
@@ -262,7 +263,7 @@ public class PaymentServiceImpl implements PaymentService {
         }
     }
 
-    private void updatePayment(final Payment payment, final PaymentStatusResponse response) {
+    private Payment updatePayment(final Payment payment, final PaymentStatusResponse response) {
         final PaymentStatus newStatus = getPaymentStatus(response.getStatus(), payment);
 
         payment.setGatewayTransactionStatus(response.getStatus());
@@ -270,7 +271,7 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setPaymentStatus(newStatus);
         payment.setPaymentMethod(nonNull(response.getPaymentOption()) ? response.getPaymentOption() : payment.getPaymentMethod());
 
-        paymentRepository.saveAndFlush(payment);
+        return paymentRepository.saveAndFlush(payment);
     }
 
     private void updateInvoiceAndSubscription(final Payment payment) {

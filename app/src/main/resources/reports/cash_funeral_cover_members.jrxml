@@ -13,7 +13,7 @@
                                                FROM payment
                                                WHERE payment_type = 'FUNERAL_COVER_PREMIUM'
                                                GROUP BY member_id) pmax ON p.id = pmax.max_id)
- SELECT m.first_name,
+SELECT m.first_name,
        m.surname,
        m.member_number,
        sp.name                                                                                         AS clinic,
@@ -25,7 +25,7 @@
        CONCAT_WS(', ', m.physical_address_street, m.physical_address_suburb, m.physical_address_city)  AS address,
        m.funeral_cover_status,
        m.funeral_cover_acceptance_date,
-       lfp.payment_status
+       IFNULL(lfp.payment_status, 'PENDING')                                                           as payment_status
 FROM member m
          LEFT JOIN service_provider sp ON m.service_provider_id = sp.id
          LEFT JOIN plan pl ON m.plan_id = pl.id
@@ -34,7 +34,7 @@ WHERE ($P{status} is null or m.funeral_cover_status=$P{status})
   and m.funeral_cover_acceptance_date between $P{startDate} and $P{endDate}
 ORDER BY m.funeral_cover_acceptance_date DESC]]>
 	</queryString>
-	<field name="funeral_cover_acceptance_date" class="java.sql.Date">
+	<field name="funeral_cover_acceptance_date" class="java.sql.Timestamp">
 		<property name="com.jaspersoft.studio.field.name" value="funeral_cover_acceptance_date"/>
 		<property name="com.jaspersoft.studio.field.label" value="funeral_cover_acceptance_date"/>
 		<property name="com.jaspersoft.studio.field.tree.path" value="member"/>
@@ -78,7 +78,7 @@ ORDER BY m.funeral_cover_acceptance_date DESC]]>
 		<property name="com.jaspersoft.studio.field.label" value="id_number"/>
 		<property name="com.jaspersoft.studio.field.tree.path" value="member"/>
 	</field>
-	<field name="dob" class="java.sql.Date">
+	<field name="dob" class="java.sql.Timestamp">
 		<property name="com.jaspersoft.studio.field.name" value="dob"/>
 		<property name="com.jaspersoft.studio.field.label" value="dob"/>
 		<property name="com.jaspersoft.studio.field.tree.path" value="member"/>
@@ -338,7 +338,7 @@ ORDER BY m.funeral_cover_acceptance_date DESC]]>
 	</columnHeader>
 	<detail>
 		<band height="30" splitType="Prevent">
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField textAdjust="StretchHeight" pattern="dd/MM/yyyy" isBlankWhenNull="true">
 				<reportElement stretchType="ElementGroupHeight" x="0" y="0" width="70" height="30" uuid="676eece2-e608-4c84-a54b-929377bf3652">
 					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="c24c7889-7393-42b2-9b8d-3da0f6dba5cd"/>
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
@@ -455,7 +455,7 @@ ORDER BY m.funeral_cover_acceptance_date DESC]]>
 					<font size="9"/>
 					<paragraph leftIndent="2"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{gender}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{gender} == 0 ? "MALE" :"FEMALE"]]></textFieldExpression>
 			</textField>
 			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
 				<reportElement stretchType="ElementGroupHeight" x="436" y="0" width="61" height="30" uuid="ea9eafc3-d7de-48e6-939b-aedf371f76c8">
@@ -491,7 +491,7 @@ ORDER BY m.funeral_cover_acceptance_date DESC]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{id_number}]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField textAdjust="StretchHeight" pattern="dd/MM/yyyy" isBlankWhenNull="true">
 				<reportElement stretchType="ElementGroupHeight" x="558" y="0" width="61" height="30" uuid="8f205254-ce43-495e-af80-09379b0ec9fa">
 					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0df96a0c-55a0-4e95-b9a4-c23c47d0ab2f"/>
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>

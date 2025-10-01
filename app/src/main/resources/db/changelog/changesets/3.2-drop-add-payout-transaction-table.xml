@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <!-- Drop payout_transaction table if it exists -->
+    <changeSet id="c7c4y6e2-6d8a-4c5c-8q4c-1e8d2a5b7c021" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="payout_transaction"/>
+        </preConditions>
+        <dropTable tableName="payout_transaction"/>
+    </changeSet>
+
+    <!-- Create payout_transaction table -->
+    <changeSet id="c7c4y6e2-6d8a-4c5c-8q4c-1e8d2a5b7c022" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="HALT">
+            <not>
+                <tableExists tableName="payout_transaction"/>
+            </not>
+        </preConditions>
+        <createTable tableName="payout_transaction">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="DATETIME(6)"/>
+            <column name="last_modified_by" type="VARCHAR(50)"/>
+            <column name="last_modified_date" type="DATETIME(6)"/>
+            <column name="version" type="INT"/>
+            <column name="date_time" type="TIMESTAMP"/>
+            <column name="agent_id" type="varchar(255)"/>
+            <column name="payment_amount" type="NUMERIC(10,2)"/>
+            <column name="commission_amount" type="NUMERIC(10,2)"/>
+            <column name="currency_code" type="VARCHAR(50)" />
+            <column name="completed_by" type="VARCHAR(255)"/>
+            <column name="initiated_by" type="VARCHAR(255)"/>
+            <column name="status" type="VARCHAR(50)" />
+            <column name="transaction_reference" type="VARCHAR(255)"/>
+            <column name="date_money_settled" type="DATE"/>
+            <column name="completed_date" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Create indexes -->
+    <changeSet id="c7c4y6e2-6d8a-4c5c-8q4c-1e8d2a5b7c023" author="Simbarashe Sheldon Chizhande">
+        <preConditions onFail="HALT">
+            <tableExists tableName="payout_transaction"/>
+        </preConditions>
+
+        <createIndex indexName="idx_payout_transaction_id" tableName="payout_transaction">
+            <column name="id" descending="true"/>
+        </createIndex>
+
+        <createIndex indexName="idx_payout_transaction_created_date" tableName="payout_transaction">
+            <column name="created_date" descending="true"/>
+        </createIndex>
+
+        <createIndex indexName="idx_payout_transaction_date_time" tableName="payout_transaction">
+            <column name="date_time" descending="true"/>
+        </createIndex>
+
+        <createIndex indexName="idx_payout_transaction_agent_id" tableName="payout_transaction">
+            <column name="agent_id"/>
+        </createIndex>
+
+        <createIndex indexName="idx_payout_transaction_status" tableName="payout_transaction">
+            <column name="status"/>
+        </createIndex>
+
+        <createIndex indexName="idx_payout_transaction_currency_code" tableName="payout_transaction">
+            <column name="currency_code"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

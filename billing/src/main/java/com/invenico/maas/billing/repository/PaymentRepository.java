@@ -4,7 +4,6 @@ import com.invenico.maas.billing.dto.response.PaymentResponse;
 import com.invenico.maas.billing.enums.PaymentStatus;
 import com.invenico.maas.billing.model.Payment;
 import com.invenico.maas.commons.jpa.BaseRepository;
-import com.invenico.maas.members.enums.Currency;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
@@ -50,8 +49,8 @@ public interface PaymentRepository extends BaseRepository<Payment> {
     @Query(value = "select * from payment where settlement_status is null and agent_id is not null and payment_status ='SUCCESS'", nativeQuery = true)
     List<Payment> findAgentDuePayments();
 
-    @Query(value = "select * from payment where settlement_status is null and agent_id=:agentId and currency =:currencyCode and payment_status ='PAID'", nativeQuery = true)
-    List<Payment> findDuePaymentsByAgentIdAndCurrency(@Param("agentId") String agentId, @Param("currencyCode") Currency currencyCode);
+    @Query(value = "select * from payment where settlement_status is null and agent_id=:agentId and currency =:currencyCode and payment_status ='SUCCESS'", nativeQuery = true)
+    List<Payment> findDuePaymentsByAgentIdAndCurrency(@Param("agentId") String agentId, @Param("currencyCode") String currencyCode);
 
     Page<PaymentResponse> findByPayoutId(Long payoutId, Pageable pageable);
 }
